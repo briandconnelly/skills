@@ -5,10 +5,16 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-pkg=$(cd "$root" && uv run pi-coding-agent/scripts/pi_docs.py where --json |
-  python3 -c 'import json,sys; i=json.load(sys.stdin)["installs"]; print(i[0]["root"] if i else "")')
-if [ -z "$pkg" ] || [ ! -d "$pkg" ]; then
-  echo "pi-extension-test: no installed pi package found (pi_docs.py where --json returned no installs)" >&2
+# Resolve the package from pi's managed install (~/.pi/agent/install).
+pi_bin=$(command -v pi || true)
+pkg=""
+if [ -n "$pi_bin" ]; then
+  agent_dir=$(cd "$(dirname "$(readlink -f "$pi_bin")")/.." && pwd)
+  ver=$(cat "$agent_dir/install/current-version" 2>/dev/null || true)
+  pkg="$agent_dir/install/releases/$ver/node_modules/@earendil-works/pi-coding-agent"
+fi
+if [ -z "$pi_bin" ] || [ ! -f "$pkg/package.json" ]; then
+  echo "pi-extension-test: no installed pi package found (looked for ${pkg:-pi on PATH})" >&2
   exit 2
 fi
 

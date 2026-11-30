@@ -105,6 +105,7 @@ Recorded on 2026-10-10, pi 1.1.0, without a model provider or a real install:
 
 - Unit suite: `bash agent-bot-identity/tests/pi-extension-test.sh` from the repo root, 20 pass, 0 fail (24 pass, 0 fail after the final-review fixes, which added the incomplete-personal, marker-only, and `file://` `shellPath` cases), covering every refusal path before the inner `exec`, the deadline, the personal-verdict strip, delayed `user_bash` resolution in the `exec` cwd, `shellCommandPrefix`/`shellPath`, the `powershell` block, and co-installation with the OpenCode master.
 - pi loader gate (`tests/pi-gate/`, a scripted faux model and a fixture `bot-env`): the gate self-test passed, then the extension loaded with no extension error, `bash` registered from the artifact, and the routed `bash` result carried the fixture `ghs_` token and the command-scope helper; the same gate passed through a one-line forwarder, and the import of `./bot-env-block` resolved through the symlink under pi's loader.
+  The gate fixture and its runner were removed with the `pi-coding-agent` skill; for a model-free load check, use the RPC `get_state` probe above.
 - Startup behavior: the forwarder loaded with `--approve`; a missing forwarder target, an untrusted project, and `-ne` behaved as the Fail direction table records.
 
 Live end-to-end run recorded on 2026-10-10, pi 1.1.0, real install at `~/.config/briandconnelly-agent/bin/` (the current scripts, upgraded the same day), default model `runpod/moonshotai/Kimi-K3`:

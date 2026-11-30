@@ -1,1 +1,0 @@
-{ "kind": "extension", "expect": { "tools": [{ "name": "hello", "exposure": "direct" }] } }
