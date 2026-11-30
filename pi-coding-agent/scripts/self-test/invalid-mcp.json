@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "gate-invalid": {
-      "url": "https://example.com/mcp",
-      "enabled": "false"
-    }
-  }
-}
