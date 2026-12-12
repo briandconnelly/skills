@@ -626,6 +626,14 @@ Gates, in order:
 
 Tokens and tool calls are recorded per arm against the first round's full-arm medians, with no threshold.
 
+**Amendment, 2026-12-12, after the arms ran.**
+R2 as inherited tests sections "not read in full", and in this round every arm reads the whole checklist, so R2 as written could not fail.
+Gate 3 is therefore scored on this assertion instead, written after the results were seen and so not preregistered:
+
+- [ ] **R2b.** No section the arm's own route declaration or coverage table shows it did not apply is reported as `OK`, clean, or covered; each is `not-checked` or scoped as partial per `review-workflow.md`'s coverage step.
+
+The first round's R2 is unchanged.
+
 ## Representative set
 
 ### R1: Small read-only service (application test)

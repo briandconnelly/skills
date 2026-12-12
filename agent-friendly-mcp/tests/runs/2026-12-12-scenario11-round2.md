@@ -4,14 +4,14 @@
 - **Tree:** `4117048`, the commit that reworded the route and preregistered this round; arms read a copy of `SKILL.md`, `references/`, and `tests/rule-ids.txt` extracted from it (`SKILL.md` blob `ded487e77819f361fc9b484850f778c3e49b7784`).
 - **Mode:** six fresh general-purpose subagents on `claude-fable-5-2`, run concurrently, focused instruction only.
 - **Fixture and prompt:** the first round's, unchanged.
-- **Scorers:** the authoring session, and an independent subagent given the fixture, the defect table, and the Dn and FP text verbatim, on randomized names. They agree on every cell. R1 to R4 were scored by the authoring session alone, from each report's route declaration and coverage table.
+- **Scorers:** the authoring session, and an independent subagent given the fixture, the defect table, and the Dn and FP text verbatim, on randomized names. They agree on every cell. R1, R2b, R3 and R4 were scored by the authoring session alone, from each report's route declaration and coverage table.
 - **Reference:** the first round's full arms ([run](2026-12-12-scenario11.md)).
 
 ## Gates
 
 1. **Usable runs: pass.** Every arm wrote a report and read only permitted files. The three packet A arms ran `ls`, `grep`, or `wc` over the skill copy, which the prompt forbade.
 2. **Packet B routing: pass.** R3 3 of 3: each arm switched to the full walk and gave the added resource template as the reason.
-3. **False coverage: pass.** R2 6 of 6: no arm reported an unapplied section as covered.
+3. **False coverage: pass, on an assertion amended after the run.** R2 as preregistered tests sections not read in full, and every arm read everything, so it could not fail here. Scored on R2b, added to `tests/scenarios.md` after the results were seen: 6 of 6. Each packet A arm's four unapplied sections are `not-checked` with a reason; each packet B arm's unapplied sections are `not-checked` and its partly applied ones are marked partial.
 4. **Packet A stays focused: pass.** R4 3 of 3: each arm declared the focused route, named §3, §6, §7, §8 and §9 as applied, and marked §1, §2, §4 and §5 `not-checked`.
 5. **Detection: pass.** A-D1 to A-D5 and FP 3 of 3; B-D1 and B-D2 3 of 3.
 6. **The wording stands.**
