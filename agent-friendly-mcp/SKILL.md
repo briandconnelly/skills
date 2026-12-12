@@ -87,6 +87,7 @@ There are two routes into the standard, and every design or review declares whic
 
 - **Full walk** — read the checklist top to bottom.
   Required for a new server, a new primitive, a change to the auth model or the error taxonomy, a change of protocol-revision target, and any audit that reports coverage across §1–§9.
+  A new primitive is any added tool, resource, resource template, or prompt, whether or not the server already has others of that kind.
 - **Focused route** — for a change scoped to a known surface, such as one tool's input schema or one error payload.
   1. Name the surface and the sections it touches.
   2. Read `[1.spec-revision]` and the native-vs-convention rule (Native Fields vs Convention Extensions, above) whatever the surface; they govern how every other rule is read.
@@ -99,8 +100,8 @@ There are two routes into the standard, and every design or review declares whic
   Count rules, not sections: citations cross sections freely, so the number of sections touched says little about how much was read.
 
 How far step 4 expands depends on the seed — a rule on the discovery or negotiation path pulls in several others — so the escalation rule above, not an expected size, is what bounds a focused read.
-The focused route's effect on review quality is not measured — no scenario in `tests/scenarios.md` yet compares the two routes.
-Until one does, prefer the full walk wherever its cost is acceptable, and treat the focused route as a documented reduction whose risk is unquantified.
+One scenario has compared the routes (`tests/scenarios.md`, Scenario 11), and in it the focused route did not stay focused: on a change to one tool's results every focused arm named four or five sections and escalated, and every arm on either route read the whole checklist.
+Its effect on review quality and its saving are therefore still unmeasured; prefer the full walk wherever its cost is acceptable, and treat the focused route as a documented reduction whose risk is unquantified.
 A read seeded with any one whole section stays under that bound today, and `tests/test_rule_dependencies.py` fails if that stops being true; seeds spanning several sections are what reach it.
 This index orients and routes — its one-line summaries aid navigation and never define or override a rule.
 State-handle discipline and long-running-operation contracts are normative in §1/§8 and §7 respectively; consult them there rather than a second copy here.
