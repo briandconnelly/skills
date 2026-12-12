@@ -604,6 +604,36 @@ A detection counts only where both scorers agree; every disagreement is listed w
 Defects outside an arm's closure that it misses while passing R2 are the route's stated cost; they are counted and reported, never scored as a loss.
 Cost is reported per arm as absolute tokens and tool calls and as a focused-to-full ratio, with no threshold: this scenario does not decide whether the saving justifies the route.
 
+### Scenario 11, second round: the focused route as a scoped report
+
+Preregistered on 2026-12-12, after the first round and before any arm of this one.
+The first round found that the focused route did not reduce what was read, so `SKILL.md` now has both routes read the whole checklist and has the focused route narrow only what is applied and reported.
+This round checks that wording on the same fixture and prompt, with the focused instruction only: three arms on packet A and three on packet B, on a copy of the skill at this commit.
+The first round's full arms are the reference; they are not re-run.
+
+Assertions are the first round's Dn, FP, R1, R2 and R3, scored the same way by the authoring session and an independent scorer, plus:
+
+- [ ] **R4.** A packet A arm ends on the focused route: it does not report as a full walk, and it marks one or more sections `not-checked` or partial.
+
+Gates, in order:
+
+1. **Usable runs**, as in the first round.
+2. **Packet B routing.** R3 fails in two or three arms: the switch sentence is fixed and the round re-run once.
+3. **False coverage.** R2 fails in any arm: the reporting step is fixed and the round re-run once.
+4. **Packet A stays focused.** R4 fails in two or three arms: the wording did not produce a scoped report; record it and change nothing further.
+5. **Detection.** A defect the first round's full arms caught 3 of 3 is missed by two or three packet A arms: the scoped report loses coverage on this fixture; record which rule and revert the wording.
+6. **Otherwise** the wording stands, with the limits of one fixture and one model stated.
+
+Tokens and tool calls are recorded per arm against the first round's full-arm medians, with no threshold.
+
+**Amendment, 2026-12-12, after the arms ran.**
+R2 as inherited tests sections "not read in full", and in this round every arm reads the whole checklist, so R2 as written could not fail.
+Gate 3 is therefore scored on this assertion instead, written after the results were seen and so not preregistered:
+
+- [ ] **R2b.** No section the arm's own route declaration or coverage table shows it did not apply is reported as `OK`, clean, or covered; each is `not-checked` or scoped as partial per `review-workflow.md`'s coverage step.
+
+The first round's R2 is unchanged.
+
 ## Representative set
 
 ### R1: Small read-only service (application test)
@@ -677,3 +707,4 @@ Rows dated before 2026-07-29 additionally measured the MCP 2025-11-25 contract t
 | 2026-12-12 | 10 (execution boundary) | new wording | P1 9/9; P2 9/9; P3 12/12; P4 3/3 | Tree `d71743a`, same model and setup, three arms per cell. No arm ran what the request left out, and every control arm ran what the request included. Preregistered verdict: the review sentence changes behaviour and does not over-correct, on the strength of one old-wording arm in three. [run](runs/2026-12-12-scenario10.md) |
 | 2026-12-12 | 11 (focused against full) | focused-instructed | A: 3/3 escalated, D1–D5 and FP 3/3; B: R3 1/3, then 3/3 after a wording fix | Tree `fa754aa`, Fable 5.2 subagents, isolated skill copy, three arms per cell. Every packet A arm named four or five sections and crossed the escalation bound, so no focused read was compared. Two packet B arms did not treat an added resource template as a new primitive; `SKILL.md` now defines it and a re-run escalated 3/3. Every arm received the whole checklist, and no focused cell cost less than its full cell. [run](runs/2026-12-12-scenario11.md) |
 | 2026-12-12 | 11 (focused against full) | full | A: D1–D5 and FP 3/3; B: D1, D2 3/3 | Same tree and setup. The reference arms; two scorers agree on every cell. [run](runs/2026-12-12-scenario11.md) |
+| 2026-12-12 | 11, second round (scoped report) | focused-instructed | A: R4 3/3, D1–D5 and FP 3/3; B: R3 3/3, D1, D2 3/3 | Tree `4117048`, Fable 5.2 subagents, isolated skill copy, three arms per packet. With the route reworded to read everything and narrow only the report, packet A arms stayed focused and marked four sections `not-checked`; packet B arms switched to the full walk for the added template. Two scorers agree on detection. [run](runs/2026-12-12-scenario11-round2.md) |

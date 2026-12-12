@@ -2,7 +2,7 @@
 
 This is the normative standard for the skill, used by both `design-workflow.md` and `review-workflow.md`.
 The section order serves audit walks: discovery first (what an agent sees first), then the primitives that get invoked, then the cross-cutting concerns that span all primitives, then versioning.
-`SKILL.md`'s Checklist Map decides whether a design or review walks it top to bottom or takes the focused route.
+`SKILL.md`'s Checklist Map decides whether a design or review applies all of it or takes the focused route.
 
 **Rule IDs.** Every rule carries a stable id in the form `` `[section.slug]` `` — `[3.naming]`, `[6.repair-object]`.
 The slug names what the rule is *about*, not how it is currently worded, so rewording a rule keeps its id and every citation of it stays valid.

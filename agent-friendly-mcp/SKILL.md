@@ -84,25 +84,21 @@ Shared terms — discovery surface, repair signal, state handle, capability fing
 
 The normative standard lives in [contract-checklist.md](references/contract-checklist.md), with two named exceptions homed in this file: the Spec Baseline facts and the native-vs-convention rule.
 There are two routes into the standard, and every design or review declares which one it took.
+Both read the checklist top to bottom; they differ in which sections they apply and report on.
 
-- **Full walk** — read the checklist top to bottom.
+- **Full walk** — apply every section and report coverage across §1–§9.
   Required for a new server, a new primitive, a change to the auth model or the error taxonomy, a change of protocol-revision target, and any audit that reports coverage across §1–§9.
   A new primitive is any added tool, resource, resource template, or prompt, whether or not the server already has others of that kind.
 - **Focused route** — for a change scoped to a known surface, such as one tool's input schema or one error payload.
   1. Name the surface and the sections it touches.
-  2. Read `[1.spec-revision]` and the native-vs-convention rule (Native Fields vs Convention Extensions, above) whatever the surface; they govern how every other rule is read.
-  3. Read the named sections in full — sections, not single bullets, so a rule is never read without its neighbours.
-  4. Close over citations: for every rule you read, read the rule ids it cites, and repeat until nothing new is pulled in.
-     Those citations are the dependency edges, and following them is what stops a focused read from applying a rule without the rules it depends on.
-     Rule ids are the only edges: a bare `§N` inside a rule is orientation or rationale, so a rule that depends on another cites its id, and `tests/test_rule_dependencies.py` holds the checklist to that.
-  5. Report the sections you did not read as `not-checked` with the reason, per [review-workflow.md](references/review-workflow.md) — a focused route is never reported as full coverage.
-  Escalate to the full walk when steps 2–4 have you reading more than half of the checklist's rules — `tests/rule-ids.txt` lists them, one per line — or when the change turns out to add a primitive.
-  Count rules, not sections: citations cross sections freely, so the number of sections touched says little about how much was read.
+  2. Read the whole checklist; `[1.spec-revision]` and the native-vs-convention rule (Native Fields vs Convention Extensions, above) govern how every other rule is read.
+  3. Apply the named sections in full to the change, and raise any rule outside them that the change breaks.
+  4. Report every section you did not apply as `not-checked` with the reason, per [review-workflow.md](references/review-workflow.md) — a focused route is never reported as full coverage.
+  Switch to the full walk when the change turns out to be one the full walk is required for.
 
-How far step 4 expands depends on the seed — a rule on the discovery or negotiation path pulls in several others — so the escalation rule above, not an expected size, is what bounds a focused read.
-One scenario has compared the routes (`tests/scenarios.md`, Scenario 11), and in it the focused route did not stay focused: on a change to one tool's results every focused arm named four or five sections and escalated, and every arm on either route read the whole checklist.
-Its effect on review quality and its saving are therefore still unmeasured; prefer the full walk wherever its cost is acceptable, and treat the focused route as a documented reduction whose risk is unquantified.
-A read seeded with any one whole section stays under that bound today, and `tests/test_rule_dependencies.py` fails if that stops being true; seeds spanning several sections are what reach it.
+The focused route narrows the report, not the reading.
+An earlier form read only the named sections and the rules they cite; in the one scenario that tried it (`tests/scenarios.md`, Scenario 11) every reviewer read the whole checklist anyway and the bookkeeping cost more than the full walk.
+A rule that depends on another cites its id, never a bare `§N`, so following a rule's citations reaches everything it leans on; `tests/test_rule_dependencies.py` holds the checklist to that.
 This index orients and routes — its one-line summaries aid navigation and never define or override a rule.
 State-handle discipline and long-running-operation contracts are normative in §1/§8 and §7 respectively; consult them there rather than a second copy here.
 Notation: bare `§N` always means a contract-checklist section; `ex§N` means section N of [examples.md](references/examples.md).
@@ -145,6 +141,6 @@ This paragraph is the single home for the boundary; both workflows point here.
 
 Before declaring done, check your output against [contract-checklist.md](references/contract-checklist.md) by the route you declared in the Checklist Map.
 
-- **Design tasks**: on the full walk, every checklist section has an answer in the schema set or is explicitly marked not-applicable with a one-line justification; on the focused route, that holds for the sections you read, and every section you did not read is reported `not-checked` with its reason.
+- **Design tasks**: on the full walk, every checklist section has an answer in the schema set or is explicitly marked not-applicable with a one-line justification; on the focused route, that holds for the sections you applied, and every section you did not apply is reported `not-checked` with its reason.
 - **Review tasks**: every checklist section is either covered by a finding, marked `OK` with brief evidence, or noted `not-checked` with reason.
   Use the severity scale and report format defined in [review-workflow.md](references/review-workflow.md).

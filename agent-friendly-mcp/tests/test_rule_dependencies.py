@@ -1,10 +1,9 @@
-"""The focused route in SKILL.md walks cited rule ids, so a dependency must be one.
+"""SKILL.md says a rule that depends on another cites its id, so a dependency must be one.
 
-A rule that names another section only as a bare `§N` contributes no edge: a
-focused read seeded with §3 once closed over 49 rules without leaving §1 and §3,
+A rule that names another section only as a bare `§N` contributes no edge:
+following citations from §3 once reached 49 rules without leaving §1 and §3,
 although several of those rules lean on §6. These tests pin the edges that fix
 restored and stop a new bare cross-section reference from arriving unreviewed.
-They do not pin the closure's size, which moves whenever a rule is added.
 """
 
 from __future__ import annotations
@@ -122,19 +121,6 @@ def test_the_bare_reference_instrument_fires_on_a_known_positive():
     # a second section named by an already-listed rule is a new pair, not a free ride
     more = "## 3. Tools\n\n- `[3.x]` **Lead.** The §6 rule.\n  And now the §7 rule too.\n"
     assert bare_cross_section_refs(more) == {("3.x", "6"), ("3.x", "7")}
-
-
-def test_a_whole_section_seed_stays_under_the_escalation_bound():
-    # SKILL.md's focused route escalates past half the rules and says one section never gets there
-    edges = c.dependency_edges(TEXT)
-    sizes = {}
-    for section in "123456789":
-        seed = {rule for rule in edges if rule.startswith(f"{section}.")} | {"1.spec-revision"}
-        assert len(seed) > 1
-        sizes[section] = len(c.citation_closure(edges, seed))
-    assert max(sizes.values()) * 2 <= len(edges), sizes
-    # known positive: seeding every section reads everything, which is past the bound
-    assert len(c.citation_closure(edges, set(edges))) * 2 > len(edges)
 
 
 # a bare §N straight after the file name, or carried on from an ex§N earlier in the same list
