@@ -12,7 +12,7 @@ target-version = "py311"
 # Ruff 0.16 formats Python code blocks inside Markdown; the version prek pins
 # (0.15.21) does not. Without this, a contributor running a bare `ruff format .`
 # with a newer ruff silently rewrites Python blocks in archived run records
-# under */tests/runs/ (e.g. agent-friendly-mcp/tests/runs/,
+# under */tests/runs/ (e.g.
 # separating-context-from-constraints/tests/runs/). These are historical
 # evidence: an archived run is what an agent actually wrote, and reformatting
 # it invalidates the measurement it carries — and does so invisibly, since the

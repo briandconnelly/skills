@@ -13,13 +13,13 @@ Agent harnesses load a skill when its description matches the task at hand.
 | [agent-friendly-cli](agent-friendly-cli/) | Best practices for designing CLIs that AI agents invoke directly. |
 | [agent-friendly-docs](agent-friendly-docs/) | Design and audit the repo documentation surface AI agents read — layering, read paths, one authoritative home per fact, token economy, freshness, runnable examples. |
 | [agent-friendly-github](agent-friendly-github/) | Configure GitHub repos so AI agents can track issues and manage PRs while humans keep confidence through enforced guardrails and auditability. |
-| [agent-friendly-mcp](agent-friendly-mcp/) | Best practices for designing MCP (Model Context Protocol) servers that AI agents invoke directly. |
 | [bundle-uv-mcp-server](bundle-uv-mcp-server/) | Package an existing uv + Python MCP server as an MCPB bundle (.mcpb) using the uv runtime. |
 | [separating-context-from-constraints](separating-context-from-constraints/) | Audit skills, prompts, and agent instruction documents for separation of binding rules from context, with findings and semantic-preserving rewrites. |
 | [vega-lite](vega-lite/) | Author, repair, and review correct, idiomatic static Vega-Lite v6 JSON specs, gated by a parse-schema-compile-render-inspect loop run through bundled vl-convert. |
 
 Exploratory data analysis and hypothesis-driven analysis have moved to [briandconnelly/data-reasoning](https://github.com/briandconnelly/data-reasoning), where they ship as a Claude Code plugin.
 [review-pr](https://github.com/briandconnelly/skill-review-pr) has moved to its own repository.
+[agent-friendly-mcp](https://github.com/briandconnelly/skill-agent-friendly-mcp) has moved to its own repository.
 
 ## Installation
 
@@ -45,8 +45,8 @@ See `gh skill install --help` for the full flag set.
 npx skills add briandconnelly/skills --list
 
 # install a specific skill
-npx skills add briandconnelly/skills --skill agent-friendly-mcp
+npx skills add briandconnelly/skills --skill agent-friendly-cli
 
 # target multiple agents at once
-npx skills add briandconnelly/skills --skill agent-friendly-mcp -a claude-code -a opencode
+npx skills add briandconnelly/skills --skill agent-friendly-cli -a claude-code -a opencode
 ```
