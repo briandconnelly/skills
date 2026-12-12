@@ -79,7 +79,7 @@ When you do build more than one surface, the elements that must be **shared** ac
   An agent that learned how to authenticate against the CLI should not have to relearn against the MCP server.
 - **Error taxonomy.** Same stable error codes, same retryability semantics, same field-level repair signals.
   A "missing credential" is the same class of failure whether it surfaces as an MCP error payload, a non-zero exit code with a stderr message, or a language-native exception.
-- **Versioning fingerprint.** A single capability fingerprint covers the underlying behavior.
+- **Versioning fingerprint.** Where a capability fingerprint is published — `[9.fingerprint]` in [contract-checklist.md](contract-checklist.md) says when one is owed — a single one covers the underlying behavior.
   Surfaces may add their own surface-version on top, but the behavioral version is one number — clients on any surface detect breaking changes the same way.
 
 What may legitimately differ: argument shape (typed JSON vs flags vs function args), output rendering (structured response vs stdout text vs return value), discovery mechanics (catalog vs filesystem vs `--help`).

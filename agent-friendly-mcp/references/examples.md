@@ -566,7 +566,7 @@ Branch on `machine_code`, not the numeric code — that is what survives spec-re
 
 ## 7. Server capability summary
 
-The capability summary exposed via a resource, discovery tool, or instructions field, whichever the client honors. *Demonstrates §1 server-level identity and §2 discovery primitives.*
+The capability summary `[2.summary]` requires, exposed on a surface that rule names. *Demonstrates §1 server-level identity and §2 discovery primitives.*
 
 ```json
 {
@@ -647,7 +647,7 @@ The `http_variant` fields apply only if the same contract is also exposed over s
 It does not ask the model to handle bearer tokens directly.
 The `error_carriers` block names where the §6 error envelope travels on each surface; a server whose framework forces a `content[0].text` mirror on error results would declare that degraded mode here, with its trigger (§6).
 The fingerprint appears here too so agents can short-circuit re-discovery (see §9).
-This summary is a convention surface, not a native MCP structure — expose it through whatever the client honors (a resource, a discovery tool, or the server `instructions` field, which rides the `server/discover` result) and keep its shape documented (see the native-vs-convention rule in `SKILL.md`, and `[2.discover-first]` for agreeing with the native advertisement).
+This summary is a convention surface, not a native MCP structure — expose it as `[2.summary]` directs and keep its shape documented (see the native-vs-convention rule in `SKILL.md`, and `[2.discover-first]` for agreeing with the native advertisement and for where `instructions` travels).
 
 ## 8. `search_tools` response shape
 
@@ -685,7 +685,7 @@ On a host that preloads the full catalog, they add tools and round trips with no
 }
 ```
 
-What to notice: only summaries come back, not full schemas; the agent calls `describe_tool(name)` — which returns the full native `Tool` record (`name`, `title`, `description`, `icons`, `inputSchema`, `outputSchema`, `annotations`, `_meta`) plus the server's documented error catalog under `_meta` (`com.slack-mcp/errors`, a convention extension — `errors` is not a native `Tool` field; see `examples.md` §1 and the native-vs-convention rule in `SKILL.md`) — to load the definitions it actually needs. `stability` is included so the agent can filter out preview tools; a capability on its way out is signalled by a `deprecation` marker rather than a `stability` value (`[9.stability-tiers]`), so an adoption decision reads both. `score` is the search-relevance score for the supplied query, ranked descending.
+What to notice: only summaries come back, not full schemas; the agent calls `describe_tool(name)` — which returns the full native `Tool` record (`name`, `title`, `description`, `icons`, `inputSchema`, `outputSchema`, `annotations`, `_meta`) plus the server's documented error catalog under `_meta` (`com.slack-mcp/errors`, a convention extension — `errors` is not a native `Tool` field; see `examples.md` ex§1 and the native-vs-convention rule in `SKILL.md`) — to load the definitions it actually needs. `stability` is included so the agent can filter out preview tools; a capability on its way out is signalled by a `deprecation` marker rather than a `stability` value (`[9.stability-tiers]`), so an adoption decision reads both. `score` is the search-relevance score for the supplied query, ranked descending.
 The fingerprint travels with the response so a cached client can detect drift.
 Other shapes on this same axis: a tool catalog endpoint, a topic-tagged tool index, a paginated `list_tools` with filtering — all custom surfaces layered over native discovery, and all subject to the same host-integration requirement.
 None of them shrink the native `tools/list` payload a preloading client receives; to lower cost on a client that never lazy-loads, reduce the catalog itself (compact definitions, consolidation, a compact dispatcher, or authorization-scoped catalogs — see §2).
@@ -753,7 +753,7 @@ Fingerprint at `slack-mcp@1.3.0`:
 ```json
 {
   "fingerprint": "slack-mcp@1.3.0+a112de9",
-  "covers": ["tools", "resources", "resource_templates", "prompts", "completion_support", "subscription_support", "error_codes", "summary"],
+  "covers": ["tools", "resources", "resource_templates", "prompts", "completion_support", "subscription_support", "negotiated_capabilities", "error_codes", "summary"],
   "tools": [
     {"name": "slack_post", "stability": "stable", "schema_hash": "sha256:9c…"},
     {"name": "slack_list_channels", "stability": "stable", "schema_hash": "sha256:7a…"}
@@ -766,7 +766,7 @@ Fingerprint at `slack-mcp@1.4.0` — `slack_post` is deprecated, `slack_send_mes
 ```json
 {
   "fingerprint": "slack-mcp@1.4.0+s7ab21c",
-  "covers": ["tools", "resources", "resource_templates", "prompts", "completion_support", "subscription_support", "error_codes", "summary"],
+  "covers": ["tools", "resources", "resource_templates", "prompts", "completion_support", "subscription_support", "negotiated_capabilities", "error_codes", "summary"],
   "tools": [
     {
       "name": "slack_post",
@@ -790,7 +790,7 @@ Fingerprint at `slack-mcp@2.0.0` — `slack_post` removed:
 ```json
 {
   "fingerprint": "slack-mcp@2.0.0+f0e1d2c",
-  "covers": ["tools", "resources", "resource_templates", "prompts", "completion_support", "subscription_support", "error_codes", "summary"],
+  "covers": ["tools", "resources", "resource_templates", "prompts", "completion_support", "subscription_support", "negotiated_capabilities", "error_codes", "summary"],
   "tools": [
     {"name": "slack_send_message", "stability": "stable", "schema_hash": "sha256:b4…"},
     {"name": "slack_list_channels", "stability": "stable", "schema_hash": "sha256:7a…"}
@@ -805,7 +805,7 @@ What to notice: the deprecated tool stays discoverable in `1.4.0` with a `deprec
 `slack_post` keeps `stability: "stable"` while deprecated, because the two fields answer different questions (`[9.stability-tiers]`): the contract is not churning, it is ending.
 Presence of the `deprecation` marker is the signal — an agent that filters on `stability` alone would adopt a tool scheduled for removal.
 The removal in `2.0.0` is itself recorded under `removed_in_this_version` so a client jumping `1.3.0 → 2.0.0` can still trace what happened.
-Every fingerprint string changes when any covered surface changes, including resource templates, completion behavior, and subscription support.
+Every fingerprint string changes when any covered surface changes, including resource templates, completion behavior, subscription support, and the negotiated-capability expectations the summary declares (ex§7).
 The fingerprint and its `covers`, `deprecation`, and `schema_hash` fields are a convention extension, not a native MCP structure (see the native-vs-convention rule in `SKILL.md`).
 When tool, resource, or prompt lists change, emit the corresponding native `notifications/*/list_changed` message and keep list ordering deterministic; the fingerprint is additive, not a substitute.
 

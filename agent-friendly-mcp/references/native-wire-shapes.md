@@ -138,7 +138,7 @@ The result nests under `completion`:
 - **Declared domain output — including house pagination fields — belongs in `structuredContent`** validated by `outputSchema`, so the agent can observe it.
   Only auxiliary house metadata belongs under a namespaced `_meta` key (e.g. `com.example/chunks`); `_meta` may not be surfaced to the model.
 - `errors` is **not** a native `tools/call` or `Tool` field.
-  Documented error catalogs are a convention extension (see `examples.md` §1).
+  Documented error catalogs are a convention extension (see `examples.md` ex§1).
 
 ## MRTR — `InputRequiredResult`
 
@@ -222,4 +222,4 @@ Native casing throughout: `taskId`, `status`, `statusMessage` (optional), `creat
 - `failed` is reserved for JSON-RPC errors and MUST NOT represent a tool-result error — a `completed` task's `result` still needs its `isError` inspected (`[7.failed-task]`).
 - The 2025-11-25 `_meta` task keys (`io.modelcontextprotocol/related-task`, `model-immediate-response`) no longer exist.
 
-See `contract-checklist.md` §7 and `examples.md` §11 for the full task contract and the labeled domain-specific fallback.
+See `contract-checklist.md` §7 and `examples.md` ex§11 for the full task contract and the labeled domain-specific fallback.
