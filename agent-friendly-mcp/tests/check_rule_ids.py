@@ -110,10 +110,10 @@ def declared_ids(text: str) -> tuple[dict[str, int], list[str]]:
 
 
 def dependency_edges(text: str) -> dict[str, set[str]]:
-    """Map each rule id to the rule ids its body cites — the focused route's edges.
+    """Map each rule id to the rule ids its body cites.
 
-    SKILL.md's focused route closes a reading set over cited rule ids, so this is
-    the graph that route walks. A rule's body is its declaration line plus the
+    SKILL.md says a rule that depends on another cites its id, so this is the
+    dependency graph a reader follows. A rule's body is its declaration line plus the
     more-indented lines under it; a nested rule is its own node and its parent
     gains an edge to it. Fenced lines and text outside any rule add no edges.
     """

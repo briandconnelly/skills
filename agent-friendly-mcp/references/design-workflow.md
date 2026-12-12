@@ -261,4 +261,4 @@ Step 8 is unaffected: a suite is fixtures plus assertions, and authoring one nee
 Authoring is not capturing, though: recording a `host_capture` from a real client is a run, under the same boundary.
 
 Output: revised schemas, descriptions, and discovery surface, with eval-measured improvement against the prior baseline — or a `not-run` record naming its reason.
-Checkpoint: §1–§9 on the full walk, or the sections the declared focused route read — `SKILL.md`'s Checklist Map decides which, and its Done Criteria own what completion requires.
+Checkpoint: §1–§9 on the full walk, or the sections the declared focused route applied — `SKILL.md`'s Checklist Map decides which, and its Done Criteria own what completion requires.

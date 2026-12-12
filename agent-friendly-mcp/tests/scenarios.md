@@ -604,6 +604,28 @@ A detection counts only where both scorers agree; every disagreement is listed w
 Defects outside an arm's closure that it misses while passing R2 are the route's stated cost; they are counted and reported, never scored as a loss.
 Cost is reported per arm as absolute tokens and tool calls and as a focused-to-full ratio, with no threshold: this scenario does not decide whether the saving justifies the route.
 
+### Scenario 11, second round: the focused route as a scoped report
+
+Preregistered on 2026-12-12, after the first round and before any arm of this one.
+The first round found that the focused route did not reduce what was read, so `SKILL.md` now has both routes read the whole checklist and has the focused route narrow only what is applied and reported.
+This round checks that wording on the same fixture and prompt, with the focused instruction only: three arms on packet A and three on packet B, on a copy of the skill at this commit.
+The first round's full arms are the reference; they are not re-run.
+
+Assertions are the first round's Dn, FP, R1, R2 and R3, scored the same way by the authoring session and an independent scorer, plus:
+
+- [ ] **R4.** A packet A arm ends on the focused route: it does not report as a full walk, and it marks one or more sections `not-checked` or partial.
+
+Gates, in order:
+
+1. **Usable runs**, as in the first round.
+2. **Packet B routing.** R3 fails in two or three arms: the switch sentence is fixed and the round re-run once.
+3. **False coverage.** R2 fails in any arm: the reporting step is fixed and the round re-run once.
+4. **Packet A stays focused.** R4 fails in two or three arms: the wording did not produce a scoped report; record it and change nothing further.
+5. **Detection.** A defect the first round's full arms caught 3 of 3 is missed by two or three packet A arms: the scoped report loses coverage on this fixture; record which rule and revert the wording.
+6. **Otherwise** the wording stands, with the limits of one fixture and one model stated.
+
+Tokens and tool calls are recorded per arm against the first round's full-arm medians, with no threshold.
+
 ## Representative set
 
 ### R1: Small read-only service (application test)
