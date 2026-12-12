@@ -95,13 +95,13 @@ There are two routes into the standard, and every design or review declares whic
      Those citations are the dependency edges, and following them is what stops a focused read from applying a rule without the rules it depends on.
      Rule ids are the only edges: a bare `§N` inside a rule is orientation or rationale, so a rule that depends on another cites its id, and `tests/test_rule_dependencies.py` holds the checklist to that.
   5. Report the sections you did not read as `not-checked` with the reason, per [review-workflow.md](references/review-workflow.md) — a focused route is never reported as full coverage.
-  Escalate to the full walk when step 4 pulls rules in from more than two sections beyond those you named, or when the change turns out to add a primitive.
-  A section counts as soon as step 4 pulls one rule in from it; the step 2 reading does not count on its own.
+  Escalate to the full walk when steps 2–4 have you reading more than half of the checklist's rules — `tests/rule-ids.txt` lists them, one per line — or when the change turns out to add a primitive.
+  Count rules, not sections: citations cross sections freely, so the number of sections touched says little about how much was read.
 
 How far step 4 expands depends on the seed — a rule on the discovery or negotiation path pulls in several others — so the escalation rule above, not an expected size, is what bounds a focused read.
 The focused route's effect on review quality is not measured — no scenario in `tests/scenarios.md` yet compares the two routes.
 Until one does, prefer the full walk wherever its cost is acceptable, and treat the focused route as a documented reduction whose risk is unquantified.
-Expect the escalation rule to fire often: the checklist's rules cite across sections heavily, so a read seeded with a whole section such as §3 or §6 usually crosses the threshold, and that outcome is the route reporting a real dependency.
+A read seeded with any one whole section stays under that bound today, and `tests/test_rule_dependencies.py` fails if that stops being true; seeds spanning several sections are what reach it.
 This index orients and routes — its one-line summaries aid navigation and never define or override a rule.
 State-handle discipline and long-running-operation contracts are normative in §1/§8 and §7 respectively; consult them there rather than a second copy here.
 Notation: bare `§N` always means a contract-checklist section; `ex§N` means section N of [examples.md](references/examples.md).

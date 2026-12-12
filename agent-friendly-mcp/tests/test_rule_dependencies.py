@@ -52,8 +52,8 @@ def bare_cross_section_refs(text: str) -> set[tuple[str, str]]:
         if not stack:
             continue
         owner = stack[-1][1]
-        # `examples.md` §N and ex§N number example sections, not checklist sections
-        prose = re.sub(r"(?:`examples\.md` |ex)§\d+[a-z]?", "", line)
+        # ex§N numbers an example section, not a checklist section
+        prose = re.sub(r"ex§\d+[a-z]?", "", line)
         sections = {s for pair in re.findall(r"§(\d)(?:/§?(\d))?", prose) for s in pair if s}
         found |= {(owner, s) for s in sections - {owner.split(".")[0]}}
     return found
@@ -117,11 +117,44 @@ def test_no_unreviewed_bare_cross_section_reference():
 def test_the_bare_reference_instrument_fires_on_a_known_positive():
     text = "## 3. Tools\n\n- `[3.x]` **Lead.** Follows the §6 repair rule.\n"
     assert bare_cross_section_refs(text) == {("3.x", "6")}
-    same = "## 3. Tools\n\n- `[3.x]` **Lead.** See §3 and `examples.md` §6 and ex§6.\n"
+    same = "## 3. Tools\n\n- `[3.x]` **Lead.** See §3 and `examples.md` ex§6 and ex§6.\n"
     assert bare_cross_section_refs(same) == set()
     # a second section named by an already-listed rule is a new pair, not a free ride
     more = "## 3. Tools\n\n- `[3.x]` **Lead.** The §6 rule.\n  And now the §7 rule too.\n"
     assert bare_cross_section_refs(more) == {("3.x", "6"), ("3.x", "7")}
+
+
+def test_a_whole_section_seed_stays_under_the_escalation_bound():
+    # SKILL.md's focused route escalates past half the rules and says one section never gets there
+    edges = c.dependency_edges(TEXT)
+    sizes = {}
+    for section in "123456789":
+        seed = {rule for rule in edges if rule.startswith(f"{section}.")} | {"1.spec-revision"}
+        assert len(seed) > 1
+        sizes[section] = len(c.citation_closure(edges, seed))
+    assert max(sizes.values()) * 2 <= len(edges), sizes
+    # known positive: seeding every section reads everything, which is past the bound
+    assert len(c.citation_closure(edges, set(edges))) * 2 > len(edges)
+
+
+EXAMPLES_BARE = re.compile(r"examples\.md(?:`|\]\([^)]*\))? §\d")
+
+
+def test_example_sections_are_written_ex_section_everywhere():
+    # SKILL.md's notation rule: a bare §N is a checklist section, ex§N an examples.md section
+    references = c.CHECKLIST.parent
+    files = [references.parent / "SKILL.md", *sorted(references.glob("*.md"))]
+    assert c.CHECKLIST in files
+    hits = [
+        f"{path.name}:{number}"
+        for path in files
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if EXAMPLES_BARE.search(line)
+    ]
+    assert hits == []
+    assert EXAMPLES_BARE.search("See `examples.md` §9 for it.")
+    assert EXAMPLES_BARE.search("See [examples.md](references/examples.md) §9.")
+    assert not EXAMPLES_BARE.search("See `examples.md` ex§9 for it.")
 
 
 def test_edges_ignore_fences_and_text_outside_rules():

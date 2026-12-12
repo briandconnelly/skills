@@ -85,7 +85,7 @@ Take each schema through the §3 rules that govern it; they own the requirements
 - Large or binary results: settle delivery here, under `[3.large-results]` and `[3.resource-links]`, so the input schema and the response shape are designed together rather than retrofitted.
 
 Output: complete tool input schemas, resource URI patterns, and prompt argument schemas — including descriptions and examples.
-Checkpoint: §3, §4. See `examples.md` §1 for a worked tool schema and §5 for a prompt scaffold.
+Checkpoint: §3, §4. See `examples.md` ex§1 for a worked tool schema and §5 for a prompt scaffold.
 
 ## Step 5: Design the discovery surface
 
@@ -106,7 +106,7 @@ Decide how an agent finds the right primitive at the lowest cost its clients all
 - Set a serialized-size budget for `tools/list` — the wire response as a client receives it — and enforce it in CI (Step 8).
 
 Output: server capability summary, discovery primitives implemented, resource catalog shape.
-Checkpoint: §1, §2, §4. See `examples.md` §7 for a server capability summary and §8 for a `search_tools` response.
+Checkpoint: §1, §2, §4. See `examples.md` ex§7 for a server capability summary and §8 for a `search_tools` response.
 
 ## Step 6: Design failure recovery
 
@@ -124,7 +124,7 @@ Design the error surface as deliberately as the success surface.
   Concrete payloads expose contradictions a field list hides.
 
 Output: error taxonomy with example payloads for the top failure modes per tool, including correlation context (`request_id`, offending parameter).
-Checkpoint: §6. See `examples.md` §6 for an actionable error payload.
+Checkpoint: §6. See `examples.md` ex§6 for an actionable error payload.
 
 ## Step 7: Design long-running behavior
 

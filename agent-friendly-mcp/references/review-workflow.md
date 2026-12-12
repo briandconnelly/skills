@@ -66,9 +66,9 @@ Each should be answerable from concrete evidence — schema text, response paylo
   Where you can run a target client and the Safety rule allows it, place sentinels at known offsets and ask a fresh session which ones it can see, then confirm from the session's transcript whether the answer came from its starting context, a tool lookup, or a file read, and record the provenance as unresolved when the transcript does not show it; otherwise record the prefix check as `not-checked` for that client, in the §2 row's notes of the coverage table, rather than borrowing another client's figure.
 - **Tool selection.** Given two adjacent tools (same verb, overlapping nouns, or similar surface), can an agent pick the right one without invoking both?
   Are descriptions narrow enough that the schema alone disambiguates?
-  Look for tools whose descriptions you cannot tell apart at a glance. *(maps to §3; see `examples.md` §10 for the failure-mode shape)*
+  Look for tools whose descriptions you cannot tell apart at a glance. *(maps to §3; see `examples.md` ex§10 for the failure-mode shape)*
 - **First repair.** When the agent makes an invalid call, does the error response tell it specifically how to retry — which field, which allowed values, which tool to call instead?
-  Exercise each error code documented for the tool and read the payload, not just the message: a forced invalid call where the Safety rule allows it, otherwise a captured response or an isolated fixture. *(maps to §6; see `examples.md` §6 for the target payload shape)*
+  Exercise each error code documented for the tool and read the payload, not just the message: a forced invalid call where the Safety rule allows it, otherwise a captured response or an isolated fixture. *(maps to §6; see `examples.md` ex§6 for the target payload shape)*
   List every code you could not exercise with its reason — needs a real credential, would start paid or mutating work, blocked by the host — rather than reporting the probe as complete.
   When `details.value` is absent, check the agent-visible surfaces for a disclosed omission policy before charging `[6.offending-value]` — a disclosed blanket omission is conformant, and "echo the value, redacted" is not a valid remediation where sensitivity is undeterminable (that pushes toward the secrets-leaked Critical above).
 - **Advertised vs. actual.** Inspect captured responses or isolated fixtures for at least one success and one forced error per tool; use live calls only where the Safety rule permits.
@@ -80,14 +80,14 @@ Each should be answerable from concrete evidence — schema text, response paylo
   Measure, do not estimate: take the serialized `tools/list` wire response — not tool count or source models — in bytes, and state tokens only with the tokenizer named; without one, report bytes and say so.
   Credit `search_tools` / `describe_tool` only against clients that actually withhold native definitions; on a preloading client they add cost (§2).
   A bloated definition or an inflated catalog with no client-independent reduction is the finding.
-  Common bloat mechanisms to check: generated output schemas dominating bytes, framework `$defs` inlining that duplicates shared envelopes per tool, echo field descriptions that restate the field name, and identical boilerplate blocks repeated across docstrings. *(maps to §2, §8; see `examples.md` §8 for one host-managed-disclosure shape)*
+  Common bloat mechanisms to check: generated output schemas dominating bytes, framework `$defs` inlining that duplicates shared envelopes per tool, echo field descriptions that restate the field name, and identical boilerplate blocks repeated across docstrings. *(maps to §2, §8; see `examples.md` ex§8 for one host-managed-disclosure shape)*
 - **Capability gating.** Which optional MCP capabilities does the server rely on?
   Verify that completions, resource subscriptions, elicitation modes, the tasks extension, and list-change notifications are declared (per-request `clientCapabilities` or `server/discover`) before use, and that weaker clients get a structured fallback — the native `-32021` with `data.requiredCapabilities` — instead of a mysterious method failure.
   *(maps to §1, §2, §4, §6, §7, §9)*
 - **Resource freshness.** If the agent holds a resource URI across turns, can it tell whether the catalog changed vs. the resource body changed?
   Check `listChanged`, the `resourceSubscriptions` filter of `subscriptions/listen`, `notifications/resources/updated`, `ttlMs`/`cacheScope` on `resources/read`, and `annotations.lastModified` behavior where available.
   *(maps to §4, §9)*
-- **Long-running operation.** Does a 2-minute operation give useful progress, and can the client cancel it or recover the result later? *(maps to §7; see `examples.md` §11 for one valid shape)*
+- **Long-running operation.** Does a 2-minute operation give useful progress, and can the client cancel it or recover the result later? *(maps to §7; see `examples.md` ex§11 for one valid shape)*
   Exercise the status and cancellation surface, not only the initial call — live only where the Safety rule allows it, otherwise from captured responses or an isolated fixture.
 - **Security boundary.** Do confirmation boundaries, least-privilege scopes, secret redaction, and untrusted-content handling show up in schema, annotations, and response payloads?
   Trace at least one open-world or external-send tool when available. *(maps to §3 security subsection)*
@@ -95,7 +95,7 @@ Each should be answerable from concrete evidence — schema text, response paylo
   Check the native upgrade evidence on every server, whether or not it publishes a fingerprint: `[9.list-changed]`, `[9.deterministic-order]`, and `[9.deprecated-discoverable]`.
   Then settle three things separately: whether `[9.fingerprint]` requires a fingerprint for the target clients, whether the server publishes one, and — for any publisher, required or voluntary — whether it moves on a surface change and what it covers (`[9.fingerprint-coverage]`).
   A fingerprint that is required and absent is a finding; one legitimately omitted is recorded as such in the §9 row with the evidence about the target clients; fingerprint behavior you could not observe is `not-checked`.
-  Diff two versions of the discovery surface if available. *(maps to §9; see `examples.md` §9 for a deprecation lifecycle)*
+  Diff two versions of the discovery surface if available. *(maps to §9; see `examples.md` ex§9 for a deprecation lifecycle)*
 
 ## Report Format
 

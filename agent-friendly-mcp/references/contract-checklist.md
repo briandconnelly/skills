@@ -27,7 +27,7 @@ This file is the single home for these rules — other files point at ids and do
 
 ## 1. Server-Level
 
-*Worked shapes: `examples.md` §7 (server capability summary), §8a (roots-aware workspace behavior).*
+*Worked shapes: `examples.md` ex§7 (server capability summary), §8a (roots-aware workspace behavior).*
 
 - `[1.name]` **Name the server distinctively.** Use a descriptive, agent-facing name with no version numbers, not a host-language convention.
   The name shows up in tool selection across multi-server contexts and is part of the discovery surface.
@@ -62,7 +62,7 @@ This file is the single home for these rules — other files point at ids and do
 
 - `[1.metadata-contract]` **Treat server metadata as contract.** Name, version, fingerprint (where published, `[9.fingerprint]`), and summary are part of the discovery surface.
   Changes to them are discoverable changes (see §9).
-  See `examples.md` §7 for a capability summary that carries server identity, negative scope, and actionable prerequisites.
+  See `examples.md` ex§7 for a capability summary that carries server identity, negative scope, and actionable prerequisites.
 
 - `[1.display-metadata]` **Declare display metadata where humans choose capabilities.** Use native `title` and `icons` on tools, resources, resource templates, prompts, and implementation info when a client has a human-facing picker.
   These fields are not a substitute for precise names and descriptions, but they reduce wrong selection in mixed human/agent workflows.
@@ -90,7 +90,7 @@ Audit prompt: Can an agent learn what this server does, what it doesn't, and whi
 
 ## 2. Discovery Primitives
 
-*Worked shapes: `examples.md` §7 (server capability summary), §8 (`search_tools` response shape).*
+*Worked shapes: `examples.md` ex§7 (server capability summary), §8 (`search_tools` response shape).*
 
 - `[2.summary]` **Provide a server capability summary.** A concise overview of what the server does, what it does not do, and any prerequisites that affect whether or how an agent should use it.
   Expose it via a resource, discovery tool, or instructions field, whichever the client honors.
@@ -181,7 +181,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
 
 ## 3. Tools
 
-*Worked shapes: `examples.md` §1 (namespaced tool schema), §2 (structured tool response), §2a (dispatched-but-unconfirmed mutation result), §10 (worked task: API mirroring vs. task completion), §12 (response-delivery artifact), §13 (tool result with resource link).*
+*Worked shapes: `examples.md` ex§1 (namespaced tool schema), §2 (structured tool response), §2a (dispatched-but-unconfirmed mutation result), §10 (worked task: API mirroring vs. task completion), §12 (response-delivery artifact), §13 (tool result with resource link).*
 
 - `[3.naming]` **Name with `snake_case`, prefix, verb, noun.** `slack_send_message`, not `send_message`.
   Generic verbs collide across servers in multi-server contexts.
@@ -287,7 +287,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
 
 - `[3.artifact-disclosure]` **Disclose response-delivery artifacts through the structured response and the description.** Use a structured response field (e.g., `result_artifact: {path, ttl_hours, mime_type}` — a house convention object, so its sub-fields use `snake_case`, not the native `Resource.mimeType`) and the tool description, never annotation flipping.
   The local-path artifact pattern is valid only when server and caller share a filesystem (co-located stdio); a server reachable over HTTP or by remote clients must return the result as a fetchable resource, `resource_link`, or URL instead, because a returned filesystem path is dead weight to a remote client.
-  See `examples.md` §12 for a worked response-delivery artifact.
+  See `examples.md` ex§12 for a worked response-delivery artifact.
 
 - `[3.annotations-not-security]` **Annotations are hints, not security.** Declare them so agents can plan; do not rely on them for access control.
   Enforcement lives in the implementation.
@@ -297,7 +297,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
 - `[3.idempotency-key]` **Give unsafe mutations an idempotency key.** For create/send/pay-style tools where a duplicate is costly, accept a client-supplied `idempotency_key`, and declare its deduplication window and scope.
   Without one, an agent that retries after a timeout cannot avoid double-posting.
 
-- `[3.dispatched-vs-applied]` **Distinguish dispatched from applied, and define ambiguous-outcome recovery.** When a mutating tool returns before its effect is confirmed, the structured result carries the dispatch fact and a confirmation status (e.g. `command_sent: true`, `status: "applied" | "pending_verification"`), plus a `follow_up` object naming the verification surface (see `examples.md` §2a).
+- `[3.dispatched-vs-applied]` **Distinguish dispatched from applied, and define ambiguous-outcome recovery.** When a mutating tool returns before its effect is confirmed, the structured result carries the dispatch fact and a confirmation status (e.g. `command_sent: true`, `status: "applied" | "pending_verification"`), plus a `follow_up` object naming the verification surface (see `examples.md` ex§2a).
   `follow_up` is the `repair` object of `[6.repair-object]` under another field name — the same fields, each under the same rule, so `[6.repair-callable]` governs its `tool` and `arguments` — the same next-step vocabulary on the success carrier, not a second convention.
   The dispatch fact must survive onto the timeout path: report a verification timeout as a dispatched-but-unconfirmed success result with a reconcile `follow_up`, never as a plain failure, or agents blind-retry non-idempotent actions.
   The same obligation covers transport drops the server never sees: the tool description and timeout-adjacent repair hints name the lookup or status surface that resolves the ambiguity, so the agent reconciles instead of blind-retrying.
@@ -371,7 +371,7 @@ Audit prompt: For each tool, can an agent decide to use it, call it correctly, a
 
 ## 4. Resources
 
-*Worked shapes: `examples.md` §3 (resource index entry), §4 (resource body with chunking), §5a (resource template with completion), §5b (resource subscription).*
+*Worked shapes: `examples.md` ex§3 (resource index entry), §4 (resource body with chunking), §5a (resource template with completion), §5b (resource subscription).*
 
 - `[4.uri-stable]` **Use stable, hierarchical, predictable URI patterns.** Resource URIs are identifiers agents quote back to the server and may cache; instability breaks repeat calls.
 
@@ -435,7 +435,7 @@ Audit prompt: Can an agent decide whether to fetch a resource — and which chun
 - `[5.name-followups]` **Reference expected follow-on tools and resources by name.** A prompt that doesn't tell the agent what to invoke next is half a scaffold.
 
 - `[5.scaffolding-only]` **Keep prompts as orchestration scaffolding, not contract.** Essential behavior — argument shapes, side effects, error shapes — belongs in tool and resource schemas.
-  See `examples.md` §5 for a prompt scaffold that references tools and resources without redefining them.
+  See `examples.md` ex§5 for a prompt scaffold that references tools and resources without redefining them.
 
 - `[5.no-redefine]` **Prompts may reference; they may not redefine.** A prompt may name a tool by canonical name, but it must not redefine the tool's contract or override its arguments.
   The schema is authoritative.
@@ -507,7 +507,7 @@ Audit prompt: If every prompt on this server were removed, would any tool or res
   The exceptions are protocol-level conditions the spec assigns a code to, which stay JSON-RPC even on `tools/call`: malformed or version-mismatched per-request `_meta` (`-32602`, `-32022`), header mismatch (`-32020`), and a required-but-undeclared client capability (`-32021`, `[6.capability-missing]`) — including the tasks extension's "cannot proceed without tasking" case (`[7.task-support]`).
   These are conditions about the call's admissibility, not about the tool's semantics — the rule is that *semantic* failures never leave the tool-result carrier.
   A `resultType: "input_required"` interim result is neither carrier: it is not a failure, and it never substitutes for one (see `[6.elicitation]`).
-  See `examples.md` §6 for an actionable tool-result error payload.
+  See `examples.md` ex§6 for an actionable tool-result error payload.
 
 - `[6.resource-errors]` **Resource semantic errors return as JSON-RPC errors.** `resources/read` and `resources/list` are non-tool RPC methods, so failures surface through the JSON-RPC envelope; carry the same unified error envelope (below) in structured `error.data`, renaming only `code`→`machine_code` and `message`→`human_message` (`[6.rename]`).
   The numeric `error.code` on that envelope is allocated per `[6.jsonrpc-code-allocation]`.
@@ -619,7 +619,7 @@ Audit prompt: Can an agent monitor, cancel, and recover a long-running operation
 *(Cross-cutting; rules apply to both tools and resources.)*
 
 - `[8.concise-default]` **Default to a concise response.** Offer richer variants via an explicit detail toggle (e.g., `detail: "summary" | "full"`), not a free `response_format` parameter.
-  See `examples.md` §2 for the concise-vs-detailed response pattern.
+  See `examples.md` ex§2 for the concise-vs-detailed response pattern.
 
 - `[8.detail-orthogonal]` **Detail is orthogonal to format.** Changing detail level changes the density of fields included, not the schema's shape.
   The same parser handles both modes.
@@ -685,7 +685,7 @@ Audit prompt: Could an agent complete a typical task on this server in a single 
   A versioned identity for the server's surface lets such a client detect drift cheaply, without re-walking discovery.
   It is a house convention whose value tracks the consumer: long-lived clients, caching clients, and code-execution clients that pin against the surface justify it; a server whose target clients always rediscover and never compare surface identity may omit it.
   The native obligations in this section — list-changed notifications, deterministic ordering, discoverable deprecation — are mandatory either way, and the remaining fingerprint rules below bind any server that does publish one.
-  See `examples.md` §9 for fingerprint evolution across deprecation and removal.
+  See `examples.md` ex§9 for fingerprint evolution across deprecation and removal.
 
 - `[9.list-changed]` **Advertise and emit protocol-native list-changed notifications.** Declare the `listChanged` capability where supported, and emit `notifications/tools/list_changed`, `notifications/resources/list_changed`, and `notifications/prompts/list_changed` when the corresponding list changes.
   Delivery is opt-in: these notifications reach only clients that subscribed to the matching type (`toolsListChanged`, `resourcesListChanged`, `promptsListChanged`) on a `subscriptions/listen` stream, so pair them with an honest `ttlMs` (`[8.cacheable-results]`) that bounds staleness for clients that never listen.
@@ -700,7 +700,7 @@ Audit prompt: Could an agent complete a typical task on this server in a single 
 
 - `[9.fingerprint-coverage]` **The fingerprint covers the full agent-visible surface.** Tool definitions, resource catalogs, resource templates, prompt scaffolds, completion support, subscription behavior, negotiated-capability expectations, error codes, and the server capability summary.
   Anything an agent can plan against is part of the fingerprint input — tool descriptions included, because they are the primary input to tool selection (§3).
-  Where a fingerprint is published, disclose its coverage in documented agent-readable metadata such as a `covers` field (see `examples.md` §9); the disclosure does not permit excluding any agent-visible surface.
+  Where a fingerprint is published, disclose its coverage in documented agent-readable metadata such as a `covers` field (see `examples.md` ex§9); the disclosure does not permit excluding any agent-visible surface.
   A separately named schema-only hash, if published, is per-capability diagnostic metadata; it must not be used to decide that discovery can be skipped, and it never narrows or replaces the fingerprint.
 
 - `[9.deprecation-semantics]` **Define deprecation semantics.** Commit to how long a deprecated capability remains available before removal, and publish that window where agents and integrators can read it.
@@ -734,7 +734,7 @@ Audit prompt: Could an agent complete a typical task on this server in a single 
   Native `Tool`, `Resource`, `ResourceTemplate`, and `Prompt` records have no `stability` or `deprecation` field, so both ride under one namespaced `_meta` key — `<reverse-dns>/lifecycle` — on all four record types, per the native-vs-convention rule in `SKILL.md`.
   Publishing them only on a house surface such as a fingerprint or a `search_tools` envelope does not satisfy this rule: a client reading native `tools/list` would see no tier at all.
   Because `_meta` is a convention extension, an off-the-shelf client ignores it unless it was built to read that key — so the same facts stay available through the capability summary and the fingerprint where one is published.
-  See `examples.md` §9a for the worked native record.
+  See `examples.md` ex§9a for the worked native record.
 
 - `[9.error-codes]` **Error codes are part of the versioned surface (`[6.code-changes-breaking]`).** Changing a code's meaning is a breaking change; introducing a new code is additive but still recorded in the fingerprint where one is published.
 
