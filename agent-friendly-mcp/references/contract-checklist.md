@@ -27,7 +27,7 @@ This file is the single home for these rules — other files point at ids and do
 
 ## 1. Server-Level
 
-*Worked shapes: `examples.md` ex§7 (server capability summary), §8a (roots-aware workspace behavior).*
+*Worked shapes: `examples.md` ex§7 (server capability summary), ex§8a (roots-aware workspace behavior).*
 
 - `[1.name]` **Name the server distinctively.** Use a descriptive, agent-facing name with no version numbers, not a host-language convention.
   The name shows up in tool selection across multi-server contexts and is part of the discovery surface.
@@ -90,7 +90,7 @@ Audit prompt: Can an agent learn what this server does, what it doesn't, and whi
 
 ## 2. Discovery Primitives
 
-*Worked shapes: `examples.md` ex§7 (server capability summary), §8 (`search_tools` response shape).*
+*Worked shapes: `examples.md` ex§7 (server capability summary), ex§8 (`search_tools` response shape).*
 
 - `[2.summary]` **Provide a server capability summary.** A concise overview of what the server does, what it does not do, and any prerequisites that affect whether or how an agent should use it.
   Expose it via a resource, discovery tool, or instructions field, whichever the client honors.
@@ -181,7 +181,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
 
 ## 3. Tools
 
-*Worked shapes: `examples.md` ex§1 (namespaced tool schema), §2 (structured tool response), §2a (dispatched-but-unconfirmed mutation result), §10 (worked task: API mirroring vs. task completion), §12 (response-delivery artifact), §13 (tool result with resource link).*
+*Worked shapes: `examples.md` ex§1 (namespaced tool schema), ex§2 (structured tool response), ex§2a (dispatched-but-unconfirmed mutation result), ex§10 (worked task: API mirroring vs. task completion), ex§12 (response-delivery artifact), ex§13 (tool result with resource link).*
 
 - `[3.naming]` **Name with `snake_case`, prefix, verb, noun.** `slack_send_message`, not `send_message`.
   Generic verbs collide across servers in multi-server contexts.
@@ -371,7 +371,7 @@ Audit prompt: For each tool, can an agent decide to use it, call it correctly, a
 
 ## 4. Resources
 
-*Worked shapes: `examples.md` ex§3 (resource index entry), §4 (resource body with chunking), §5a (resource template with completion), §5b (resource subscription).*
+*Worked shapes: `examples.md` ex§3 (resource index entry), ex§4 (resource body with chunking), ex§5a (resource template with completion), ex§5b (resource subscription).*
 
 - `[4.uri-stable]` **Use stable, hierarchical, predictable URI patterns.** Resource URIs are identifiers agents quote back to the server and may cache; instability breaks repeat calls.
 

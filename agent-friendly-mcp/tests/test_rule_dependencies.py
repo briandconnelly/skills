@@ -137,7 +137,11 @@ def test_a_whole_section_seed_stays_under_the_escalation_bound():
     assert len(c.citation_closure(edges, set(edges))) * 2 > len(edges)
 
 
-EXAMPLES_BARE = re.compile(r"examples\.md(?:`|\]\([^)]*\))? §\d")
+# a bare §N straight after the file name, or carried on from an ex§N earlier in the same list
+EXAMPLES_BARE = re.compile(
+    r"examples\.md(?:`|\]\([^)]*\))? §\d"
+    r"|ex§\d+[a-z]?(?: \([^)]*\))?(?:,| and| or|/) ?§\d"
+)
 
 
 def test_example_sections_are_written_ex_section_everywhere():
@@ -152,9 +156,18 @@ def test_example_sections_are_written_ex_section_everywhere():
         if EXAMPLES_BARE.search(line)
     ]
     assert hits == []
+
+
+def test_the_example_notation_instrument_fires_on_known_positives():
     assert EXAMPLES_BARE.search("See `examples.md` §9 for it.")
     assert EXAMPLES_BARE.search("See [examples.md](references/examples.md) §9.")
+    # a list whose first entry was converted must not hide the rest
+    assert EXAMPLES_BARE.search("*Worked shapes: `examples.md` ex§1 (tool schema), §2 (response).*")
+    assert EXAMPLES_BARE.search("`examples.md` ex§1 (a), ex§2 (b), §2a (c).")
+    assert EXAMPLES_BARE.search("See ex§1/§4 and ex§5 or §6.")
     assert not EXAMPLES_BARE.search("See `examples.md` ex§9 for it.")
+    assert not EXAMPLES_BARE.search("*(maps to §6; see `examples.md` ex§6 for the shape)*")
+    assert not EXAMPLES_BARE.search("See ex§1/ex§4/ex§5 and ex§7, ex§8.")
 
 
 def test_edges_ignore_fences_and_text_outside_rules():
