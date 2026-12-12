@@ -2,7 +2,7 @@
 
 This is the normative standard for the skill, used by both `design-workflow.md` and `review-workflow.md`.
 The section order serves audit walks: discovery first (what an agent sees first), then the primitives that get invoked, then the cross-cutting concerns that span all primitives, then versioning.
-Walk it top to bottom when designing or reviewing a server.
+`SKILL.md`'s Checklist Map decides whether a design or review walks it top to bottom or takes the focused route.
 
 **Rule IDs.** Every rule carries a stable id in the form `` `[section.slug]` `` — `[3.naming]`, `[6.repair-object]`.
 The slug names what the rule is *about*, not how it is currently worded, so rewording a rule keeps its id and every citation of it stays valid.
@@ -54,13 +54,13 @@ This file is the single home for these rules — other files point at ids and do
   Hidden deployment details belong in operator docs, not the first-read surface.
 
 - `[1.state-handles]` **Declare state-handle discipline.** Handles for jobs, cursors, sessions, or server-side state are opaque IDs with readable labels where useful, declared lifetime, expiry behavior, auth checked on every use, and bounded retention.
-  Opaque means client-opaque; the §3 security rule defines the two permitted handle modes (server-side reference or integrity-protected stateless token).
+  Opaque means client-opaque; `[3.sec-handle-modes]` defines the two permitted handle modes (server-side reference or integrity-protected stateless token).
   This is now the protocol's own position: the stateless core (SEP-2567) removes sessions entirely and directs servers to carry cross-call state as explicit, server-minted identifiers passed as ordinary arguments — the model can see the handle and thread it between tools.
 
-- `[1.observability]` **Surface observability in responses, not dashboards.** Rate limits, timeouts, retry hints, deprecation notices, and the capability fingerprint (where published, §9) belong in the response payload an agent reads.
+- `[1.observability]` **Surface observability in responses, not dashboards.** Rate limits, timeouts, retry hints, deprecation notices, and the capability fingerprint (where published, `[9.fingerprint]`) belong in the response payload an agent reads.
   Operator dashboards are out of scope here.
 
-- `[1.metadata-contract]` **Treat server metadata as contract.** Name, version, fingerprint (where published, §9), and summary are part of the discovery surface.
+- `[1.metadata-contract]` **Treat server metadata as contract.** Name, version, fingerprint (where published, `[9.fingerprint]`), and summary are part of the discovery surface.
   Changes to them are discoverable changes (see §9).
   See `examples.md` §7 for a capability summary that carries server identity, negative scope, and actionable prerequisites.
 
@@ -131,7 +131,7 @@ Audit prompt: Can an agent learn what this server does, what it doesn't, and whi
 
 - `[2.pagination]` **Paginate large or unbounded catalogs, but treat it as scalability, not token savings.** Native `tools/list` cursor pagination caps peak response size, improves time-to-first-page, and lets a client stop early.
   A client that walks every page still pays for every definition plus cursor overhead, so pagination lowers token cost only when a client intentionally declines to fetch or expose later pages.
-  Keep `nextCursor` semantics native (omission = done, see §8) and ordering deterministic so a catalog change mid-walk cannot strand or duplicate tools (see §9).
+  Keep `nextCursor` semantics native (omission = done, `[8.native-pagination]`) and ordering deterministic so a catalog change mid-walk cannot strand or duplicate tools (`[9.deterministic-order]`, `[8.cursor-lifetime]`).
 
 - `[2.progressive-disclosure]` **Progressive disclosure of tool definitions is a client-dependent optimization, not a universal guarantee.** The least-capable realistic client preloads the whole catalog and exposes it to the model, and adding discovery tools cannot shrink that for it.
   Design for that client, then choose a mechanism by which cost axis you can actually move on the clients you target:
@@ -144,9 +144,9 @@ Audit prompt: Can an agent learn what this server does, what it doesn't, and whi
   - `[2.pd-server]` **Server-managed catalog disclosure** — expose a small initial catalog and reveal more as *declared* state changes (authorization, configuration, workspace, or external state), emitting `notifications/tools/list_changed` to clients that opted in via `subscriptions/listen` and bounding staleness for everyone else with an honest `ttlMs` (see `[8.cacheable-results]`).
     `listChanged` is cache *invalidation*, not discovery: it tells a client to refetch, communicates no relevance, and reaches only opted-in listeners — a client that never opens a listen stream learns of the change no sooner than its `ttlMs` expiry.
     Tie every reveal to such a declared change rather than to unrelated calls, so the surface still satisfies the stability rule below; a catalog that mutates as a hidden side effect of ordinary calls violates it.
-    Requires verified host refresh behavior, a stable fallback catalog for non-refreshing clients, and deterministic snapshot semantics so a change mid-pagination cannot drop or duplicate tools (see §9).
+    Requires verified host refresh behavior, a stable fallback catalog for non-refreshing clients, and deterministic snapshot semantics so a change mid-pagination cannot drop or duplicate tools (`[9.deterministic-order]`, `[8.cursor-lifetime]`).
   - `[2.pd-reduction]` **Client-independent surface reduction** — shrink the catalog *every* client sees.
-    Options: task-oriented consolidation (fewer, task-completing tools — see §3); a compact dispatcher tool (`{operation, arguments}` plus an on-demand `describe`/catalog operation — **not** a fat union that re-embeds every operation schema, which is consolidation at best and costs the same tokens); narrowly-scoped servers; deployment profiles; or stable authorization-scoped catalogs (§9).
+    Options: task-oriented consolidation (fewer, task-completing tools — `[3.task-completing]`); a compact dispatcher tool (`{operation, arguments}` plus an on-demand `describe`/catalog operation — **not** a fat union that re-embeds every operation schema, which is consolidation at best and costs the same tokens); narrowly-scoped servers; deployment profiles; or stable authorization-scoped catalogs (`[2.auth-scoped-stable]`).
     This is the only axis that helps a client that preloads and never lazy-loads.
     Trade-off: a dispatcher collapses per-operation descriptions, annotations, validation, and client approval into one tool, so enforce operation-level validation and policy server-side, and document that native annotations and approval apply to the dispatcher as a whole.
 
@@ -157,22 +157,22 @@ Audit prompt: Can an agent learn what this server does, what it doesn't, and whi
 - `[2.completion]` **Use native completion for hard-to-guess prompt and resource-template arguments.** If the server has prompt arguments or resource-template variables with large, dynamic, or enum-like value sets, advertise the `completions` capability (via `server/discover`) and implement `completion/complete`.
   Use it proactively to reduce invalid IDs, paths, project keys, channel names, and URI components; keep tool-argument repair in normal tool errors because MCP completion does not complete arbitrary tool arguments.
 
-- `[2.token-rules]` **Discovery obeys token-efficiency rules.** Keep each definition compact (the baseline above); where a discovery tool or resource catalog returns its own list-shaped payload, paginate it, support filtering, and return concise summaries by default with an opt-in detailed mode (see §8).
+- `[2.token-rules]` **Discovery obeys token-efficiency rules.** Keep each definition compact (the baseline above); where a discovery tool or resource catalog returns its own list-shaped payload, paginate it (`[8.cursor-pagination]`), support filtering (`[8.filters]`), and return concise summaries by default with an opt-in detailed mode (`[8.concise-default]`).
 
 - `[2.client-variance]` **Design for client variance.** Some clients preload tools, paginate discovery, ignore annotations, or expose resources poorly; keep discovery usable for the least-capable realistic client.
 
-- `[2.index-not-bodies]` **Index resources; do not inline bodies.** Catalog entries carry metadata sufficient to triage; bodies are fetched on demand (see §4).
+- `[2.index-not-bodies]` **Index resources; do not inline bodies.** Catalog entries carry metadata sufficient to triage; bodies are fetched on demand (`[4.index-vs-body]`).
 
 - `[2.surface-is-contract]` **The discovery surface itself is contract.** Renaming a tool, changing its namespace, or removing it from a catalog is a discoverable change to clients; treat it as a versioned event (see §9).
 
 - `[2.resource-catalog]` **Resource catalogs are part of discovery.** A catalog that omits new resources or returns inconsistent metadata silently breaks agent planning.
   Treat the catalog as authoritative.
 
-- `[2.fingerprint-in-discovery]` **Include the capability fingerprint in discovery responses where you publish one (§9).**
+- `[2.fingerprint-in-discovery]` **Include the capability fingerprint in discovery responses where you publish one (`[9.fingerprint]`).**
   Clients can short-circuit a re-walk if nothing has changed.
 
 - `[2.auth-scoped-stable]` **Discovery may vary by authorization context, but never by hidden side effects.** The tool and resource lists an agent sees may legitimately differ across auth scopes — an unauthorized scope simply does not see a capability.
-  They MUST NOT drift as a hidden side effect of unrelated calls: the protocol is stateless, list results no longer vary per-connection, and the permissible inputs to catalog shape are the request's own metadata, the authorization context, and declared server-global state — the same authorized client presenting the same request metadata gets the same surface in the same order (see §9), so a cached client can trust it within the advertised `ttlMs`.
+  They MUST NOT drift as a hidden side effect of unrelated calls: the protocol is stateless, list results no longer vary per-connection, and the permissible inputs to catalog shape are the request's own metadata, the authorization context, and declared server-global state — the same authorized client presenting the same request metadata gets the same surface in the same order (`[9.deterministic-order]`), so a cached client can trust it within the advertised `ttlMs`.
   Make differences auth-scoped, declared, and stable, not per-request surprises.
 
 Audit prompt: On the clients this server actually targets, what must an agent load before its first useful call — and is that the smallest surface those clients allow, given that the least-capable realistic client preloads every tool definition?
@@ -195,7 +195,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
 
 - `[3.constraint-separation]` **Separate binding constraints from background in description prose.** Each constraint is its own sentence with explicit strength — mandatory or default-with-override — phrased against observable behavior: "set `purge: true` only for messages the user explicitly asked to hard-delete", not "be careful with `purge`".
   Mechanics, rationale, and history stay out of the constraint sentences, so a reader can extract every rule without parsing narrative.
-  The same rules-then-context discipline as the §2 capability summary applies here in compact form.
+  The same rules-then-context discipline as the capability summary's (`[2.rules-then-context]`) applies here in compact form.
 
 - `[3.param-names]` **Disambiguate parameter names.** Use `user_id`, not `user`; `channel_id`, not `channel`; `started_after`, not `since`.
   Ambiguous names cause wrong-shape arguments on the first call.
@@ -221,7 +221,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
 
 - `[3.closed-schemas]` **Close object schemas.** Use `additionalProperties: false` on all object schemas unless unknown extension fields are an intentional, documented contract.
 
-- `[3.stringified-shim]` **Tolerate stringified container arguments only as a measured compatibility shim.** When captured host evidence (a design-workflow Step 8 `host_capture` fixture, or captured tool-call arguments in a review) shows a target client serializing object or array arguments to JSON strings, coerce the string before validation: parse once, bound size and depth, and let a malformed string fail as an ordinary field-level validation error naming the parameter (§6).
+- `[3.stringified-shim]` **Tolerate stringified container arguments only as a measured compatibility shim.** When captured host evidence (a design-workflow Step 8 `host_capture` fixture, or captured tool-call arguments in a review) shows a target client serializing object or array arguments to JSON strings, coerce the string before validation: parse once, bound size and depth, and let a malformed string fail as an ordinary field-level validation error naming the parameter (`[6.field-feedback]`).
   Never widen the published schema — advertising `string | object` teaches every client a false contract; the shim is server-side leniency, not contract.
   Log each coercion so the shim stays a measured, droppable workaround rather than a permanent invisible layer.
 
@@ -236,7 +236,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
   Keep a `content` fallback for older or weaker clients; `structuredContent` support varies across MCP versions, so the fallback stays useful — but it is the fallback, not the contract, and `[3.content-types]` owns what the fallback blocks must hold.
 
 - `[3.output-schema-scope]` **Scope `outputSchema` to success results — a deliberate reading of an unsettled point.** The spec does not say whether `outputSchema` binds `isError: true` results.
-  This skill takes the position that it governs success results only: an `isError: true` result carries the documented error envelope in `structuredContent` (see §6) instead of the success shape, and is not validated against `outputSchema`.
+  This skill takes the position that it governs success results only: an `isError: true` result carries the documented error envelope in `structuredContent` (`[6.tool-errors]`, `[6.one-envelope]`) instead of the success shape, and is not validated against `outputSchema`.
   Document the error envelope per tool — or union it into `outputSchema` — so validators never have to guess which shape applies; do not leave the two contracts in silent conflict.
 
 - `[3.structured-default]` **Default to structured output.** Structured data is authoritative; text or markdown is supplemental rendering for human-facing clients.
@@ -298,7 +298,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
   Without one, an agent that retries after a timeout cannot avoid double-posting.
 
 - `[3.dispatched-vs-applied]` **Distinguish dispatched from applied, and define ambiguous-outcome recovery.** When a mutating tool returns before its effect is confirmed, the structured result carries the dispatch fact and a confirmation status (e.g. `command_sent: true`, `status: "applied" | "pending_verification"`), plus a `follow_up` object naming the verification surface (see `examples.md` §2a).
-  `follow_up` reuses the §6 `repair` object shape exactly — `{next_step, tool, arguments, alternative}` with `alternative` optional, `tool` a registered `tools/list` name, `arguments` literally callable — the same next-step vocabulary on the success carrier, not a second convention.
+  `follow_up` is the `repair` object of `[6.repair-object]` under another field name — the same fields, each under the same rule, so `[6.repair-callable]` governs its `tool` and `arguments` — the same next-step vocabulary on the success carrier, not a second convention.
   The dispatch fact must survive onto the timeout path: report a verification timeout as a dispatched-but-unconfirmed success result with a reconcile `follow_up`, never as a plain failure, or agents blind-retry non-idempotent actions.
   The same obligation covers transport drops the server never sees: the tool description and timeout-adjacent repair hints name the lookup or status surface that resolves the ambiguity, so the agent reconciles instead of blind-retrying.
 
@@ -312,7 +312,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
   A content-derived token keeps optimistic locking stateless.
 
 - `[3.patch-ops]` **Mutate large documents through bounded patch operations, not round-trips.** For tools that edit large mutable documents (dashboards, configuration trees, long structured records), offer targeted server-side patch or field operations guarded by the version precondition above, so the agent need not read the full body, rewrite it in context, and send it back — two full-document round-trips per edit is a token-efficiency failure (§8) as well as a concurrency hazard.
-  Offer a dry-run or diff preview where a wrong patch is costly, surface post-write validation results in the structured response, and give patch failures the same field-level repair as any other error (§6).
+  Offer a dry-run or diff preview where a wrong patch is costly, surface post-write validation results in the structured response, and give patch failures the same field-level repair as any other error (`[6.field-feedback]`).
   Executable transform expressions are never the default edit path; their sandboxing and resource limits are implementation security, out of scope here — route them to a dedicated security review (§3 Security).
 
 - `[3.task-completing]` **Prefer task-completing tools over endpoint mirrors.** Tool granularity follows user/agent tasks, not the underlying API's resource map.
@@ -320,9 +320,9 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
 
 - `[3.hide-steps]` **Hide internal step granularity.** When a task requires multiple steps internally, expose the task — not the steps — unless the steps are themselves separately useful tasks.
 
-- `[3.failure-contract]` **Failure paths are part of the contract.** Repair signals belong in tool result errors (see §6), not in description prose.
+- `[3.failure-contract]` **Failure paths are part of the contract.** Repair signals belong in tool result errors (`[6.tool-errors]`, `[6.repair-hints]`), not in description prose.
 
-- `[3.declare-params]` **Declare every parameter the tool reads.** Hidden parameters that affect behavior belong in the agent-actionable implicit state declaration (see §1), not implicit in tool behavior.
+- `[3.declare-params]` **Declare every parameter the tool reads.** Hidden parameters that affect behavior belong in the agent-actionable implicit state declaration (`[1.implicit-state]`), not implicit in tool behavior.
 
 - `[3.code-exec-clients]` **Design tool surfaces to survive code-execution clients.** When an agent imports the server as a code API instead of calling tools through a chat UI (see [mcp-vs-cli.md](mcp-vs-cli.md)), tool and parameter names become identifiers in source and errors cross a language boundary.
   Keep names import-friendly (`snake_case`, no collisions when flattened into one module namespace), keep `structuredContent` the authoritative return so it maps to a native value, and choose symbolic error `code`s that translate cleanly into language-native exceptions.
@@ -343,7 +343,7 @@ Audit prompt: On the clients this server actually targets, what must an agent lo
   A server adopting the literal reading may set `false` instead — but it must document that reading and apply it consistently across tools (see the mutation-scope rule above); the anti-pattern is undocumented flipping or mixing the two readings, not the literal reading itself.
 
 - `[3.ap-mode-annotations]` **Mode-dependent side effects under one static annotation.** A multi-modal tool whose discriminator argument (`action`, `mode`) spans read and mutating modes cannot be honestly described by one static annotation set.
-  Prefer splitting the read modes into a separate `readOnlyHint: true` tool — this is granularity pressure, the same force as the §2 dispatcher trade-off, which already requires per-operation policy server-side.
+  Prefer splitting the read modes into a separate `readOnlyHint: true` tool — this is granularity pressure, the same force as the dispatcher trade-off in `[2.pd-reduction]`, which already requires per-operation policy server-side.
   If the tool stays combined, annotate for its worst mode, state in the description that annotations describe the whole tool rather than the selected mode, and enforce per-mode authorization server-side regardless.
   Failure shape: a manage-style tool combined a common pure-read default action with mutating modes under one honest worst-mode annotation (`destructiveHint: true`), so its most common call paid mutation-grade confirmation friction — the annotation was right; the granularity was wrong.
 
@@ -401,23 +401,23 @@ Audit prompt: For each tool, can an agent decide to use it, call it correctly, a
 - `[4.short-summaries]` **Keep summaries short.** Resource summaries are at most three sentences, never paragraphs.
   They appear in lists of dozens; long summaries defeat the index.
 
-- `[4.description-constraints]` **Resource `description` prose follows the §3 constraint-separation rule.** Any binding constraint in a resource or resource-template description is its own explicit-strength sentence, kept apart from background — same discipline, compact form.
+- `[4.description-constraints]` **Resource `description` prose follows `[3.constraint-separation]`.** Any binding constraint in a resource or resource-template description is its own explicit-strength sentence, kept apart from background — same discipline, compact form.
 
 - `[4.subscriptions]` **Support resource subscriptions for mutable resources.** If a resource can change during a long-lived agent session and stale reads matter, advertise `resources.subscribe` and serve the `resourceSubscriptions` filter of `subscriptions/listen` — the client names the URIs it watches on the listen request (`resources/subscribe`/`unsubscribe` no longer exist) — emitting `notifications/resources/updated` on that stream, tagged with `io.modelcontextprotocol/subscriptionId`.
   Use the `resourcesListChanged` filter type for catalog membership changes; use per-resource updates for body changes.
   Subscriptions are opt-in streams a client may never open, so also bound staleness for non-listening clients with an honest `ttlMs` on `resources/read` (see `[8.cacheable-results]`).
   Serve the stream's native lifecycle — acknowledgement first, transport-specific close — as [native-wire-shapes.md](native-wire-shapes.md) lays it out.
 
-- `[4.failure-contract]` **Resources share the failure-recovery contract.** Missing-credential, not-found, gone, and rate-limit signals must be machine-readable (see §6).
+- `[4.failure-contract]` **Resources share the failure-recovery contract.** Missing-credential, not-found, gone, and rate-limit signals must be machine-readable (`[6.one-envelope]`).
 
-- `[4.jsonrpc-errors]` **Resource failures use JSON-RPC errors.** Put the repair contract in structured `error.data` using the same unified error envelope as tool results (§6) — `machine_code`, `human_message`, `details`, `temporary`, `retry_after_ms`, and a single `repair` object — not a separate vocabulary.
+- `[4.jsonrpc-errors]` **Resource failures use JSON-RPC errors.** Put the repair contract in structured `error.data` using the same unified error envelope as tool results (`[6.resource-errors]`) — `machine_code`, `human_message`, `details`, `temporary`, `retry_after_ms`, and a single `repair` object — not a separate vocabulary.
 
 - `[4.tool-fallback]` **Some clients do not expose resources well.** If discoverability matters for a read-oriented capability, provide a tool fallback that reaches the same indexed content.
   The fallback must be self-sufficient from `tools/list` alone: callable without values learnable only from resources — for example, omitting an optional selector returns the index — and every required, non-obvious constrained value space has a tool-reachable lookup or enumeration.
 
-- `[4.token-rules]` **Pagination, filtering, and truncation rules live in §8.** Reference them; do not duplicate.
+- `[4.token-rules]` **Resource lists obey the token-efficiency rules.** Pagination, filtering, and truncation follow `[8.native-pagination]`, `[8.cursor-pagination]`, `[8.filters]`, and `[8.truncation]`; reference them, do not duplicate.
 
-- `[4.write-is-tool]` **A write-surface "resource" is a tool.** Resources are read-oriented; if mutation is the point, model it as a tool with the appropriate annotations (see §3).
+- `[4.write-is-tool]` **A write-surface "resource" is a tool.** Resources are read-oriented; if mutation is the point, model it as a tool with the appropriate annotations (`[3.honest-annotations]`).
 
 Audit prompt: Can an agent decide whether to fetch a resource — and which chunk of it — without first reading the full body?
 
@@ -466,10 +466,10 @@ Audit prompt: If every prompt on this server were removed, would any tool or res
   Codes retired by earlier revisions stay reserved: never emit the retired `-32002` (folded into `-32602`; clients SHOULD still accept it from 2025-11-25 servers) or the removed `-32042`.
 
 - `[6.document-codes]` **Document every error code per tool — without bloating every definition.** An undocumented code is an undiscoverable code; agents cannot branch on it reliably.
-  But a full error catalog embedded in every `tools/list` entry inflates the definition each preloading client pays for (see §2), so choose placement by cost: keep only selection- and repair-critical codes inline in the definition, and serve the complete per-tool catalog through an on-demand surface (`describe_tool`, a resource, or the capability summary) that repair hints can reference.
+  But a full error catalog embedded in every `tools/list` entry inflates the definition each preloading client pays for (`[2.compact-baseline]`), so choose placement by cost: keep only selection- and repair-critical codes inline in the definition, and serve the complete per-tool catalog through an on-demand surface (`describe_tool`, a resource, or the capability summary) that repair hints can reference.
 
 - `[6.code-changes-breaking]` **Code semantic changes are breaking.** Introducing a new additive code is safe; changing or renaming an existing code's meaning is a breaking change.
-  Where a fingerprint is published, both are recorded in it (see §9).
+  Where a fingerprint is published, both are recorded in it (`[9.error-codes]`).
 
 - `[6.field-feedback]` **Provide field-level validation feedback.** Which field, why it's invalid, and which values are allowed. "Invalid input" without a field name forces the agent to guess.
 
@@ -504,7 +504,7 @@ Audit prompt: If every prompt on this server were removed, would any tool or res
 
 - `[6.tool-errors]` **Tool semantic errors return as tool result errors.** Set `isError: true` on the tool result.
   JSON-RPC errors are reserved for transport, protocol, and non-tool RPC methods (such as `resources/read` and `resources/list`); raising a JSON-RPC error from `tools/call` strips the structured-response contract from the failure path.
-  The exceptions are protocol-level conditions the spec assigns a code to, which stay JSON-RPC even on `tools/call`: malformed or version-mismatched per-request `_meta` (`-32602`, `-32022`), header mismatch (`-32020`), and a required-but-undeclared client capability (`-32021`, §6 above) — including the tasks extension's "cannot proceed without tasking" case (§7).
+  The exceptions are protocol-level conditions the spec assigns a code to, which stay JSON-RPC even on `tools/call`: malformed or version-mismatched per-request `_meta` (`-32602`, `-32022`), header mismatch (`-32020`), and a required-but-undeclared client capability (`-32021`, `[6.capability-missing]`) — including the tasks extension's "cannot proceed without tasking" case (`[7.task-support]`).
   These are conditions about the call's admissibility, not about the tool's semantics — the rule is that *semantic* failures never leave the tool-result carrier.
   A `resultType: "input_required"` interim result is neither carrier: it is not a failure, and it never substitutes for one (see `[6.elicitation]`).
   See `examples.md` §6 for an actionable tool-result error payload.
@@ -520,10 +520,11 @@ Audit prompt: If every prompt on this server were removed, would any tool or res
 
 ### One error envelope, two carriers
 
-The failure-recovery contract is **one envelope** with identical field semantics regardless of where it surfaces.
-Tool-result errors carry it in `structuredContent` (alongside `isError: true`); resource and other non-tool RPC failures carry it in JSON-RPC `error.data`.
-The *only* permitted divergence is renaming `code`/`message` to `machine_code`/`human_message` on the JSON-RPC side (`[6.rename]` below) — every other field is the same name, shape, and cardinality on both surfaces.
-Do not invent surface-specific aliases (e.g. `repair_hints`) or surface-specific flags (e.g. `recoverable`).
+- `[6.one-envelope]` **One envelope, whichever carrier it rides.** The failure-recovery contract is **one envelope** with identical field semantics regardless of where it surfaces.
+  Tool-result errors carry it in `structuredContent` (alongside `isError: true`); resource and other non-tool RPC failures carry it in JSON-RPC `error.data`.
+  The *only* permitted divergence is renaming `code`/`message` to `machine_code`/`human_message` on the JSON-RPC side (`[6.rename]` below) — every other field is the same name, shape, and cardinality on both surfaces.
+  Do not invent surface-specific aliases (e.g. `repair_hints`) or surface-specific flags (e.g. `recoverable`).
+  The table below lists the fields; `[6.details-field]`, `[6.presence]`, and `[6.repair-object]` govern the ones that need more than a row.
 
 | Field | Tool result (`structuredContent`) | JSON-RPC (`error.data`) | Required? | Notes |
 | --- | --- | --- | --- | --- |
@@ -550,8 +551,8 @@ Do not invent surface-specific aliases (e.g. `repair_hints`) or surface-specific
   Every other field is omitted entirely when it does not apply; do not send a placeholder `null` or empty array for an absent optional field.
 
 - `[6.repair-object]` **`repair` is one object, not an array, on both surfaces.** Its shape is `{next_step, tool, arguments, alternative}`: `next_step` a stable symbolic label, `tool` and `arguments` the single primary corrective call (a real, callable surface), and `alternative` an *optional human-readable* fallback sentence for when the primary call doesn't fit.
-  A single deterministic next action beats a ranked list the agent must choose from; if no corrective call exists, omit `repair` entirely rather than emitting `null` or an empty array. `alternative` is the one prose field in the envelope — it is fallback guidance for a human/agent to interpret, not a second machine-actionable hint (contrast the "real, callable surfaces" rule, which governs `tool`/`arguments`).
-  The §3 dispatched-vs-applied rule reuses this exact `{next_step, tool, arguments, alternative}` object as a success-side `follow_up`; only the carrying field name differs, so there is one next-step vocabulary, not two.
+  A single deterministic next action beats a ranked list the agent must choose from; if no corrective call exists, omit `repair` entirely rather than emitting `null` or an empty array. `alternative` is the one prose field in the envelope — it is fallback guidance for a human/agent to interpret, not a second machine-actionable hint (contrast `[6.repair-callable]`, which governs `tool`/`arguments`).
+  `[3.dispatched-vs-applied]` reuses this exact `{next_step, tool, arguments, alternative}` object as a success-side `follow_up`; only the carrying field name differs, so there is one next-step vocabulary, not two.
 
 - `[6.degraded-carrier]` **A degraded carrier is disclosed, never silent.** The two carriers above are the only contract carriers.
   As a disclosed degraded mode only — when a framework cannot place `structuredContent` on an `isError: true` result — `content[0].text` MAY carry the serialized envelope JSON: the capability summary names the limitation and its trigger, the envelope shape stays identical, and the mirror is removed once the framework supports the native carrier.
@@ -570,7 +571,7 @@ And does the same failure carry the same envelope on both carriers, differing on
 *(Cross-cutting; rules apply when an operation may outlive a normal request/response turn.)*
 
 - `[7.execution-mode]` **Choose the execution mode deliberately.** Use blocking `tools/call` for short operations, progress notifications for bounded multi-step work, and a task (via the negotiated tasks extension) when clients need later status or result recovery.
-  A blocking call that returns dispatched-but-unconfirmed follows the §3 dispatched-vs-applied rule; escalate to progress or tasks only when confirmation itself is long-running.
+  A blocking call that returns dispatched-but-unconfirmed follows `[3.dispatched-vs-applied]`; escalate to progress or tasks only when confirmation itself is long-running.
 
 - `[7.declare-duration]` **Declare long-running behavior in the tool contract.** Tool descriptions or schemas include expected duration, timeout behavior, and whether partial progress is observable.
   Because task creation is server-directed (the client never requests it), the description also says when the tool may answer with a task instead of a direct result, so an agent is not surprised by `resultType: "task"`.
@@ -584,7 +585,7 @@ And does the same failure carry the same envelope on both carriers, differing on
 - `[7.task-support]` **Gate tasks on the negotiated extension, at both ends of the exchange.** Tasks are the `io.modelcontextprotocol/tasks` extension (SEP-2663; see `SKILL.md` Spec Baseline for the extension version this skill follows): the client declares it in each request's `clientCapabilities.extensions`, and the server advertises it in its `server/discover` capabilities.
   Task creation is server-directed and per-request — there is no per-tool task flag and the client never signals task preference; a negotiated client MUST be prepared for either the standard result or a `CreateTaskResult` on any supported request.
   A server MUST NOT return a task to a client whose request did not declare the extension, regardless of earlier requests; if it cannot serve such a request without tasking, it returns the missing-capability error (`MissingRequiredClientCapability`, `-32021`) naming the extension in `data.requiredCapabilities`.
-  That error stays JSON-RPC even on `tools/call` because it concerns the call's admissibility, not the tool's semantics (§6 owns the carrier rule).
+  That error stays JSON-RPC even on `tools/call` because it concerns the call's admissibility, not the tool's semantics (`[6.tool-errors]` owns the carrier rule).
 
 - `[7.task-operations]` **Use native task operations for status and result retrieval.** Poll with `tasks/get` (respecting `pollIntervalMs`, which MAY change between polls), supply requested input with `tasks/update`, and cancel with `tasks/cancel`; `tasks/result` and `tasks/list` no longer exist — terminal payloads arrive inline on `tasks/get`.
   Task objects use the extension's fields and casing — `taskId`, `status`, optional `statusMessage`, `createdAt`, `lastUpdatedAt`, `ttlMs` (nullable; MAY change), optional `pollIntervalMs` — and `status` is one of `working`, `input_required`, `completed`, `failed`, `cancelled`.
@@ -592,7 +593,7 @@ And does the same failure carry the same envelope on both carriers, differing on
   Resolve any MRTR exchange synchronously before creating the task; over Streamable HTTP, task methods carry the `taskId` in the `Mcp-Name` header so intermediaries can route to the instance holding the state.
   Give agents durable footing: encourage persisting `taskId`s so polling survives a crash, and keep `statusMessage` meaningful at every status.
 
-- `[7.failed-task]` **`failed` means protocol failure; a tool error completes the task.** The terminal statuses split by fault domain: `completed` carries the underlying `result` — *including* a `tools/call` result with `isError: true` and its §6 envelope — while `failed` is reserved for JSON-RPC errors during execution and carries the JSON-RPC `error` object (`statusMessage` SHOULD summarize it).
+- `[7.failed-task]` **`failed` means protocol failure; a tool error completes the task.** The terminal statuses split by fault domain: `completed` carries the underlying `result` — *including* a `tools/call` result with `isError: true` and its error envelope (`[6.one-envelope]`) — while `failed` is reserved for JSON-RPC errors during execution and carries the JSON-RPC `error` object (`statusMessage` SHOULD summarize it).
   `failed` MUST NOT be used for a tool-result error, so an agent MUST inspect the `result` payload of a `completed` task before declaring success — `completed` is a delivery statement, not a success statement.
   State this loudly in the server's capability summary; agents trained on the 2025-11-25 coupling (tool error ⇒ `failed`) will otherwise misread `completed`.
 
@@ -604,7 +605,7 @@ And does the same failure carry the same envelope on both carriers, differing on
   Say which input mechanism the task uses — form elicitation, URL-mode elicitation, or a domain-specific fallback surface for clients without the capability — and what happens to the task when input never arrives (timeout to `failed`, `ttlMs` expiry, or a documented default).
   The task status alone is not enough; the agent needs the next operation and the capabilities required to perform it.
 
-- `[7.task-handles]` **Task handles are state handles.** Apply the §1 state-handle discipline to `taskId`s: high-entropy opaque ids, authorization checked on every `tasks/get`, `tasks/update`, and `tasks/cancel`, bounded retention via `ttlMs` (a server MAY fail and then delete a task once its TTL elapses, so document the window).
+- `[7.task-handles]` **Task handles are state handles.** Apply the state-handle discipline of `[1.state-handles]` to `taskId`s: high-entropy opaque ids, authorization checked on every `tasks/get`, `tasks/update`, and `tasks/cancel`, bounded retention via `ttlMs` (a server MAY fail and then delete a task once its TTL elapses, so document the window).
 
 - `[7.task-fallback]` **Degrade deliberately for clients without the extension.** Tasks are an extension, not core: a client that never declares `io.modelcontextprotocol/tasks` can neither receive nor operate on tasks, so a server whose work is genuinely long-running MAY expose a domain-specific status/cancel tool as a labeled fallback — mirroring the native signals (current status, when to poll again, result location, expiry), not replacing `tasks/*`.
   Keep status/result/cancel expressible as ordinary tools; that is also what code-execution clients compose best (§3).
@@ -628,15 +629,15 @@ Audit prompt: Can an agent monitor, cancel, and recover a long-running operation
 
 - `[8.cursor-pagination]` **Use cursor-based pagination by default.** Offset-based pagination is acceptable only when ordering is stable and the result set is small enough that pages don't shift between calls.
 
-- `[8.cursor-lifetime]` **Declare cursor lifetime and expiry recovery.** Cursors are state handles (§1): declare how long they stay valid, return a stable `cursor_expired` error with restart guidance when one lapses, and say whether a paginated walk sees a consistent snapshot or best-effort consistency — silent skips and duplicates mid-walk break agent planning.
-  A cursor that encodes state rather than referencing it follows the §3 two-mode handle rule: integrity-protected, with authorization, expiry, and budget checks re-applied on every continuation.
+- `[8.cursor-lifetime]` **Declare cursor lifetime and expiry recovery.** Cursors are state handles (`[1.state-handles]`): declare how long they stay valid, return a stable `cursor_expired` error with restart guidance when one lapses, and say whether a paginated walk sees a consistent snapshot or best-effort consistency — silent skips and duplicates mid-walk break agent planning.
+  A cursor that encodes state rather than referencing it follows `[3.sec-handle-modes]`: integrity-protected, with authorization, expiry, and budget checks re-applied on every continuation.
 
 - `[8.native-pagination]` **Native list methods use the protocol pagination shape, not a house convention.** `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` accept an optional opaque `cursor` request param and return an optional `nextCursor` in the result; **absence of `nextCursor` signals completion**.
   There is no native `has_more`, `next_cursor`, `estimated_total`, or `limit` on these methods, and page size is server-selected — do not rename `nextCursor` to snake_case or bolt a house convention onto a native list.
   See [native-wire-shapes.md](native-wire-shapes.md).
 
 - `[8.cacheable-results]` **Populate the native cache hints honestly.** `server/discover`, the four list methods, and `resources/read` MUST carry `ttlMs` (integer ≥ 0 milliseconds of freshness) and `cacheScope` (`"public"` or `"private"`) on every `resultType: "complete"` result.
-  Choose the values from the data's actual volatility: `0` for surfaces that change per call, a real window for stable catalogs, and `"private"` whenever the response varies by authorization context (§2) — a `"public"` scope on an auth-scoped catalog leaks one principal's surface into another's shared cache.
+  Choose the values from the data's actual volatility: `0` for surfaces that change per call, a real window for stable catalogs, and `"private"` whenever the response varies by authorization context (`[2.auth-scoped-stable]`) — a `"public"` scope on an auth-scoped catalog leaks one principal's surface into another's shared cache.
   `ttlMs` is a freshness hint, not a polling schedule; the paging `cursor` is part of the cache key.
   Never cache the MRTR path: interim `input_required` results carry no hints, and a completed result produced by a retry carrying `inputResponses` or `requestState` MUST NOT be cached either — its content depends on inputs outside the cache key.
 
@@ -653,11 +654,11 @@ Audit prompt: Can an agent monitor, cancel, and recover a long-running operation
 
 - `[8.identifier-roles]` **Choose identifiers by role.** Domain IDs with natural meaning can stay readable; state handles use opaque stable IDs with labels or summaries; security-sensitive references are opaque and never leak structure.
 
-- `[8.per-capability-detail]` **Support per-capability detail levels.** Progressive disclosure applies to both definitions (in discovery, see §2) and responses.
+- `[8.per-capability-detail]` **Support per-capability detail levels.** Progressive disclosure applies to both definitions (in discovery, `[2.progressive-disclosure]`) and responses.
   The agent should be able to ask for "summary" before "full" at every level.
 
 - `[8.strip-nulls]` **Strip null and default-valued fields from concise responses.** Where they add no information, they cost tokens and clutter parsing; detail mode may include them for completeness.
-  Exception: fields a contract marks always-present — such as the §6 error envelope's `retry_after_ms` — are emitted even when `null`.
+  Exception: fields a contract marks always-present — such as the error envelope's `retry_after_ms` (`[6.presence]`) — are emitted even when `null`.
 
 - `[8.locale-independent]` **Use locale-independent wire values.** Timestamps are RFC3339 UTC, currency uses ISO-4217 plus minor units, sort keys are stable, and display localization stays out of machine fields.
 
@@ -671,7 +672,7 @@ Audit prompt: Can an agent monitor, cancel, and recover a long-running operation
 
 - `[8.ap-fixed-prose]` **Fixed prose attached to every response.** Never attach a constant explanatory block (usage notes, timezone conventions, format explanations) to every response envelope; state invariants once, in the capability summary or an `outputSchema` field description.
   Per-call metadata is compact, machine-readable, and present only when it varies per response or changes this response's interpretation.
-  This does not touch contract-mandated always-present fields (such as the §6 envelope's `retry_after_ms`) — the anti-pattern is repeated prose, not required machine fields.
+  This does not touch contract-mandated always-present fields (such as the error envelope's `retry_after_ms`, `[6.presence]`) — the anti-pattern is repeated prose, not required machine fields.
   Failure shape: a server wrapped every result in `{data, metadata}` with ~250 characters of identical prose, paid on every call of every wrapped tool.
 
 Audit prompt: Could an agent complete a typical task on this server in a single context window, including discovery, calls, and one round of repair?
@@ -712,10 +713,10 @@ Audit prompt: Could an agent complete a typical task on this server in a single 
 - `[9.additive-direction]` **Adding optional fields is additive by direction, not universally safe.** Removing or renaming fields, codes, or tools is a breaking change — bump the fingerprint where you publish one.
   Document the migration in the deprecation marker.
   Additions are not symmetric: a new optional *input* property is additive, because existing calls that omit it stay valid.
-  A new *output* property is additive only for tolerant consumers — this skill closes object schemas with `additionalProperties: false` (§3), and clients SHOULD validate `structuredContent` against the published `outputSchema` (§3), so a client still holding a cached closed schema rejects the very field you added.
+  A new *output* property is additive only for tolerant consumers — this skill closes object schemas with `additionalProperties: false` (`[3.closed-schemas]`), and clients SHOULD validate `structuredContent` against the published `outputSchema` (`[3.output-schema]`), so a client still holding a cached closed schema rejects the very field you added.
   Ship output additions behind a rediscovery signal: bump the fingerprint where you publish one, emit `notifications/tools/list_changed` for listening clients, and keep `ttlMs` short enough that non-listening cachers refetch before they see the new field.
 
-- `[9.rename]` **Treat tool rename as remove-plus-add.** Renaming a tool is a discovery-surface change (see §2) — clients that cached the old surface will break silently otherwise.
+- `[9.rename]` **Treat tool rename as remove-plus-add.** Renaming a tool is a discovery-surface change (`[2.surface-is-contract]`) — clients that cached the old surface will break silently otherwise.
   Keep the old name with a deprecation pointer for the documented window.
   A rename sweeps every agent-visible reference atomically with the alias window: repair hints (`repair.tool`), server `instructions`, the capability summary, prompts, and other tools' descriptions.
 
@@ -735,8 +736,8 @@ Audit prompt: Could an agent complete a typical task on this server in a single 
   Because `_meta` is a convention extension, an off-the-shelf client ignores it unless it was built to read that key — so the same facts stay available through the capability summary and the fingerprint where one is published.
   See `examples.md` §9a for the worked native record.
 
-- `[9.error-codes]` **Error codes are part of the versioned surface (see §6).** Changing a code's meaning is a breaking change; introducing a new code is additive but still recorded in the fingerprint where one is published.
+- `[9.error-codes]` **Error codes are part of the versioned surface (`[6.code-changes-breaking]`).** Changing a code's meaning is a breaking change; introducing a new code is additive but still recorded in the fingerprint where one is published.
 
 - `[9.fingerprint-format]` **The fingerprint format itself is stable.** Changing how the fingerprint is computed (hashing algorithm, included fields) is a breaking change for any client caching by fingerprint.
 
-Audit prompt: If a client cached this server's surface yesterday, can it tell — from the fingerprint alone — whether anything it depends on changed?
+Audit prompt: If a client cached this server's surface yesterday, can it tell — from the fingerprint where `[9.fingerprint]` calls for one, and from the native list-changed and deprecation signals either way — whether anything it depends on changed?

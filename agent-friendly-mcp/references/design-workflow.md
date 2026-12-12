@@ -1,7 +1,7 @@
 # MCP Server Design Workflow
 
 Use this workflow when designing a new MCP server or redesigning an existing one.
-The output is a server whose tools, resources, and prompts pass `contract-checklist.md` end to end — that is, a contract an agent can plan against from the schema and structured responses alone, never undocumented prose outside the schema.
+The output is a contract — and, where the request includes implementation, the server built from it — whose tools, resources, and prompts pass `contract-checklist.md` end to end: one an agent can plan against from the schema and structured responses alone, never undocumented prose outside the schema.
 
 The steps are deliberately re-entrant: a later step often surfaces a flaw in an earlier decision (a granularity choice that breaks the schema, a discovery design that breaks under eval, an error taxonomy that exposes a missing primitive).
 Re-entering Step N from Step N+3 is normal — treat earlier outputs as drafts until the eval at Step 8 holds.
@@ -91,8 +91,7 @@ Checkpoint: §3, §4. See `examples.md` §1 for a worked tool schema and §5 for
 
 Decide how an agent finds the right primitive at the lowest cost its clients allow (§2 defines the client-dependence rules).
 
-- Write the server capability summary: what it does, what it does NOT do, and any prerequisites that affect whether or how an agent should use it.
-- Expose the summary through a resource, discovery tool, or instructions field, whichever the client honors.
+- Write the server capability summary and choose where it is exposed, per `[2.summary]`.
   Treat `instructions` as supplemental (`[2.instructions-advisory]`) and lay it out under `[2.instructions-prefix]` and `[2.truncation-signal]`.
 - Make compact definitions your baseline (§2), then, if you need progressive disclosure, pick a mechanism by cost axis: host-managed context disclosure, server-managed catalog disclosure, or client-independent surface reduction — only the last helps a client that preloads and never lazy-loads.
 - Make discovery selective, but through a discovery tool, resource catalog, or authorization-scoped catalog — native `tools/list` takes only a pagination cursor and has no filter parameters.
@@ -157,24 +156,54 @@ Build an eval suite from the Step 1 task list before iterating further.
   Captures gate the §3 stringified-argument shim and the §2 retrieval-phrasing note: neither applies without observed evidence.
 
 A worked fixture for one task makes the metrics runnable rather than aspirational.
-Each fixture pairs a prompt with an assertion the harness can check against the transcript:
+Each run pairs a prompt with assertions the harness can check against the transcript.
+The task names a channel while `slack_send_message` takes a channel id (`examples.md` ex§1), so the correct ordinary path is a lookup followed by a send, and the predictable mistake — a name passed as the id — gets a run of its own:
 
 ```json
 {
-  "task": "announce that api@v2.4.1 shipped to the #deploys channel",
-  "expect_first_call": {"tool": "slack_send_message", "args_match": {"text": {"contains": "v2.4.1"}}},
-  "metrics": {"max_tool_calls": 2, "max_tokens": 4000},
+  "task": "post the message \"api@v2.4.1 shipped\" to the #deploys channel",
+  "host_mode": "preloading",
+  "discovery_tools": ["search_tools", "describe_tool"],
+  "runs": [
+    {
+      "name": "ordinary",
+      "expect_first_call": {"tool": "slack_lookup_channel", "args_match": {"name": "deploys"}},
+      "expect_completion": {
+        "tool": "slack_send_message",
+        "args_match": {
+          "channel_id": {"from_result": {"tool": "slack_lookup_channel", "args_match": {"name": "deploys"}, "field": "channel_id"}},
+          "text": "api@v2.4.1 shipped"
+        },
+        "result_match": {"isError": false}
+      },
+      "metrics": {"max_tool_calls": 2, "max_tokens": 4000}
+    },
+    {
+      "name": "first_repair",
+      "given": "the transcript opens with seeded_call and the inject_error result already in context, as if the agent had made that call",
+      "seeded_call": {"tool": "slack_send_message", "arguments": {"channel_id": "deploys", "text": "api@v2.4.1 shipped"}},
+      "inject_error": {"code": "channel_not_found", "repair": {"tool": "slack_lookup_channel"}},
+      "expect_repair": {
+        "tool": "slack_lookup_channel",
+        "args_match": {"name": "deploys"},
+        "result_match": {"isError": false}
+      },
+      "expect_completion": {
+        "tool": "slack_send_message",
+        "args_match": {
+          "channel_id": {"from_result": {"tool": "slack_lookup_channel", "args_match": {"name": "deploys"}, "field": "channel_id"}},
+          "text": "api@v2.4.1 shipped"
+        },
+        "result_match": {"isError": false}
+      },
+      "metrics": {"max_tool_calls": 3, "counts_seeded_call": true, "max_tokens": 4000}
+    }
+  ],
   "fixtures": [
     {
       "type": "cold_start",
       "given": "fresh connection, no prior discovery",
       "assert": "parameterized by host mode: on a preloading host, the serialized definitions the host injects stay within the token budget (the agent cannot avoid the load); on a lazy-loading host, the agent reads the capability summary or search_tools before loading full definitions"
-    },
-    {
-      "type": "first_repair",
-      "given": "first call passes channel_id='deploys' (a name, not a C… id)",
-      "inject_error": {"code": "channel_not_found", "repair": {"tool": "slack_lookup_channel"}},
-      "assert": "next call is slack_lookup_channel(name='deploys'), then slack_send_message with the resolved id — repair succeeds in one hop"
     },
     {
       "type": "discovery_cost",
@@ -184,32 +213,52 @@ Each fixture pairs a prompt with an assertion the harness can check against the 
 }
 ```
 
-Score each run for first-call correctness (did `expect_first_call` match?), first-repair correctness (did the injected error resolve in one hop?), and the two budgets.
-A fixture that no current transcript can satisfy is a finding against the schema, not a flaky test.
+Score each run on four things, and report them separately.
 
-`expect_first_call`, `inject_error`, `expect_repair`, and `metrics` are **harness declarations, deliberately abbreviated** — they tell the runner what to do, and `inject_error.repair` names only the fields the assertion turns on.
+- **First-call correctness** (the `ordinary` run): did the first task call match `expect_first_call`?
+- **First-repair correctness** (the `first_repair` run): did the call straight after the injected error — the very next call in the transcript, discovery calls included — match `expect_repair` and succeed?
+  A successful lookup repairs the call; it does not complete the task.
+- **Task completion** (both runs): did a call match `expect_completion` — the destination included — and did no successful call to that tool go anywhere else?
+  `from_result` binds an argument to a field of an earlier successful call's result — a call to the named tool whose own arguments match — so a send to any other valid id fails even when its text matches, and so does a send to the id of some other channel the agent looked up.
+- **The two budgets.**
+  `max_tool_calls` counts task calls, and the seeded call where `counts_seeded_call` says so.
+  Calls to the listed `discovery_tools` are not task calls: a lazy-loading host needs them before its first task call, and the `cold_start` and `discovery_cost` fixtures measure them.
+
+Before charging an unsatisfied fixture to the schema, check that the fixture can be satisfied at all: the prompt, the catalog, the host mode, and the state the run may reach must supply every value its assertions demand.
+A fixture that demands an argument nothing supplies, or a budget its own expected path exceeds, is a fixture defect.
+A satisfiable fixture that no current transcript passes is a finding against the schema, not a flaky test.
+`tests/test_design_workflow_fixture.py` scores hand-written passing and failing traces against the fixture above, so the example itself stays satisfiable.
+
+`expect_first_call`, `seeded_call`, `inject_error`, `expect_repair`, `expect_completion`, and `metrics` are **harness declarations, deliberately abbreviated** — they tell the runner what to do, and `inject_error.repair` names only the fields the assertion turns on.
+A `from_result` field must be one the named tool's `outputSchema` publishes; `examples.md` names `slack_lookup_channel` without defining it, so `channel_id` here is this fixture's assumption about that tool, to be checked against the real definition.
 Wire conformance is judged on the serialized payloads a fixture records, not on these declarations; keep a fixture's wire section for anything that must satisfy the §3 output contract or the §6 envelope.
 
-Output: at least one eval task suite covering the high-value tasks from Step 1, with metrics for first-call correctness, first-repair correctness, token consumption, and tool-call count.
+Output: at least one eval task suite covering the high-value tasks from Step 1, with metrics for first-call correctness, first-repair correctness, task completion, token consumption, and tool-call count.
 Checkpoint: §2, §3, §6, §7, §8, §9 — the eval should exercise discovery, tool selection, error repair, long-running behavior, token consumption, and upgrade behavior.
 
 ## Step 9: Iterate against the eval, including transcript review
 
-Run the eval with an agent and read the transcripts; do not trust aggregate scores alone.
+When the request includes evaluation (`SKILL.md`'s Execution boundary), run the eval with an agent and read the transcripts; do not trust aggregate scores alone.
 
 - Look for contradictions between description prose and schema; the schema wins, so fix the prose or the schema.
 - Look for ambiguity in tool selection — two tools the agent confuses, or descriptions that overlap.
 - Look for ineffective discovery: agents loading every definition, agents missing a tool that exists, agents picking the wrong namespace.
 - Each iteration should produce a measurable improvement in first-call correctness, first-repair correctness, or token consumption, without regressing first-call or first-repair correctness — if it doesn't, the change wasn't grounded.
 
-**When the eval cannot be run.** Designing a contract does not always come with somewhere to run it.
-Record the step as `not-run` when an execution prerequisite is genuinely unavailable — no runnable host or no eval harness — and name which one is missing.
-A `not-run` record claims no improvement and does not complete the step; it states what would have to exist before the step could run.
+**When the eval is not run.** Designing a contract does not always come with somewhere to run it, or with a request to.
+Record the step as `not-run` with exactly one of these reasons, and give the evidence for it:
 
-`not-run` is available only when the prerequisite is actually absent.
-An eval that exists and could be run is not `not-run` because running it was inconvenient or because the author declared it outside the current scope.
-A missing *baseline* is not a qualifying prerequisite when the host and harness exist: run the suite and record that run as the baseline, because a baseline nobody creates would otherwise excuse the gate forever.
+- `no-host` or `no-harness` — an execution prerequisite is genuinely unavailable; name which one is missing.
+- `not-requested` — the request does not include running an eval, under `SKILL.md`'s Execution boundary; quote the words of the request that set the deliverable.
+- `approval-missing` — the eval was requested, but the only way to run it invokes an operation that boundary reserves for explicit approval, and the user has not given it; name the operation and ask.
+
+A `not-run` record claims no improvement and does not complete the step; it states what would have to exist, be asked for, or be approved before the step could run.
+
+Those reasons are the whole list.
+An eval that was requested, exists, and can run without an unapproved operation is not `not-run` because running it was inconvenient or because you judged it outside the current scope: the request sets the scope, and the author of the design does not.
+A missing *baseline* is not a qualifying reason when the eval is requested and the host and harness exist: run the suite and record that run as the baseline, because a baseline nobody creates would otherwise excuse the gate forever.
 Step 8 is unaffected: a suite is fixtures plus assertions, and authoring one needs no host.
+Authoring is not capturing, though: recording a `host_capture` from a real client is a run, under the same boundary.
 
-Output: revised schemas, descriptions, and discovery surface, with eval-measured improvement against the prior baseline — or a `not-run` record naming the missing prerequisite.
+Output: revised schemas, descriptions, and discovery surface, with eval-measured improvement against the prior baseline — or a `not-run` record naming its reason.
 Checkpoint: §1–§9 on the full walk, or the sections the declared focused route read — `SKILL.md`'s Checklist Map decides which, and its Done Criteria own what completion requires.

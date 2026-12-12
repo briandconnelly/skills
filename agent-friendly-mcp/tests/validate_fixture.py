@@ -44,9 +44,10 @@ A note on what is deliberately NOT closed: `error_schema.details` stays open
 error-code-specific keys such as `required_scopes` alongside `reason`. The
 envelope root and `repair` are closed; `details` is not.
 
-Only `fixture["wire"]` is contract-checked. A fixture's `expect_first_call`,
-`inject_error`, `expect_repair`, and `metrics` are abbreviated declarations for
-the agent-run harness — not wire payloads — and are out of scope by design.
+Only `fixture["wire"]` is contract-checked. A fixture's harness declarations
+(`expect_first_call`, `inject_error`, `expect_repair`, `metrics`, and the rest of
+the vocabulary design-workflow.md Step 8 defines) are abbreviated instructions
+for the agent-run harness — not wire payloads — and are out of scope by design.
 """
 
 from __future__ import annotations
