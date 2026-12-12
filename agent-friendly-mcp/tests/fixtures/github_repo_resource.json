@@ -1,7 +1,7 @@
 {
   "task": "Read the repository overview resource, then recover from an unknown repository URI.",
   "resource_uri": "github://repos/octo/demo/overview",
-  "note": "Exercises the JSON-RPC carrier of the §6 envelope (the other half of 'one envelope, two carriers') plus a resources/read success result. inject_error / expect_repair below are abbreviated harness declarations, not wire payloads; only the `wire` object is contract-checked.",
+  "note": "Exercises the JSON-RPC carrier of the §6 envelope (the other half of 'one envelope, two carriers') plus a resources/read success result. inject_error and metrics below are abbreviated harness declarations, not wire payloads; only the `wire` object is contract-checked.",
   "inject_error": {
     "machine_code": "resource_not_found",
     "repair": {

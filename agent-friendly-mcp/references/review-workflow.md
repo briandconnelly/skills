@@ -51,7 +51,7 @@ Step 1's calibration for a missing capability summary is the worked model; apply
 4. **Synthesize findings into the report format below.** Order findings by severity (Critical → Nit), then by checklist section.
    Then assemble the coverage table.
 
-**Safety:** Do not invoke tools that mutate live state, rotate credentials, or trigger paid operations unless the user explicitly approves.
+**Safety:** A review runs only what `SKILL.md`'s Execution boundary allows; "the Safety rule" below means that boundary.
 When simulating credential failures, prefer obviously invalid placeholder values over real-looking incorrect ones.
 
 ## Transcript Probes
@@ -63,7 +63,7 @@ Each should be answerable from concrete evidence — schema text, response paylo
   Can it learn what the server does, what it does NOT do, and what prerequisites affect use in one read?
   Trace the first few definition loads from a transcript or simulate them from the schema. *(maps to §1, §2)*
   When the server sets `instructions`, render the string it actually sends and measure it: total length, the offset where each section ends, and which sections fall past the prefix measured on each target client (`[2.instructions-prefix]`).
-  Where you can run a target client, place sentinels at known offsets and ask a fresh session which ones it can see, then confirm from the session's transcript whether the answer came from its starting context, a tool lookup, or a file read, and record the provenance as unresolved when the transcript does not show it; otherwise record the prefix check as `not-checked` for that client, in the §2 row's notes of the coverage table, rather than borrowing another client's figure.
+  Where you can run a target client and the Safety rule allows it, place sentinels at known offsets and ask a fresh session which ones it can see, then confirm from the session's transcript whether the answer came from its starting context, a tool lookup, or a file read, and record the provenance as unresolved when the transcript does not show it; otherwise record the prefix check as `not-checked` for that client, in the §2 row's notes of the coverage table, rather than borrowing another client's figure.
 - **Tool selection.** Given two adjacent tools (same verb, overlapping nouns, or similar surface), can an agent pick the right one without invoking both?
   Are descriptions narrow enough that the schema alone disambiguates?
   Look for tools whose descriptions you cannot tell apart at a glance. *(maps to §3; see `examples.md` §10 for the failure-mode shape)*
@@ -88,12 +88,14 @@ Each should be answerable from concrete evidence — schema text, response paylo
   Check `listChanged`, the `resourceSubscriptions` filter of `subscriptions/listen`, `notifications/resources/updated`, `ttlMs`/`cacheScope` on `resources/read`, and `annotations.lastModified` behavior where available.
   *(maps to §4, §9)*
 - **Long-running operation.** Does a 2-minute operation give useful progress, and can the client cancel it or recover the result later? *(maps to §7; see `examples.md` §11 for one valid shape)*
-  Exercise the status and cancellation surface, not only the initial call.
+  Exercise the status and cancellation surface, not only the initial call — live only where the Safety rule allows it, otherwise from captured responses or an isolated fixture.
 - **Security boundary.** Do confirmation boundaries, least-privilege scopes, secret redaction, and untrusted-content handling show up in schema, annotations, and response payloads?
   Trace at least one open-world or external-send tool when available. *(maps to §3 security subsection)*
 - **Cross-version.** What changes when this server upgrades?
-  Does the capability fingerprint move, and can a cached client detect the change without re-walking the full surface?
-  Diff two versions of the discovery surface if available; otherwise inspect what the fingerprint covers. *(maps to §9; see `examples.md` §9 for a deprecation lifecycle)*
+  Check the native upgrade evidence on every server, whether or not it publishes a fingerprint: `[9.list-changed]`, `[9.deterministic-order]`, and `[9.deprecated-discoverable]`.
+  Then settle three things separately: whether `[9.fingerprint]` requires a fingerprint for the target clients, whether the server publishes one, and — for any publisher, required or voluntary — whether it moves on a surface change and what it covers (`[9.fingerprint-coverage]`).
+  A fingerprint that is required and absent is a finding; one legitimately omitted is recorded as such in the §9 row with the evidence about the target clients; fingerprint behavior you could not observe is `not-checked`.
+  Diff two versions of the discovery surface if available. *(maps to §9; see `examples.md` §9 for a deprecation lifecycle)*
 
 ## Report Format
 

@@ -109,6 +109,55 @@ def declared_ids(text: str) -> tuple[dict[str, int], list[str]]:
     return ids, problems
 
 
+def dependency_edges(text: str) -> dict[str, set[str]]:
+    """Map each rule id to the rule ids its body cites — the focused route's edges.
+
+    SKILL.md's focused route closes a reading set over cited rule ids, so this is
+    the graph that route walks. A rule's body is its declaration line plus the
+    more-indented lines under it; a nested rule is its own node and its parent
+    gains an edge to it. Fenced lines and text outside any rule add no edges.
+    """
+    edges: dict[str, set[str]] = {}
+    stack: list[tuple[int, str]] = []
+    lines = text.split("\n")
+    for line, in_fence in zip(lines, _strip_fenced(lines), strict=True):
+        if in_fence or not line.strip():
+            continue
+        if line.startswith("#"):
+            stack.clear()
+            continue
+        indent = len(line) - len(line.lstrip())
+        if m := RULE_RE.match(line):
+            while stack and stack[-1][0] >= indent:
+                stack.pop()
+            rule_id = m.group("id")
+            edges.setdefault(rule_id, set())
+            if stack:
+                edges[stack[-1][1]].add(rule_id)
+            stack.append((indent, rule_id))
+            scan = line[m.end("id") + 2 :]
+        else:
+            while stack and stack[-1][0] >= indent:
+                stack.pop()
+            scan = line
+        if stack:
+            owner = stack[-1][1]
+            edges[owner].update(c for c in CITE_RE.findall(scan) if c != owner)
+    return edges
+
+
+def citation_closure(edges: dict[str, set[str]], seed: set[str]) -> set[str]:
+    """Every rule reachable from `seed` by following cited ids; terminates on cycles."""
+    seen = set(seed)
+    todo = list(seed)
+    while todo:
+        for cited in edges.get(todo.pop(), ()):
+            if cited not in seen:
+                seen.add(cited)
+                todo.append(cited)
+    return seen
+
+
 def unresolved_citations(ids: dict[str, int]) -> list[str]:
     problems: list[str] = []
     for path in sorted(SKILL_DIR.rglob("*.md")):

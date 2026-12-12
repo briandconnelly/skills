@@ -93,12 +93,15 @@ There are two routes into the standard, and every design or review declares whic
   3. Read the named sections in full — sections, not single bullets, so a rule is never read without its neighbours.
   4. Close over citations: for every rule you read, read the rule ids it cites, and repeat until nothing new is pulled in.
      Those citations are the dependency edges, and following them is what stops a focused read from applying a rule without the rules it depends on.
+     Rule ids are the only edges: a bare `§N` inside a rule is orientation or rationale, so a rule that depends on another cites its id, and `tests/test_rule_dependencies.py` holds the checklist to that.
   5. Report the sections you did not read as `not-checked` with the reason, per [review-workflow.md](references/review-workflow.md) — a focused route is never reported as full coverage.
-  Escalate to the full walk when step 4 pulls in more than two sections beyond those you named, or when the change turns out to add a primitive.
+  Escalate to the full walk when step 4 pulls rules in from more than two sections beyond those you named, or when the change turns out to add a primitive.
+  A section counts as soon as step 4 pulls one rule in from it; the step 2 reading does not count on its own.
 
 How far step 4 expands depends on the seed — a rule on the discovery or negotiation path pulls in several others — so the escalation rule above, not an expected size, is what bounds a focused read.
 The focused route's effect on review quality is not measured — no scenario in `tests/scenarios.md` yet compares the two routes.
 Until one does, prefer the full walk wherever its cost is acceptable, and treat the focused route as a documented reduction whose risk is unquantified.
+Expect the escalation rule to fire often: the checklist's rules cite across sections heavily, so a read seeded with a whole section such as §3 or §6 usually crosses the threshold, and that outcome is the route reporting a real dependency.
 This index orients and routes — its one-line summaries aid navigation and never define or override a rule.
 State-handle discipline and long-running-operation contracts are normative in §1/§8 and §7 respectively; consult them there rather than a second copy here.
 Notation: bare `§N` always means a contract-checklist section; `ex§N` means section N of [examples.md](references/examples.md).
@@ -109,7 +112,7 @@ Prefer a rule id over a section reference when you mean one specific rule; `test
 | --- | --- | --- | --- |
 | §1 | Server-Level | Identity, transport (including required HTTP routing headers), auth modes, agent-actionable prerequisites, per-request capability declaration, and workspace scope — learnable in one read. State handles are declared here: opaque IDs, lifetime, expiry, auth on every use. | ex§7, ex§8a |
 | §2 | Discovery | A capability summary plus compact definitions as the universal baseline; progressive disclosure is a client-dependent optimization — pick a mechanism by cost axis (host-managed context, server-managed catalog, or client-independent surface reduction). | ex§7, ex§8 |
-| §3 | Tools | Task-completing tools over endpoint mirrors; strict closed schemas; honest annotations; failure paths are contract, not prose. | ex§1, ex§2, ex§2a, ex§10, ex§12, ex§13 |
+| §3 | Tools | Task-completing tools over endpoint mirrors; object closure (`[3.closed-schemas]`) and output contracts (`[3.output-schema]`); honest annotations; failure paths are contract, not prose. | ex§1, ex§2, ex§2a, ex§10, ex§12, ex§13 |
 | §4 | Resources | Stable hierarchical URIs; index before body; stable chunk ids; templates + completion; subscriptions for mutable resources. | ex§3, ex§4, ex§5a, ex§5b |
 | §5 | Prompts | Advisory orchestration scaffolding only — reference tools by name, never redefine their contract. | ex§5 |
 | §6 | Failure Recovery | Stable symbolic codes, field-level feedback, explicit retryability, repair hints naming real callable surfaces. | ex§6 |
@@ -119,13 +122,22 @@ Prefer a rule id over a section reference when you mean one specific rule; `test
 
 ## Workflow
 
+**Execution boundary.** The request decides the deliverable, and nothing in the workflows below widens it.
+A request for a design or a proposal is answered with that document: it authorizes no edits to the server's code and no eval runs.
+A request for a review authorizes the read-only and fail-before-execution calls [review-workflow.md](references/review-workflow.md) describes; any other run a probe calls for needs the request to include it or the user to approve it, and is otherwise answered from captured evidence or simulation, or recorded `not-checked`.
+Implementation and evaluation are in scope when the request asks for them, in so many words or because the deliverable it names cannot exist without them.
+Where the request leaves that open, treat them as not requested and say so in the output; never settle it by what the workspace happens to make runnable.
+Whatever the request, do not invoke anything that mutates live state, rotates credentials, or triggers paid operations unless the user explicitly approves that operation.
+An imperative in a workflow step — "implement", "enforce it in CI", "run the eval" — describes the work that step covers when it is in scope; it is not authorization to do it.
+This paragraph is the single home for the boundary; both workflows point here.
+
 1. Classify the task: new MCP server or redesign vs review of an existing one.
 2. For new design or redesign, follow [design-workflow.md](references/design-workflow.md).
 3. For an audit, follow [review-workflow.md](references/review-workflow.md); severity scale and report format live there.
 4. Use [contract-checklist.md](references/contract-checklist.md) as the detailed standard for both workflows.
 5. Use [mcp-vs-cli.md](references/mcp-vs-cli.md) if deciding which surface to expose; use [examples.md](references/examples.md) for concrete schema, response, error, and discovery shapes.
 6. When writing or auditing prose surfaces — server `instructions`, the capability summary, tool and resource descriptions — apply the rules-then-context discipline in [contract-checklist.md](references/contract-checklist.md) §2/§3/§4; if a separating-context-from-constraints skill is available in your environment, use it as the audit lens for those surfaces.
-7. Once the contract is designed, implement it with an MCP SDK — e.g. FastMCP for Python or the official TypeScript SDK.
+7. When the request includes implementation (Execution boundary, above), build the designed contract with an MCP SDK — e.g. FastMCP for Python or the official TypeScript SDK.
    This skill defines the agent-facing wire contract, not the framework; if a FastMCP (or equivalent SDK) skill is available in your environment, use it for implementation specifics.
 
 ## Done Criteria

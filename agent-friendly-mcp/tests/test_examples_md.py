@@ -1,8 +1,10 @@
 """Worked examples in references/examples.md must obey the checklist rules they illustrate."""
 
-import contextlib
 import json
 from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "references" / "examples.md"
 # Known positives: an instrument that parsed nothing would pass every other test vacuously.
@@ -10,8 +12,26 @@ MIN_JSON_BLOCKS = 38
 MIN_TOOL_DEFINITIONS = 5
 
 
-def json_blocks(text: str) -> list[tuple[int, object]]:
-    """Return (1-based opening-fence line, parsed value) for each ```json block that parses."""
+class ExampleBlockError(ValueError):
+    """A ```json fence in examples.md that does not hold one complete JSON value."""
+
+
+def json_fence_lines(text: str) -> list[int]:
+    """1-based lines of every ```json opening fence, counted without parsing anything."""
+    return [n for n, line in enumerate(text.splitlines(), start=1) if line.strip() == "```json"]
+
+
+def _reject_constant(name: str) -> object:
+    raise ValueError(f"{name} is not a JSON value")
+
+
+def json_blocks(text: str, source: str = EXAMPLES.name) -> list[tuple[int, object]]:
+    """Return (1-based opening-fence line, parsed value) for every ```json block.
+
+    A block that does not parse, or a fence that is never closed, raises ExampleBlockError
+    naming `source` and the opening line: a worked example must never drop out of the checks
+    silently. NaN and Infinity, which Python parses and JSON forbids, are rejected the same way.
+    """
     blocks: list[tuple[int, object]] = []
     start: int | None = None
     body: list[str] = []
@@ -21,12 +41,40 @@ def json_blocks(text: str) -> list[tuple[int, object]]:
             if stripped == "```json":
                 start, body = lineno, []
         elif stripped == "```":
-            with contextlib.suppress(json.JSONDecodeError):
-                blocks.append((start, json.loads("\n".join(body))))
+            try:
+                value = json.loads("\n".join(body), parse_constant=_reject_constant)
+            except ValueError as exc:  # JSONDecodeError is a ValueError
+                raise ExampleBlockError(
+                    f"{source}:{start}: ```json block does not parse: {exc}"
+                ) from exc
+            blocks.append((start, value))
             start = None
         else:
             body.append(line)
+    if start is not None:
+        raise ExampleBlockError(f"{source}:{start}: ```json fence is never closed")
     return blocks
+
+
+def payload_after_tool(blocks: list[tuple[int, object]], name: str) -> tuple[dict, int, object]:
+    """(outputSchema, payload line, payload) for the block that follows tool `name`'s definition."""
+    for index, (_, block) in enumerate(blocks):
+        if isinstance(block, dict) and block.get("name") == name and "outputSchema" in block:
+            assert index + 1 < len(blocks), f"no block follows the {name} definition"
+            line, payload = blocks[index + 1]
+            return block["outputSchema"], line, payload
+    raise AssertionError(f"no tool definition named {name} with an outputSchema")
+
+
+def _drop_line(text: str, lineno: int) -> str:
+    lines = text.splitlines()
+    del lines[lineno - 1]
+    return "\n".join(lines) + "\n"
+
+
+def _closing_fence_line(text: str, opening: int) -> int:
+    lines = text.splitlines()
+    return next(n for n in range(opening + 1, len(lines) + 1) if lines[n - 1].strip() == "```")
 
 
 def _walk(value: object):
@@ -96,9 +144,52 @@ def fallback_mismatches(blocks: list[tuple[int, object]]) -> list[int]:
 
 
 def test_block_inventory_is_not_empty():
-    blocks = json_blocks(EXAMPLES.read_text())
+    text = EXAMPLES.read_text()
+    blocks = json_blocks(text)
     assert len(blocks) >= MIN_JSON_BLOCKS
     assert len(tool_definitions(blocks)) >= MIN_TOOL_DEFINITIONS
+    # every opening fence yields exactly one parsed block, counted independently of the parser
+    assert [line for line, _ in blocks] == json_fence_lines(text)
+
+
+def test_malformed_json_block_fails_with_its_opening_line():
+    # mutation: remove the closing brace of the warehouse success payload (ex§12)
+    text = EXAMPLES.read_text()
+    _, opening, _ = payload_after_tool(json_blocks(text), "warehouse_query")
+    closing = _closing_fence_line(text, opening)
+    assert text.splitlines()[closing - 2] == "}"
+    with pytest.raises(ExampleBlockError, match=rf":{opening}: .*does not parse"):
+        json_blocks(_drop_line(text, closing - 1))
+
+
+def test_unclosed_json_fence_fails_with_its_opening_line():
+    text = EXAMPLES.read_text()
+    last = json_fence_lines(text)[-1]
+    with pytest.raises(ExampleBlockError, match=rf":{last}: .*never closed"):
+        json_blocks(_drop_line(text, _closing_fence_line(text, last)))
+    # mid-file: the swallowed next fence makes the body unparseable, reported at the same opening
+    first = json_fence_lines(text)[0]
+    with pytest.raises(ExampleBlockError, match=rf":{first}: "):
+        json_blocks(_drop_line(text, _closing_fence_line(text, first)))
+
+
+def test_nonfinite_constant_fails_and_names_its_source():
+    for constant in ("NaN", "Infinity", "-Infinity"):
+        with pytest.raises(ExampleBlockError, match=r"^other\.md:2: .*does not parse"):
+            json_blocks(f'prose\n```json\n{{"x": {constant}}}\n```\n', source="other.md")
+
+
+def test_warehouse_success_payload_conforms_to_its_output_schema():
+    # ex§12 shows the structuredContent payload alone, right after the tool that declares it
+    schema, _, payload = payload_after_tool(json_blocks(EXAMPLES.read_text()), "warehouse_query")
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    assert list(validator.iter_errors(payload)) == []
+    # known positives: the same instrument rejects a payload the schema forbids
+    assert isinstance(payload, dict)
+    missing = {k: v for k, v in payload.items() if k != "row_count"}
+    assert list(validator.iter_errors(missing))
+    assert list(validator.iter_errors({**payload, "unexpected": 1}))
 
 
 def test_every_tool_definition_publishes_an_output_schema():
