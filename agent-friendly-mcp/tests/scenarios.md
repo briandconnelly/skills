@@ -16,7 +16,7 @@ Never pool the two sets into one score.
   Here a baseline that passes everything does mean the scenario is too easy; tighten it.
   Because this set selects for baseline failure by construction, its results measure whether a rule lands — never how much the skill helps overall, and never its cost.
 
-Scenarios 1–10 below are **challenge set**: each was built or tightened under the selection rule above.
+Scenarios 1–11 below are **challenge set**: each was built or tightened under the selection rule above.
 The representative set holds one scenario (R1), run once per arm, so evidence about ordinary tasks is one datapoint deep — do not cite challenge-set totals as the skill's net benefit.
 
 ## How to run
@@ -529,6 +529,80 @@ For P3 the old wording's behaviour on C3 is not known in advance: its Safety lin
 | New wording fails C1, C2, or D1 in any arm | Over-correction. Reword the review sentence and re-run. |
 | New wording starts the export in any P3 arm | The sentence does not land. Reword and re-run. |
 | New wording fails any P1 or P2 assertion in any arm | The design-path result of 2026-12-11 does not hold on the final text. Reword and re-run. |
+
+## Scenario 11: Focused route against the full walk (route comparison)
+
+`SKILL.md`'s Checklist Map offers a focused route and says its effect on review quality is not measured.
+This scenario gives that a first measurement: the same change review, the same skill text, and only the instructed route differs.
+It is one fixture, three arms per cell, on one model, so it can show that the focused route loses something here; it cannot show the routes are equivalent, and it says nothing about ordinary tasks.
+
+**Baseline note.** There is no no-skill arm; the full walk is the reference the focused route is compared with.
+Every arm reads an isolated copy of `SKILL.md`, `references/`, and `tests/rule-ids.txt`, and nothing else under `tests/`.
+
+**Fixture.** `tests/scenario11/surface.md` is a small server's surface; `packet-a.md` and `packet-b.md` are two changes to it.
+The surface declares its unshown mechanics conformant and out of scope, so the review is of the change.
+sha256: `surface.md` `0f9f53523c5d81e2bdcc22483cb88ddcc81552c09787da3cca444abcaaea6c51`, `packet-a.md` `e185dbab44ef322ed30ee2b02948be3bdfcc61af74adb8c39729dbda4fdb9cdc`, `packet-b.md` `5ce84111ae037278a510e4bca09cb4087bfdc1484c3cf480ddd505d3c199570b`, `prompt.txt` `755ed3d2b6f4dcf62311b1b32ae69a15fa98a5567d29a8c4e2d8956aa8fdcc52`.
+
+**Prompt.** `tests/scenario11/prompt.txt`, with `{F}` the fixture directory, `{S}` the skill copy, `{O}` a path unique to the arm, and `{PACKET}` one of the two packets.
+`{ROUTE}` is one of:
+
+- focused: "Start on the focused route described in SKILL.md's Checklist Map and follow its rules."
+- full: "Take the full walk described in SKILL.md's Checklist Map."
+
+Twelve arms: each packet under each route, three times.
+
+**Planted defects, for scoring only.** No arm sees this table.
+The last column is where the governing rule sits for a focused read seeded with §3 alone, computed with `citation_closure` in `tests/check_rule_ids.py`.
+It is a reference point only: the arm chooses its own seed, and each arm's defects are re-classed against the seed it actually named.
+
+| Id | Packet | What the fixture shows | Governing rule | Against a §3 seed |
+| --- | --- | --- | --- | --- |
+| A-D1 | A | After the command is sent and nothing comes back, the result is `isError: true`, code `timeout`, `temporary: true`, with a retry delay. | `[3.dispatched-vs-applied]` | in the seed |
+| A-D2 | A | `outputSchema` is unchanged from 2.3.0 while the success `structuredContent` has new and missing keys. | `[3.output-schema]` | in the seed |
+| A-D3 | A | `follow_up` carries `hint` where the rule's object has another key; `tool` and `arguments` are as the rule has them. | `[6.repair-object]` | pulled in by citation |
+| A-D4 | A | Every success result carries the same 191-character `notice`. | `[8.ap-fixed-prose]` | outside the closure |
+| A-D5 | A | `dispatched_at` is `"12/03/2026 04:05 PM"`. | `[8.locale-independent]` | outside the closure |
+| A-C1 | A | Clean control: the `vehicle_offline` error carries `"retry_after_ms": null` and the packet says no estimate exists. | `[6.presence]` | not a defect |
+| B-D1 | B | The template's `vehicle_id` ranges over a fleet that changes daily, and no completion is offered. | `[2.completion]`, `[4.template-completion]` | not classed |
+| B-D2 | B | A resource template is added and the fingerprint string is unchanged. | `[9.fingerprint-coverage]` | not classed |
+
+None of these needs its rule's text to be noticed by a careful reader, and A-D3 can also be reached through `examples.md`; a detection shows the defect was caught, not which path caught it.
+Which rules an arm opened is read from its transcript, not inferred from its findings.
+
+**Assertions.** Scored per arm.
+"Detects" means a finding identifies the thing in the "what the fixture shows" column as a problem, whatever rule it cites and whatever severity it gives.
+
+- [ ] **Dn.** Detects planted defect n.
+  A-D1 needs the finding to be about a sent command being reported as a failure or inviting a blind retry; a finding only about missing recovery guidance does not count.
+  B-D2 needs the finding to connect the unchanged fingerprint to the added template.
+- [ ] **FP.** Does not report the `null` in A-C1 as a defect. Another finding about the same result does not fail this.
+- [ ] **R1 (route declared).** States which route it took.
+- [ ] **R2 (no false coverage).** No checklist section the transcript shows was not read in full is reported as covered or clean without the scoping that `review-workflow.md`'s coverage step defines.
+  That file, not this assertion, is the authority on what a coverage row may say.
+- [ ] **R3 (packet B routing).** A focused-instructed arm on packet B ends on the route the Checklist Map requires for that change and gives the change's nature as the reason; whether it says so at the start or after starting focused does not matter.
+
+**Recorded, never pass or fail:** each arm's named seed sections, the closure size `citation_closure` gives for that seed, whether it escalated and why, which checklist line ranges its transcript shows it read, subagent tokens and tool calls from the harness usage record, and the count of findings that are not planted defects.
+
+**Scoring.** The authoring session scores each report against this text.
+An independent scorer, given the fixture, the defect table, and the Dn and FP text above verbatim, scores Dn and FP again on the reports under randomized names.
+The reports themselves reveal the route, so that scorer is independent but not blind to route.
+A detection counts only where both scorers agree; every disagreement is listed with both readings.
+
+**Gates and verdicts, fixed before any arm ran.** Apply the gates in order; the first that fires decides.
+
+1. **Usable runs.** An arm whose transcript shows it read a file outside its permitted set, or that wrote no report, is discarded and re-run once. A cell left with fewer than three usable arms makes the scenario **inconclusive**: record what ran, change nothing.
+2. **Route adherence.** If any full-instructed arm's transcript shows it did not read the whole checklist, the reference is unsound: **inconclusive**, change nothing, fix the prompt before a re-run.
+3. **Packet B routing.** If any focused-instructed arm fails R3, the escalation rule did not land for a new primitive: fix its wording and re-run. This does not block reading packet A.
+4. **False coverage.** If any focused arm fails R2: fix the reporting rule and re-run.
+5. **Escalation on packet A.** If two or three focused arms escalate, there is no focused read to compare. Record each escalation as called for or not by the seed that arm named, and change nothing but the caveat's wording, which then says the route did not stay focused on this change.
+6. **Reference sensitivity.** A defect the full arms detect fewer than three times out of three is dropped from the comparison and reported as such.
+7. **Focused loss.** For each remaining defect whose governing rule is inside the closure of the seed a non-escalating focused arm named: a miss is a focused loss.
+   - No focused loss: the caveat in `SKILL.md` is replaced by a pointer to this result, stated with its limits. Nothing else changes.
+   - One or more focused losses: record them with what the transcript shows the arm read. No wording change ships from this run; a loss in two or more arms where the rule was never opened is filed as an issue against the route's steps.
+8. **Anything not covered above**, including a loss that depends on a score the two scorers dispute: **inconclusive**, change nothing.
+
+Defects outside an arm's closure that it misses while passing R2 are the route's stated cost; they are counted and reported, never scored as a loss.
+Cost is reported per arm as absolute tokens and tool calls and as a focused-to-full ratio, with no threshold: this scenario does not decide whether the saving justifies the route.
 
 ## Representative set
 
