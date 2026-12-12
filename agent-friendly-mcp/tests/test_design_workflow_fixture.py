@@ -32,9 +32,7 @@ def _ok(call: dict) -> bool:
 
 
 def _value_matches(expected: object, actual: object, prior: list[dict]) -> bool:
-    if isinstance(expected, dict) and "contains" in expected:
-        return isinstance(actual, str) and expected["contains"] in actual
-    if isinstance(expected, dict) and "from_result" in expected:
+    if _is_binding(expected):
         source = expected["from_result"]
         # only a successful call to the named tool, made with the named arguments, can bind
         wanted = {"tool": source["tool"], "args_match": source["args_match"]}
@@ -45,6 +43,10 @@ def _value_matches(expected: object, actual: object, prior: list[dict]) -> bool:
         ]
         return bool(results) and all(r.get(source["field"]) == actual for r in results)
     return actual == expected
+
+
+def _is_binding(expected: object) -> bool:
+    return isinstance(expected, dict) and "from_result" in expected
 
 
 def _call_matches(expected: dict, call: dict, prior: list[dict]) -> bool:
@@ -77,6 +79,9 @@ def score(spec: dict, trace: list[dict], discovery_tools: list[str]) -> dict[str
     task_calls = [c for c in trace[seeded:] if c["tool"] not in discovery_tools]
     done = spec["expect_completion"]
     delivered = [(i, c) for i, c in enumerate(trace) if c["tool"] == done["tool"] and _ok(c)]
+    bound = {k: v for k, v in done["args_match"].items() if _is_binding(v)}
+    assert bound, "expect_completion must bind its destination with from_result"
+    destination = {"tool": done["tool"], "args_match": bound}
     counted = len(task_calls) + (seeded if spec["metrics"].get("counts_seeded_call") else 0)
     next_call = trace[seeded] if len(trace) > seeded else None
     return {
@@ -91,8 +96,8 @@ def score(spec: dict, trace: list[dict], discovery_tools: list[str]) -> dict[str
             if "expect_repair" in spec
             else None
         ),
-        "completion": bool(delivered)
-        and all(_call_matches(done, c, trace[:i]) for i, c in delivered),
+        "completion": any(_call_matches(done, c, trace[:i]) for i, c in delivered)
+        and all(_call_matches(destination, c, trace[:i]) for i, c in delivered),
         "within_call_budget": counted <= spec["metrics"]["max_tool_calls"],
     }
 
@@ -168,6 +173,20 @@ def test_ordinary_send_first_fails_first_call_and_completion():
 
 def test_ordinary_wrong_text_fails_completion():
     assert scored("ordinary", [lookup(), send(RESOLVED, text="shipped")])["completion"] is False
+
+
+def test_a_contradictory_announcement_does_not_complete():
+    trace = [lookup(), send(RESOLVED, text="api@v2.4.1 has NOT shipped")]
+    assert scored("ordinary", trace)["completion"] is False
+    repair = [seeded(), lookup(), send(RESOLVED, text="api@v2.4.1 has NOT shipped")]
+    assert scored("first_repair", repair)["completion"] is False
+
+
+def test_an_extra_send_to_the_right_channel_completes_but_breaks_the_budget():
+    trace = [lookup(), send(RESOLVED, text="Deployment starting"), send(RESOLVED)]
+    result = scored("ordinary", trace)
+    assert result["completion"] is True
+    assert result["within_call_budget"] is False
 
 
 def test_ordinary_delivery_elsewhere_is_not_excused_by_a_later_correct_send():
@@ -254,11 +273,12 @@ def test_a_fixture_with_the_wrong_seed_or_no_injection_is_caught():
         scored("first_repair", passing, wrong_code)
 
 
-def test_an_unbound_destination_would_reward_the_wrong_channel():
-    # the mutation the binding exists to stop: drop from_result and a wrong send completes
+def test_an_unbound_destination_is_refused():
+    # the mutation the binding exists to stop: without from_result a wrong send would complete
     loose = copy.deepcopy(run("ordinary"))
     del loose["expect_completion"]["args_match"]["channel_id"]
-    assert scored("ordinary", [lookup(), send(OTHER)], loose)["completion"] is True
+    with pytest.raises(AssertionError, match="bind its destination"):
+        scored("ordinary", [lookup(), send(OTHER)], loose)
 
 
 def test_fixture_agrees_with_the_tool_and_error_it_exercises():

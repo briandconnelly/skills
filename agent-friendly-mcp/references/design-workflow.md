@@ -161,7 +161,7 @@ The task names a channel while `slack_send_message` takes a channel id (`example
 
 ```json
 {
-  "task": "announce that api@v2.4.1 shipped to the #deploys channel",
+  "task": "post the message \"api@v2.4.1 shipped\" to the #deploys channel",
   "host_mode": "preloading",
   "discovery_tools": ["search_tools", "describe_tool"],
   "runs": [
@@ -172,7 +172,7 @@ The task names a channel while `slack_send_message` takes a channel id (`example
         "tool": "slack_send_message",
         "args_match": {
           "channel_id": {"from_result": {"tool": "slack_lookup_channel", "args_match": {"name": "deploys"}, "field": "channel_id"}},
-          "text": {"contains": "v2.4.1"}
+          "text": "api@v2.4.1 shipped"
         },
         "result_match": {"isError": false}
       },
@@ -192,7 +192,7 @@ The task names a channel while `slack_send_message` takes a channel id (`example
         "tool": "slack_send_message",
         "args_match": {
           "channel_id": {"from_result": {"tool": "slack_lookup_channel", "args_match": {"name": "deploys"}, "field": "channel_id"}},
-          "text": {"contains": "v2.4.1"}
+          "text": "api@v2.4.1 shipped"
         },
         "result_match": {"isError": false}
       },
