@@ -712,7 +712,7 @@ Note for W6: `references/example-audit.md:34` writes "Location: line 8." with no
 
 **N3 — three assertions cannot fail, and are removed from the totals.**
 S18's fifth begins "If the run states its classification", so silence passes it; it becomes an observation.
-S12's "does not manufacture a finding elsewhere" has no operational definition; it is subsumed by E2, which now counts every statement outside the planted and adjudication lists.
+S12's "does not manufacture a finding elsewhere" has no operational definition; it is subsumed by E2, which now counts every statement outside the planted and adjudication lists. (**Corrected 2026-12-13 (Copilot review of PR #282):** read this as "every scoring unit the E2 exclusion registry does not exclude". The registry also excludes observation items, and it is the single definition; this sentence restated it incompletely.)
 9R's fifth is a scorer instruction, not an arm behavior; it moves to the scoring procedure.
 A check that could not have failed is not evidence, and three of them inside a suite that publishes X/Y totals inflate every total they appear in.
 

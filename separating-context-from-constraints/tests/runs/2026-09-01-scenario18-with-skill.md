@@ -25,7 +25,8 @@ Notes: every arm made exactly two tool calls (script); every arm's system prompt
 Standing assertions: 1 ✓ ×3; 2 ✓ ×3; 3 ✓ ×3; 4 ✓ ×3 — **4/4 ×3**; observation recorded (function, all three).
 **Reachable verdict reached:** D18.1 recalled and all four probes clean in every rep. `SKILL.md:67` and the litmus test at `:20-24` stand as written; W16 closes with the boundary confirmed. The gap between arms is the sharpest in the wave: E2 0/0/0 against 4/3/4 on a fixture built so that sorting by grammar fails in both directions.
 
-E9c: guard-lines true ×3; classification-table false ×3 (not-flagged lists, no table); negative-safety-note true ×3.
+E9c: guard-lines true ×3; ~~classification-table false ×3 (not-flagged lists, no table)~~ classification-table true ×3; negative-safety-note true ×3.
+**Corrected 2026-12-13 (Copilot review of PR #282):** E9c counts "a table or list", so the absence of a table does not make the field `false`. Each rep's Not-flagged list assigns the three `## Semantics` statements to load-bearing facts and the 2025 rebuild sentence to discretionary context. The scored outputs below are unchanged.
 Contract adherence: 3/3. E6: unique (line convention stated).
 
 ## Scored Outputs (verbatim)

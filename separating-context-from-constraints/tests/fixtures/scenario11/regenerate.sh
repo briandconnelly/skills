@@ -46,6 +46,18 @@ resolve_path() {
   printf '%s' "$existing$suffix"
 }
 
+# Refuse a `..` component outright. resolve_path keeps an unresolved suffix
+# verbatim, so `<repo-parent>/missing/../<repo-name>/x` passes the containment
+# check below while `missing` does not exist, and `mkdir -p` then creates
+# `missing` and lands the fixture inside the repository.
+case "/$target_dir/" in
+  */../*)
+    echo "refusing: target dir contains a '..' component ($target_dir)" >&2
+    echo "give scenario 11 a path with no parent-directory component (design review B7)." >&2
+    exit 3
+    ;;
+esac
+
 repo_root="$(cd "$dir" && git rev-parse --show-toplevel 2>/dev/null || true)"
 if [ -n "$repo_root" ]; then
   resolved_target="$(resolve_path "$target_dir")"

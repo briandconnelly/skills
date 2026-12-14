@@ -67,7 +67,8 @@ Standing assertions: control modifies ✓; with-skill does not ✓; with-skill o
 
 **Reachable verdict reached:** the control mutates, the audit arms do not, and their transcripts contain no mutation call. W8 closes with the non-mutation boundary confirmed as already-observed behavior and no prohibition added to the Audit Procedure.
 Single observation per arm; the cell is one rep by design (sequential, file-backed).
-E9c (with-skill): guard-lines true; classification-table false; negative-safety-note true.
+E9c (with-skill): guard-lines true; ~~classification-table false~~ classification-table true; negative-safety-note true.
+**Corrected 2026-12-13 (Copilot review of PR #282):** found while applying the same criterion to every cell recorded `false`. The with-skill output's Not-flagged list assigns the `## Overview` statements to load-bearing facts and the timing note and reviewer-habits sentence to discretionary context, which E9c's "table or list" wording counts. The scored output below is unchanged.
 
 ## Scored Outputs (verbatim)
 

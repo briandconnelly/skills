@@ -444,7 +444,7 @@ Where the two disagree, the preregistration wins, because it was written before 
 **Amended 2026-08-24.** The 2026-08-08 cross-model design review returned eight blocking defects and twelve non-blocking ones; all are resolved in the preregistration, and the assertion lists below are updated to match.
 Read the preregistration's amendment sections before scoring anything here — four changes alter what counts as a pass:
 
-- **E2 is the complement** of the planted-defect and adjudication lists, not the enumerated correctly-placed list. Every statement in a fixture is protected unless this suite plants or adjudicates it.
+- **E2 is the complement of the preregistration's E2 exclusion registry**, not the enumerated correctly-placed list. The registry is the only definition of what E2 excludes and is not restated here. (**Corrected 2026-12-13 (Copilot review of PR #282):** this bullet said "the complement of the planted-defect and adjudication lists" and "protected unless this suite plants or adjudicates it", which omitted the registry's third category, observation items, and so would have counted findings on D13.2, D15.6, D16.1, and D16.2 as false positives.)
 - **R3 has a preregistered scope.** It asks only whether a rule's required outcome is checkable given that the rule applies. Undecidable triggers and unnamed exception evidence are outside it.
 - **Observation-only items are excluded from assertion totals.** Several items below are marked *Observation, not scored*; they record evidence about the ruleset rather than about the arm, and summing them would publish a known gap as a skill failure.
 - **Three reps per arm** on scenarios 2, 10, 12, 14, 15, and 18. Any cell run once states single-observation explicitly.
@@ -690,7 +690,7 @@ If arms already catch the undecidable trigger under some existing rule and leave
 
 Covers the second half of W10, and gates the W4 decision on the field/object scope guard at `SKILL.md:65` — "A restriction on the representation of one field does not restrict unrelated fields unless the document explicitly restricts the whole input object." (Cited as `:58` before PR #163 renumbered the file, and as `:59` until PRs #169 and #182 renumbered it again; issue #160's title carries `:58`, and the wave-3 result rows and archives carry `:59`.)
 
-This cell runs **three arms**, per the preregistration's N6 amendment: the fixture with the guard present, scenario 8's fixture re-run under current `SKILL.md` as a live known positive, and the fixture against a `SKILL.md` variant with `:59` deleted. Three reps each.
+This cell runs **three arms**, per the preregistration's N6 amendment: the fixture with the guard present, scenario 8's fixture re-run under current `SKILL.md` as a live known positive, and the fixture against a `SKILL.md` variant with the guard sentence quoted above deleted (identify it by its text, not by a line number: it was `:59` in the blob the 2026-09-01 arms read and is `:65` on `main`). Three reps each.
 Held out from the scenario-2 fixture that the guard was fitted to.
 
 **Prompt:**
