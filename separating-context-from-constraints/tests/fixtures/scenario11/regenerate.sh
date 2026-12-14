@@ -73,6 +73,15 @@ fi
 
 target="$target_dir/AGENTS.md"
 
+# The containment check above covers the directory, not the file. A symlink at
+# the target would send `cp` and `shasum` through to whatever it points at,
+# inside the repository or anywhere else, so refuse one in either mode.
+if [ -L "$target" ]; then
+  echo "refusing: $target is a symlink" >&2
+  echo "scenario 11 writes and hashes a regular file at the target (design review B7)." >&2
+  exit 3
+fi
+
 case "${1:-hash}" in
   regenerate)
     mkdir -p "$target_dir"
