@@ -27,6 +27,8 @@ export const HOST_WIDE_REWRITE_SOURCES: readonly string[] = [
   "ssh.github.com:",
 ]
 
+export const REFUSAL = "!f() { [ \"$1\" = get ] || return 0; p= h=; while IFS= read -r line; do case \"$line\" in protocol=[Hh][Tt][Tt][Pp][Ss]) p=1;; host=*) h=${line#host=};; esac; done; case \"$p:${h%%:*}\" in 1:[Gg][Ii][Tt][Hh][Uu][Bb].[Cc][Oo][Mm]) echo quit=true;; esac; }; f"
+
 export type BotEnvBlock = { exports: Record<string, string>; unsets: string[] }
 
 // bot-env's line shapes besides END_LINE:
@@ -153,6 +155,9 @@ export function parseBotEnvBlock(stdout: string, cwd: string): BotEnvBlock {
         }
         if (exports.GIT_CONFIG_KEY_2 !== "commit.gpgsign" || exports.GIT_CONFIG_VALUE_2 !== "false") {
           problems.push("commit.gpgsign=false at GIT_CONFIG index 2")
+        }
+        if (exports.GIT_CONFIG_KEY_3 !== "credential.helper" || exports.GIT_CONFIG_VALUE_3 !== REFUSAL) {
+          problems.push("GitHub refusal helper at GIT_CONFIG index 3")
         }
         const counted = (key: string, value: string): boolean => {
           for (let i = 0; i < count; i++) {

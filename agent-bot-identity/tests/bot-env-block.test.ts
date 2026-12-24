@@ -22,8 +22,8 @@ const withoutPair = (out: string, value: string, kind: "insteadOf" | "pushInstea
 }
 
 describe("parseBotEnvBlock", () => {
-  test("fixture sanity: 21 counted entries, completeness line last", () => {
-    expect(BOT_OUTPUT).toContain("export GIT_CONFIG_COUNT=21\n")
+  test("fixture sanity: 22 counted entries, completeness line last", () => {
+    expect(BOT_OUTPUT).toContain("export GIT_CONFIG_COUNT=22\n")
     expect(BOT_OUTPUT.trimEnd().split("\n").at(-1)).toBe(END_LINE)
     expect(HOST_WIDE_REWRITE_SOURCES.length).toBe(7)
   })
@@ -32,7 +32,7 @@ describe("parseBotEnvBlock", () => {
     const { exports, unsets } = parseBotEnvBlock(BOT_OUTPUT, "/repo")
     expect(exports.GH_TOKEN).toBe("ghs_fixture")
     expect(exports.GIT_CONFIG_VALUE_0).toBe("")
-    expect(exports.GIT_CONFIG_COUNT).toBe("21")
+    expect(exports.GIT_CONFIG_COUNT).toBe("22")
     expect(unsets).toEqual([])
   })
 
@@ -41,6 +41,10 @@ describe("parseBotEnvBlock", () => {
     expect(exports).toEqual({})
     expect(unsets).toContain("GH_TOKEN")
     expect(unsets).toContain("GIT_CONFIG_PARAMETERS")
+  })
+
+  test("refuses a missing runtime guard", () => {
+    expect(refuse(BOT_OUTPUT.replace("quit=true", "quit=false"))).toContain("refusal helper")
   })
 
   test("refuses empty output", () => {
@@ -62,7 +66,7 @@ describe("parseBotEnvBlock", () => {
 
   test("refuses a bot block with GIT_CONFIG_COUNT=3 and no rewrites", () => {
     const lines = BOT_OUTPUT.split("\n").filter((l) => !/GIT_CONFIG_(KEY|VALUE)_([3-9]|[1-9][0-9])=/.test(l))
-    const out = lines.join("\n").replace("GIT_CONFIG_COUNT=21", "GIT_CONFIG_COUNT=3")
+    const out = lines.join("\n").replace("GIT_CONFIG_COUNT=22", "GIT_CONFIG_COUNT=3")
     const msg = refuse(out)
     expect(msg).toMatch(/partial identity block/)
     expect(msg).toContain("host-wide insteadOf and pushInsteadOf for git@github.com:")

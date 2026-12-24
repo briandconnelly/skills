@@ -41,7 +41,7 @@ This holds only on routed surfaces; see Fail direction for the rest.
 One pi glue file sits on top of the shared scripts:
 
 - `scripts/pi/agent-bot-identity.ts` is the extension: it re-registers `bash`, handles `user_bash`, and blocks `powershell`, spawning the shared `bot-env` per command in the command's cwd.
-  The routing verdict, the ambiguity table, the `insteadOf` derivation, and installation selection all live in `bot-env` alone; this file owns no decision logic.
+  See the shared [routing decisions](claude-code.md#routing-decisions).
 - `scripts/bot-env-block.ts` is the shared parser the extension imports (through a symlink in `scripts/pi/`): it owns the parse and the contract check.
   The Fail direction table below is the one list of undetermined-identity outcomes and of what the deadline does.
 
@@ -69,7 +69,7 @@ Restart pi after installing or editing the extension, or use `/reload` and then 
 ## `gh` auth and token dynamics
 
 `GH_TOKEN` is minted per command by `bot-env` (via the shared cached `bot-token`), so the one-hour expiry never surfaces mid-session.
-A `ghs_` prefix echoed by an agent bash command is the correct proof here; see the SKILL's Phase 5 token check for adapters that inject `GH_TOKEN` into the command env.
+See [Phase 5](../../SKILL.md#phase-5--verify-both-directions) for current token verification.
 Mint failure produces the non-empty `BOT-TOKEN-MINT-FAILED` sentinel from `bot-env`, so `gh` and pushes fail loudly instead of falling back to personal credentials.
 
 ## Fail direction
