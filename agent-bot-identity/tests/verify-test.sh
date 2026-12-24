@@ -117,6 +117,18 @@ grep -q 'install path' result
 git config remote.origin.pushurl ssh://git@github.com:22/acme/x.git
 reject
 git config --unset remote.origin.pushurl
+# As with a static adapter, keep the explicit port visible to the verifier.
+git config remote.origin.url https://github.com:443/Acme/X.git
+git config remote.origin.pushurl https://github.com:443/acme/x
+[ "$(git remote get-url --push origin)" = https://github.com:443/acme/x ]
+verify || { echo "FAIL: verifier rejected default HTTPS port"; exit 1; }
+grep -q 'Git credential membership: PASS' result
+for destination in github.com:8443/acme/x.git github.com:443/acme/other.git; do
+  git config remote.origin.pushurl "https://$destination"
+  reject
+  grep -q 'fetch/push destinations' result
+done
+git config --unset remote.origin.pushurl
 git config remote.origin.url https://REDACTED@github.com/acme/x.git
 reject
 grep -q 'HTTP userinfo' result

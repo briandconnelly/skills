@@ -57,12 +57,15 @@ def routing(repo, remote):
     error = check_transport()
     if error:
         return None, error
-    target = f"https://github.com/{repo}".lower()
+    # Accept the explicit HTTPS default without changing Git's credential request.
+    targets = {
+        f"https://github.com{port}/{repo.lower()}{suffix}"
+        for port in ("", ":443")
+        for suffix in ("", ".git")
+    }
     for flags in ((), ("--push",)):
         urls = run("git", "remote", "get-url", "--all", *flags, "--", remote)
-        if not urls or any(
-            url.lower() not in (target, target + ".git") for url in urls.splitlines()
-        ):
+        if not urls or any(url.lower() not in targets for url in urls.splitlines()):
             return None, "check the expected repository and remote fetch/push destinations"
 
     # Probe the actual push URL with prompts disabled on both attempts.
