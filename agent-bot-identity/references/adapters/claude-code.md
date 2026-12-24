@@ -51,7 +51,7 @@ Two Claude Code adapters satisfy the routing contract; pick one, never both (two
 
 - **Variant A — per-project opt-in**: a hand-created `.claude/settings.local.json` in each enrolled repo.
   Choose it when enrollment should be an explicit, visible, per-repo act — e.g. the agent also works in org repos that are deliberately not enrolled.
-- **Variant B — user-level, automatic in org repos**: one user-level hook installs a per-command guard that activates the bot in any repo whose remotes match the org.
+- **Variant B — user-level, automatic in org repos**: one user-level hook installs a per-command guard that activates the bot in any repo whose remotes match the org (the default gate; the [opt-in repo list](#opt-in-repo-list) narrows it to named repositories and gives up the property the next line describes).
   Choose it to eliminate the per-repo step entirely — Variant A's failure mode is forgetting the file in an enrolled repo, which silently attributes agent work to the human (the headline failure); Variant B inverts that to a loud push failure in repos not yet on the installation list.
   The cost of that loudness is a wider blast radius: a broken guard aborts every command in every session machine-wide (detailed under Variant B below), where a broken Variant A hook degrades only the one enrolled repo.
 
@@ -148,6 +148,7 @@ The hook entry uses exec form (`args: []`) so the absolute script path is passed
 Install `scripts/claude/bot-env-hook.sh` and `scripts/bot-env` from this skill's bundled resources.
 Customize `bot-env` with the bot name, the bot noreply email, and the account→installation map (`ORG_INSTALLS`) — one `account:id` line per GitHub account the bot serves.
 The map is also the activation gate: a repo whose remotes match a mapped account gets the bot verdict and that account's installation, per the SKILL Phase 3 `BOT_INSTALL_ID` selection contract (whose semantics — fail-closed resolution, clearing, ambiguity — live there, not here).
+`BOT_REPOS`, empty by default, narrows that gate from accounts to named repositories; read the [opt-in repo list](#opt-in-repo-list) section before setting it.
 
 `bot-env-hook.sh` installs one unevaluated guard line into `$CLAUDE_ENV_FILE`.
 The guard line itself checks that `bot-env` exists and is executable before every Bash command, then captures `bot-env` output, aborts on script failure, and only then evaluates the emitted shell.
@@ -188,16 +189,24 @@ Two more refusals, for competing HTTP credentials, are in the decision table bel
 
 ### Routing decisions
 
+Rows that begin "List empty" describe the default configuration, and rows that begin "List set" replace them when `BOT_REPOS` has entries ([opt-in repo list](#opt-in-repo-list)).
+Every other row applies in both.
+
 | Situation | Verdict | Why |
 | --- | --- | --- |
 | Not a git repo (probe exits 128 **and** its stderr says `not a git repository`) | Personal | Unambiguous — nothing to attribute |
 | Probe fails any other way (any other exit 128 — corrupt config, unsupported repository format, malformed inherited `GIT_CONFIG_*`, dubious ownership — or git missing, broken PATH) | Bot, stderr warning | Ambiguous — git exits 128 on every fatal error, so only the not-a-repository message may resolve personal |
-| A locally configured remote resolves to a mapped account absent from that remote’s raw URLs, or Git cannot resolve the destination | Abort before minting even in an otherwise personal repository | Replace the shorthand or conflicting rewrite with an explicit remote |
-| Raw local URLs exist and neither pass finds a mapped account | Personal | No affiliation found |
-| Any raw local remote URL or push URL is in the org | Bot | The raw remote is the repo-intrinsic signal and cannot be hidden by `insteadOf` output rewriting |
+| List empty: a locally configured remote resolves to a mapped account absent from that remote’s raw URLs | Abort before minting even in an otherwise personal repository | Replace the shorthand or conflicting rewrite with an explicit remote |
+| Git cannot resolve a locally configured remote's destination | Abort before minting even in an otherwise personal repository | Replace the shorthand or conflicting rewrite with an explicit remote |
+| Raw local URLs exist and neither pass finds an affiliation (list empty: a mapped account; list set: a listed repo) | Personal | No affiliation found |
+| List empty: any raw local remote URL or push URL is in the org | Bot | The raw remote is the repo-intrinsic signal and cannot be hidden by `insteadOf` output rewriting |
 | A remote reaches GitHub through `ssh.github.com:443` or an ssh alias (`Host gh` → `HostName github.com`) known to the ssh git would use (`GIT_SSH_COMMAND`, else `core.sshCommand`, else `GIT_SSH`, else `ssh` — git's own order) | Same as a `github.com` remote | The destination, not the literal host, decides; `bot-env` asks that ssh with `-G` and canonicalisation off, so OpenSSH itself opens no connection and does no DNS lookup; a `Match exec` block still runs its command on every agent command, a non-OpenSSH `core.sshCommand` (plink, tsh) may misparse `-G` or try to connect, and an alias whose GitHub-ness appears only after DNS canonicalisation is not recognised; a literal `github.com` or `ssh.github.com` host is taken as GitHub without consulting ssh, so a `Host github.com` stanza that changes `HostName` is a transport override, not a different destination |
 | An ssh host with no dot in its name that the lookup cannot resolve (ssh missing or failing) | Command aborts, stderr names the remote and host | An alias-shaped host may be GitHub; routing it as another host would push with the personal key |
-| Git repo with zero remotes | Bot, stderr warning | Ambiguous — could be org work just initialized |
+| List empty: git repo with zero remotes | Bot, stderr warning | Ambiguous — could be org work just initialized |
+| List set: a raw local remote URL or push URL is a listed repo | Bot, that repo's account's installation | The list replaces the account match as the affiliation test; only listed repos select the installation |
+| List set: remotes name a mapped account but no listed repo, or the repo has zero remotes | Personal, no warning | Opt-in — only a listed remote enrolls a repo; this is the list's cost, not an ambiguity |
+| List set: a remote on a mapped account whose path does not name exactly one repository (`git@github.com:acme`, `acme/widgets/extra`, a percent-encoded or doubled-slash path) | Command aborts, stderr names the remote | It cannot be called unlisted, and a bot verdict would have no listed repo to take the installation from; use a canonical `account/repo` remote |
+| List set: a locally configured remote resolves to a listed repo absent from that remote's raw URLs | Abort before minting even in an otherwise personal repository | The list-empty rewrite row, by repository instead of by account; a rewrite that reveals an unlisted repo is not an affiliation |
 | Any raw local remote URL or push URL is empty | Bot if otherwise undetermined, one stderr warning | Ambiguous — an empty configured value cannot establish non-org affiliation |
 | A raw config record is valueless or malformed | Bot if otherwise undetermined, one stderr warning | Ambiguous — a record without the key/value separator cannot establish non-org affiliation |
 | Raw local remote query fails | Bot, stderr warning | Ambiguous — cannot rule out org work |
@@ -210,12 +219,48 @@ Two more refusals, for competing HTTP credentials, are in the decision table bel
 
 Ambiguity that permits a verdict resolves toward the bot because the two wrong outcomes are not symmetric: wrong-way-bot fails loudly (bot-authored commits are amendable, pushes 403 against the installation boundary) while wrong-way-personal is silent misattribution in the human's name.
 Two expected, harmless quirks of running per command: the ambiguity warnings (`no remotes`, `git probe failed`) print on *every* command in such a directory, not once — that repetition is the signal, kept stateless deliberately; and inside a bare repo or a `.git` directory `--is-inside-work-tree` exits 0 rather than 128, so the decision falls through to the remote check (an org-remoted bare repo still resolves to bot), which is why the table's personal row keys on git's not-a-repository message rather than on the exit status alone.
-For the same reason, do not gate on a local repo allowlist: an enrolled repo missing from the list silently works as the human.
+For the same reason, do not gate on a local repo allowlist by default: an enrolled repo missing from the list silently works as the human.
+`bot-env` ships one anyway, off by default, for setups where the account-wide gate is too broad; the [opt-in repo list](#opt-in-repo-list) section is its home.
 Do not check the installation list per command over the network: slow, flaky, and redundant — the token already enforces it server-side, and a not-yet-installed org repo simply fails at first push, which is the "enroll me" signal.
 
 One gap the guard cannot see: the verdict binds to the directory a command *starts* in, so a compound command that crosses repos — `cd <org-repo> && git commit` from a personal directory, or `git -C <org-repo> ...` — carries the starting directory's identity into the target repo, and the personal→org direction of that is silent human attribution.
 Keep cross-repo git commands out of agent sessions: change directory in one command, commit in the next, and the per-command re-decision covers it.
 The split works when the `cd` stays inside the session's directory tree; a `cd` outside it is reset on 2.1.296, so start the session in the repository instead (Status).
+
+### Opt-in repo list
+
+`ORG_INSTALLS` is keyed by account, so mapping an account enrolls every repository whose remotes name it.
+For a personal account that can be too broad: a clone of an upstream project with a fork remote under your account, a repository where you want your own identity, and (through the zero-remotes row) every local-only repository all get the bot.
+`BOT_REPOS` in `bot-env` turns the gate into opt-in per repository:
+
+```sh
+BOT_REPOS="
+acme/widgets
+acme/gadgets
+"
+```
+
+One lowercase `account/repo` per line, without `.git`, and the account must be in `ORG_INSTALLS`.
+A malformed or duplicate entry, or one whose account is unmapped, aborts every command with a message naming the entry, exactly as a bad `ORG_INSTALLS` entry does.
+There is no wildcard: the list applies to every mapped account once it has one entry, so an account you want enrolled wholesale needs each repository listed.
+A wiki is its own repository (`acme/widgets.wiki`) and needs its own entry.
+
+The verdicts are the "List set" rows of the [decision table](#routing-decisions), which is their home.
+A remote matches an entry when its whole path, lowercased, with trailing slashes and one `.git` removed, equals the entry.
+An unlisted remote on a second mapped account therefore neither changes the installation id nor triggers the two-account refusal.
+Static-adapter verification (`bot-env --check-transport`) has no automatic verdict and does not apply the list, though an invalid entry aborts it like any other command.
+
+This reverses the gate's fail direction for unlisted repositories, deliberately.
+A repository you meant to enroll but left off the list works as the human, silently: the agent's commits carry your name and your signing key, and `gh` uses whatever personal login is stored.
+Nothing fails to tell you, which is exactly the outcome the account-wide gate exists to prevent, so leave the list empty unless opt-in is what you want.
+If you set it, run the Phase 5 checks in each repository you add, with the list-set expectations under [Verification](#verification--claude-code-specifics).
+Two cases the script cannot see offline: a remote still pointing at a renamed or transferred repository's old name pushes through GitHub's redirect but does not match the new entry, and a repository created without remotes stays personal until a listed remote is added.
+Keep each remote on the canonical `account/repo` and update the list and the remote together.
+
+The list controls where the bot identity activates, not what the bot may write: the installation's repository selection is still the only enforcement.
+
+Prefer this list to moving the hook into each project's `.claude/settings.local.json`.
+That file is normally gitignored, so a new worktree or fresh clone has no copy and works as the human with no signal, and it ties routing to where the session started; the list matches on the remote, so it covers worktrees and clones and keeps the per-command decision.
 
 Migrating from Variant A: delete the bot stanza from every per-repo `.claude/settings.local.json` (the whole file if that is all it held) and retire the per-repo `session-env.sh` hook registration — leftovers would pin a stale static identity regardless of what the guard decides.
 The idempotence check matches the exact guard-line text, so after changing `bot-env-hook.sh` start fresh sessions: a resumed session appends the new line while the old one still runs.
@@ -249,9 +294,10 @@ Variant B additionally (the gate and its fail direction):
 - Agent session in a non-org repo → `echo "${GH_TOKEN:-unset}"` → `unset`; `git config --show-scope credential.helper` → osxkeychain at `global` scope; test commit authored as you and signed — the guard emitted only `unset`s (`GH_TOKEN`, the four identity vars, `BOT_INSTALL_ID`, `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, and each `GIT_CONFIG_KEY_n`/`GIT_CONFIG_VALUE_n`), so no bot env leaks in.
 - Collaborated path under the guard (the interaction worth proving for Variant B, since the guard re-sets the bot identity every command): in an org repo, `~/.config/acme-agent/bin/as-me git commit --allow-empty -m 'as-me test'` → author is you, while `echo "${GH_TOKEN:0:4}"` still prints `ghs_`.
   `as-me` strips the four identity vars for that one command (falling back to global `user.*`) on top of the env the guard just set — authorship escapes, auth stays the bot.
-- Zero-setup enrollment regression (the incident class Variant B exists for): enroll a fresh repo on the App, clone it, and run the bot-identity checks above (GH_TOKEN prefix, credential.helper scope, commit author) in a first-ever session there — they must pass with no per-repo file of any kind.
+- Zero-setup enrollment regression (the incident class Variant B exists for; list empty only — with `BOT_REPOS` set the repo must also be added to the list, and a clone made before that is personal): enroll a fresh repo on the App, clone it, and run the bot-identity checks above (GH_TOKEN prefix, credential.helper scope, commit author) in a first-ever session there — they must pass with no per-repo file of any kind.
 - Broken-guard regression: temporarily move or chmod away `~/.config/acme-agent/bin/bot-env`; the next Bash command in a Claude Code session must abort with the guard error instead of running with personal credentials.
-- Ambiguity direction: in a scratch `git init` repo with no remotes, the next command warns on stderr and `git var GIT_AUTHOR_IDENT` shows the bot — ambiguity resolved toward the bot, never silently personal.
+- Ambiguity direction (list empty): in a scratch `git init` repo with no remotes, the next command warns on stderr and `git var GIT_AUTHOR_IDENT` shows the bot — ambiguity resolved toward the bot, never silently personal.
+- Opt-in list (only with `BOT_REPOS` set; "org repo" in the other checks then means a listed repo): in a clone of a listed repo the bot-identity checks above pass; in a clone of an unlisted repo on a mapped account, and in a scratch `git init` repo with no remotes, `echo "${GH_TOKEN:-unset}"` prints `unset` with no warning and a test commit is authored as you; then add a duplicate line to `BOT_REPOS` and confirm the next command aborts naming the entry, and remove it.
 - Mid-session flip: move the session's working directory from a personal repo to an org repo — the very next command shows `ghs_` and the bot author; the reverse direction shows them gone.
   Inside the session's directory tree only (Status).
 - Mixed-case remote regression: in an org repo whose remote spells the host or org with different case (`git@github.com:Acme/x.git`), `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin` still succeeds — `bot-env` emitted a literal rewrite pair for that remote, covering git's case-sensitive `insteadOf` match.

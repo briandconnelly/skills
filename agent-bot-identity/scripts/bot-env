@@ -35,6 +35,14 @@ BOT_EMAIL="<BOT_UID>+acme-agent[bot]@users.noreply.github.com"
 ORG_INSTALLS="
 acme:REPLACE
 "
+# Optional opt-in list. Empty (the default) keeps the account-wide gate above.
+# With entries, a remote must name a listed repo to count as affiliation; the
+# verdicts, including the ambiguous cases that still resolve toward the bot,
+# are the "List set" rows of "Routing decisions" in
+# references/adapters/claude-code.md, and "Opt-in repo list" there states what
+# the list costs. One lowercase `account/repo` per line, no `.git`, account
+# present in ORG_INSTALLS.
+BOT_REPOS=""
 install_id_for_org() {
   local _line
   for _line in $ORG_INSTALLS; do
@@ -69,6 +77,37 @@ for _entry in $ORG_INSTALLS; do
   _seen_orgs="${_seen_orgs}|${_org}|"
 done
 [ -n "$_seen_orgs" ] || { echo "bot-env: ORG_INSTALLS is empty; refusing to run" >&2; exit 1; }
+
+# Validate the list the same way, before any verdict. Lines are read
+# literally, never word-split: an unquoted expansion would glob an entry such
+# as `acme/*` against the working directory before it could be refused.
+bot_repos=()
+while IFS= read -r _entry; do
+  [ -n "$_entry" ] || continue
+  case "$_entry" in
+    */*/*|*/|/*) _org="" ;;
+    */*) _org="${_entry%%/*}" ;;
+    *) _org="" ;;
+  esac
+  _repo="${_entry#*/}"
+  case "$_org" in
+    ""|*[!a-z0-9-]*) echo "bot-env: BOT_REPOS entry '${_entry}' is not a lowercase account/repo; refusing to run" >&2; exit 1 ;;
+  esac
+  case "$_repo" in
+    .|..|*.git|*[!a-z0-9._-]*) echo "bot-env: BOT_REPOS entry '${_entry}' is not a lowercase account/repo (no .git suffix); refusing to run" >&2; exit 1 ;;
+  esac
+  install_id_for_org "$_org" >/dev/null || { echo "bot-env: BOT_REPOS entry '${_entry}' names an account absent from ORG_INSTALLS; refusing to run" >&2; exit 1; }
+  for _listed in "${bot_repos[@]+"${bot_repos[@]}"}"; do
+    [ "$_listed" != "$_entry" ] || { echo "bot-env: BOT_REPOS has a duplicate entry '${_entry}'; refusing to run" >&2; exit 1; }
+  done
+  bot_repos+=("$_entry")
+done <<EOF0
+$BOT_REPOS
+EOF0
+# The list narrows the automatic verdict only. Static adapters have no
+# automatic verdict, so their transport verification runs unfiltered.
+repo_filter=0
+if [ "$verify" = 0 ] && [ "${#bot_repos[@]}" -gt 0 ]; then repo_filter=1; fi
 
 # Lowercased host of a remote URL in either the scheme form
 # (`ssh://[user@]host[:port]/path`) or the scp form (`[user@]host:path`).
@@ -203,6 +242,37 @@ classify_remote() {
   org_segment_lc="$(printf '%s' "${path%%/*}" | tr '[:upper:]' '[:lower:]')"
 }
 
+# Whether the remote just classified (a GitHub destination) counts as bot
+# affiliation, and under which key: its account, or with the repo list set its
+# `account/repo`. The repository is the whole path with trailing slashes and
+# one `.git` removed, compared lowercase; it must be exactly two segments. A
+# mapped account's path that names no single repository cannot be called
+# unlisted, so it stops the command instead of resolving personal.
+aff_key=""
+affiliated() {
+  local norm listed
+  install_id_for_org "$org_segment_lc" >/dev/null || return 1
+  aff_key="$org_segment_lc"
+  [ "$repo_filter" = 1 ] || return 0
+  norm="$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')"
+  while [ "${norm%/}" != "$norm" ]; do norm="${norm%/}"; done
+  norm="${norm%.git}"
+  case "$norm" in
+    */*/*) norm="" ;;
+    */*) case "${norm#*/}" in ""|.|..|*.git|*[!a-z0-9._-]*) norm="" ;; esac ;;
+    *) norm="" ;;
+  esac
+  if [ -z "$norm" ]; then
+    echo "bot-env: remote '$name' is on mapped account '${org_segment_lc}' but its path does not name one repository, so BOT_REPOS cannot classify it; use a canonical account/repo remote; refusing to run with undetermined identity" >&2
+    exit 1
+  fi
+  aff_key="$norm"
+  for listed in "${bot_repos[@]}"; do
+    [ "$listed" != "$norm" ] || return 0
+  done
+  return 1
+}
+
 verdict=personal
 matched_orgs=""
 # Every remote name that carries a fetch URL, on any host: the effective-URL
@@ -217,6 +287,8 @@ names_with_url=()
 # records: any character git accepts in a URL must survive verbatim.
 github_raw=()
 github_target=()
+# Parallel arrays: a remote name and the affiliation key (`affiliated`) one of
+# its raw values matched.
 mapped_names=() mapped_accounts=()
 all_names=()
 rc=0
@@ -256,8 +328,12 @@ if [ "$rc" -eq 0 ]; then
   fi
   if [ "$remote_rc" -eq 0 ]; then
     if [ ! -s "$raw_remotes" ]; then
-      verdict=bot
-      echo "bot-env: no raw remote URLs in $PWD; ambiguous, using the bot identity" >&2
+      # With the repo list set, a repo is enrolled by a listed remote, and one
+      # without remotes has none: personal, and no warning to repeat.
+      if [ "$repo_filter" = 0 ]; then
+        verdict=bot
+        echo "bot-env: no raw remote URLs in $PWD; ambiguous, using the bot identity" >&2
+      fi
     else
       empty_remote=0
       while IFS= read -r -d '' remote_record; do
@@ -293,8 +369,8 @@ if [ "$rc" -eq 0 ]; then
         # stripped before both decisions.
         classify_remote "$url"
         [ "$dest" = github ] || continue
-        if install_id_for_org "$org_segment_lc" >/dev/null; then
-          mapped_names+=("$name"); mapped_accounts+=("$org_segment_lc")
+        if affiliated; then
+          mapped_names+=("$name"); mapped_accounts+=("$aff_key")
           verdict=bot
           case "$matched_orgs" in
             *"|${org_segment_lc}|"*) ;;
@@ -376,15 +452,19 @@ check_affiliations() {
       fi
       while IFS= read -r resolved; do
         classify_remote "$resolved"
-        [ "$dest" = github ] && install_id_for_org "$org_segment_lc" >/dev/null || continue
+        [ "$dest" = github ] && affiliated || continue
         i=0
         while [ "$i" -lt "${#mapped_names[@]}" ]; do
-          if [ "${mapped_names[i]}" = "$name" ] && [ "${mapped_accounts[i]}" = "$org_segment_lc" ]; then
+          if [ "${mapped_names[i]}" = "$name" ] && [ "${mapped_accounts[i]}" = "$aff_key" ]; then
             continue 2
           fi
           i=$((i + 1))
         done
-        echo "bot-env: remote '$name' resolves to a mapped account absent from its raw URLs; use an explicit GitHub remote" >&2
+        if [ "$repo_filter" = 1 ]; then
+          echo "bot-env: remote '$name' resolves to a listed repository absent from its raw URLs; use an explicit GitHub remote" >&2
+        else
+          echo "bot-env: remote '$name' resolves to a mapped account absent from its raw URLs; use an explicit GitHub remote" >&2
+        fi
         exit 1
       done <<< "$urls"
     done

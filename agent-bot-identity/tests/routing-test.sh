@@ -68,9 +68,11 @@ mkrepo() {
 }
 
 # verdict <repo> -> BOT | PERSONAL | ABORT; stderr of bot-env lands in $DIR/err
+# BOTENV selects another copy of bot-env (the repo-list cases) for this and
+# for `effective`.
 verdict() {
   local out rc=0
-  out="$(cd "$1" && "$DIR/bot-env" 2>"$DIR/err")" || rc=$?
+  out="$(cd "$1" && "${BOTENV:-$DIR/bot-env}" 2>"$DIR/err")" || rc=$?
   if [ "$rc" -ne 0 ]; then echo ABORT; return; fi
   if echo "$out" | grep -q '^export GH_TOKEN='; then echo BOT; else echo PERSONAL; fi
 }
@@ -81,7 +83,7 @@ effective() {
   local repo="$1" remote="$2" global="${3:-$EMPTY_GLOBAL}"
   (
     cd "$repo"
-    eval "$("$DIR/bot-env" 2>/dev/null)"
+    eval "$("${BOTENV:-$DIR/bot-env}" 2>/dev/null)"
     printf 'fetch=%s push=%s\n' \
       "$(GIT_CONFIG_GLOBAL="$global" git ls-remote --get-url "$remote")" \
       "$(GIT_CONFIG_GLOBAL="$global" git remote get-url --push "$remote")"
@@ -947,6 +949,262 @@ printf '[http "http://example.com:8443/other/"]\n\textraHeader = Authorization: 
 R="$(mkrepo git@github.com:acme/x.git)"
 out="$(cd "$R" && GIT_CONFIG_GLOBAL="$EXP_HDR" "$DIR/bot-env" 2>"$DIR/err")" || fail "non-GitHub http/port Authorization header aborted: $(cat "$DIR/err")"
 echo "$out" | grep -q '^export GH_TOKEN=' || fail "non-GitHub http/port Authorization header lost the bot verdict"
+rm -rf "$R"
+
+# --- Opt-in repo list (BOT_REPOS, issue #284) --------------------------------
+# Every case above ran with the list empty. These run a copy with two mapped
+# accounts and three listed repos; the stub token carries the installation id,
+# so `ghs_stub-111` is acme's and `ghs_stub-222` is other's.
+mklist() { # mklist <file> <list body, \n-separated>
+  # The body travels in the environment: BSD awk refuses a newline in -v.
+  LIST_BODY="$2" awk '
+    $0 == "acme:REPLACE" { print "acme:111"; print "other:222"; next }
+    $0 == "BOT_REPOS=\"\"" { printf "BOT_REPOS=\"\n%s\n\"\n", ENVIRON["LIST_BODY"]; n++; next }
+    { print }
+    END { if (n != 1) exit 3 }' "$SRC/bot-env" > "$1" || { echo "refusing: BOT_REPOS line not found in bot-env"; exit 2; }
+  chmod +x "$1"
+}
+LISTED="$DIR/bot-env-listed"
+mklist "$LISTED" 'acme/widgets
+acme/gadgets
+other/tools'
+TWO="$DIR/bot-env-two"   # same accounts, list empty: the control for each case
+awk '{ if ($0 == "acme:REPLACE") { print "acme:111"; print "other:222" } else print }' "$SRC/bot-env" > "$TWO"
+chmod +x "$TWO"
+lverdict() { BOTENV="$LISTED" verdict "$1"; }
+token_of() { (cd "$1" && "$LISTED" 2>/dev/null) | sed -n "s/^export GH_TOKEN='\(.*\)'$/\1/p"; }
+
+# 62. A listed repo gets the bot and its account's installation.
+R="$(mkrepo git@github.com:acme/widgets.git)"
+[ "$(lverdict "$R")" = BOT ] || fail "listed repo did not resolve bot: $(cat "$DIR/err")"
+[ "$(token_of "$R")" = ghs_stub-111 ] || fail "listed repo did not select acme's installation: $(token_of "$R")"
+rm -rf "$R"
+R="$(mkrepo https://github.com/other/tools)"
+[ "$(token_of "$R")" = ghs_stub-222 ] || fail "listed repo on the second account did not select its installation: $(token_of "$R")"
+rm -rf "$R"
+
+# 63. An unlisted repo on a mapped account is personal, silently; with the
+#     list empty the same repo is the bot's (the control).
+R="$(mkrepo git@github.com:acme/x.git)"
+[ "$(lverdict "$R")" = PERSONAL ] || fail "unlisted repo on a mapped account did not resolve personal"
+[ ! -s "$DIR/err" ] || fail "unlisted repo printed a warning: $(cat "$DIR/err")"
+[ "$(BOTENV="$TWO" verdict "$R")" = BOT ] || fail "control: empty list no longer gives the bot on a mapped account"
+rm -rf "$R"
+
+# 64. Upstream on an unmapped account plus an unlisted fork on a mapped one.
+R="$(mkrepo https://github.com/upstream/project.git)"
+git -C "$R" remote add fork git@github.com:acme/project.git
+[ "$(lverdict "$R")" = PERSONAL ] || fail "upstream plus unlisted fork did not resolve personal"
+[ "$(BOTENV="$TWO" verdict "$R")" = BOT ] || fail "control: empty list no longer gives the bot for a mapped fork remote"
+rm -rf "$R"
+
+# 65. Listed and unlisted remotes together: bot, and the unlisted remote is
+#     still routed through HTTPS (and so the bot helper).
+R="$(mkrepo git@github.com:acme/widgets.git)"
+git -C "$R" remote add upstream git@github.com:acme/unlisted.git
+[ "$(lverdict "$R")" = BOT ] || fail "listed plus unlisted remotes did not resolve bot"
+got="$(BOTENV="$LISTED" effective "$R" upstream)"
+[ "$got" = "fetch=https://github.com/acme/unlisted.git push=https://github.com/acme/unlisted.git" ] || fail "unlisted remote not routed through HTTPS under a listed bot verdict: $got"
+rm -rf "$R"
+
+# 66. A worktree of a listed repo, and an unlisted repo's worktree.
+for spec in "widgets BOT" "x PERSONAL"; do
+  R="$(mkrepo "git@github.com:acme/${spec%% *}.git")"
+  git -C "$R" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m init
+  W="$(mktemp -d)"; rmdir "$W"
+  git -C "$R" worktree add -q "$W" -b wt
+  [ "$(lverdict "$W")" = "${spec##* }" ] || fail "worktree of acme/${spec%% *} did not resolve ${spec##* }"
+  rm -rf "$R" "$W"
+done
+
+# 67. Zero remotes: personal and silent with the list set; bot with a warning
+#     with it empty, and a list of blank lines is an empty list.
+R="$(mkrepo "")"
+[ "$(lverdict "$R")" = PERSONAL ] || fail "zero remotes did not resolve personal with the list set"
+[ ! -s "$DIR/err" ] || fail "zero remotes printed a warning with the list set: $(cat "$DIR/err")"
+[ "$(BOTENV="$TWO" verdict "$R")" = BOT ] || fail "control: zero remotes with an empty list lost the bot verdict"
+grep -q 'ambiguous' "$DIR/err" || fail "control: zero remotes with an empty list lost its warning"
+mklist "$DIR/bot-env-blank" '
+
+'
+[ "$(BOTENV="$DIR/bot-env-blank" verdict "$R")" = BOT ] || fail "a blank-lines-only list was not treated as empty"
+rm -rf "$R"
+
+# 68. Spellings of a listed repo: case, a missing or upper-case .git, a
+#     trailing slash, a leading scp slash, ssh.github.com, and an ssh alias.
+printf 'Host gh-list\n  HostName github.com\n' >> "$HOME/.ssh/config"
+for url in 'git@GitHub.COM:/AcMe/WIDGETS.GIT/' 'https://github.com/acme/widgets' \
+  'https://github.com/Acme/Widgets/' 'https://github.com/acme/widgets.git/' \
+  'ssh://git@ssh.github.com:443/acme/widgets.git' 'gh-list:acme/widgets.git'; do
+  R="$(mkrepo "$url")"
+  [ "$(lverdict "$R")" = BOT ] || fail "listed repo spelled $url did not resolve bot: $(cat "$DIR/err")"
+  [ "$(token_of "$R")" = ghs_stub-111 ] || fail "listed repo spelled $url selected $(token_of "$R")"
+  rm -rf "$R"
+done
+
+# 69. Near misses are other repositories: personal, never a prefix match. A
+#     wiki is its own repository and needs its own entry.
+for url in git@github.com:acme/widgets-old.git git@github.com:acme/widget.git \
+  git@github.com:acme/widgets.wiki.git git@github.com:acme2/widgets.git; do
+  R="$(mkrepo "$url")"
+  [ "$(lverdict "$R")" = PERSONAL ] || fail "near miss $url did not resolve personal"
+  rm -rf "$R"
+done
+
+# 70. A mapped account's remote whose path names no single repository cannot
+#     be called unlisted: the command aborts and names the remote. The same
+#     shape on an unmapped account is personal, and with the list empty the
+#     account alone still decides.
+for url in git@github.com:acme https://github.com/acme/ https://github.com/acme/widgets/extra \
+  git@github.com:acme/widgets.git.git 'https://github.com/acme/%77idgets.git' \
+  https://github.com/acme//widgets https://github.com/acme/../widgets; do
+  R="$(mkrepo "$url")"
+  [ "$(lverdict "$R")" = ABORT ] || fail "indeterminate repository path $url did not abort"
+  grep -q "remote 'origin'.*BOT_REPOS" "$DIR/err" || fail "indeterminate path $url gave no explanation: $(cat "$DIR/err")"
+  [ "$(BOTENV="$TWO" verdict "$R")" = BOT ] || fail "control: $url with an empty list lost the bot verdict: $(cat "$DIR/err")"
+  rm -rf "$R"
+done
+R="$(mkrepo https://github.com/upstream/widgets/extra)"
+[ "$(lverdict "$R")" = PERSONAL ] || fail "indeterminate path on an unmapped account did not resolve personal"
+rm -rf "$R"
+
+# 71. Ambiguity still resolves toward the bot with the list set: a failed git
+#     probe, a failed remote query, and an empty remote value, each in a repo
+#     with no listed remote.
+R="$(mkrepo git@github.com:acme/x.git)"
+printf '[broken\n' >> "$R/.git/config"
+[ "$(lverdict "$R")" = BOT ] || fail "failed git probe resolved personal with the list set"
+grep -q 'ambiguous' "$DIR/err" || fail "failed git probe gave no warning with the list set"
+rm -rf "$R"
+R="$(mkrepo git@github.com:acme/x.git)"
+git -C "$R" config remote.origin.url ''
+[ "$(lverdict "$R")" = BOT ] || fail "empty remote value resolved personal with the list set"
+grep -q 'empty raw remote URL' "$DIR/err" || fail "empty remote value gave no warning with the list set"
+rm -rf "$R"
+# A record with no value is not "zero remotes": something is configured, and
+# it cannot establish that the repo is unlisted.
+R="$(mkrepo "")"
+printf '[remote "valueless"]\n\turl\n' >> "$R/.git/config"
+[ "$(lverdict "$R")" = BOT ] || fail "valueless remote record alone did not resolve bot with the list set: $(cat "$DIR/err")"
+rm -rf "$R"
+[ "$(lverdict "$DIR")" = PERSONAL ] || fail "a directory that is not a repository did not resolve personal with the list set"
+# A remote query that fails after a good probe: a git shim fails only the raw
+# remote read, in an unlisted repo that would otherwise be personal.
+REAL_GIT="$(command -v git)"
+mkdir -p "$DIR/git-shim"
+cat > "$DIR/git-shim/git" <<EOF
+#!/bin/sh
+case "\$*" in *"--local --includes --null --get-regexp"*) exit 3 ;; esac
+exec "$REAL_GIT" "\$@"
+EOF
+chmod +x "$DIR/git-shim/git"
+R="$(mkrepo git@github.com:acme/x.git)"
+[ "$(lverdict "$R")" = PERSONAL ] || fail "control: the unlisted repo is not personal without the shim"
+[ "$(PATH="$DIR/git-shim:$PATH" lverdict "$R")" = BOT ] || fail "failed remote query resolved personal with the list set: $(cat "$DIR/err")"
+grep -q 'raw remote query failed' "$DIR/err" || fail "failed remote query gave no warning with the list set: $(cat "$DIR/err")"
+rm -rf "$R"
+
+# 72. Invalid list entries abort before any verdict — in a listed repo, in an
+#     unlisted one, and outside a repository — and the message names the entry.
+R="$(mkrepo git@github.com:acme/widgets.git)"
+for bad in 'acme/widgets
+acme/widgets' 'Acme/widgets' 'acme/Widgets' 'nobody/widgets' 'acme/*' 'acme/widgets.git' \
+  'acme' 'acme/' '/widgets' 'acme/a/b' 'acme/widgets other/tools' ' acme/widgets' 'acme/.' 'acme/..' 'acme/wid+gets'; do
+  mklist "$DIR/bot-env-bad" "$bad"
+  for where in "$R" "$DIR"; do
+    [ "$(BOTENV="$DIR/bot-env-bad" verdict "$where")" = ABORT ] || fail "invalid BOT_REPOS entry [$bad] did not abort in $where"
+    grep -qF "BOT_REPOS" "$DIR/err" && grep -qF "'${bad##*$'\n'}'" "$DIR/err" || fail "invalid BOT_REPOS entry [$bad] was not named: $(cat "$DIR/err")"
+  done
+done
+rm -rf "$R"
+
+# 73. Only listed repos select an installation: an unlisted remote on a second
+#     mapped account neither changes the id nor trips the two-account refusal,
+#     in either direction of one remote; listed repos on two accounts do.
+R="$(mkrepo git@github.com:acme/widgets.git)"
+git -C "$R" remote add upstream git@github.com:other/misc.git
+[ "$(lverdict "$R")" = BOT ] || fail "listed origin plus unlisted second-account upstream did not resolve bot: $(cat "$DIR/err")"
+[ "$(token_of "$R")" = ghs_stub-111 ] || fail "unlisted second-account remote changed the installation: $(token_of "$R")"
+[ "$(BOTENV="$TWO" verdict "$R")" = ABORT ] || fail "control: two mapped accounts with an empty list no longer abort"
+git -C "$R" remote add tools git@github.com:other/tools.git
+[ "$(lverdict "$R")" = ABORT ] || fail "listed repos on two accounts did not abort"
+grep -q 'more than one mapped account' "$DIR/err" || fail "two listed accounts gave the wrong refusal: $(cat "$DIR/err")"
+rm -rf "$R"
+R="$(mkrepo git@github.com:other/misc.git)"
+git -C "$R" config remote.origin.pushurl git@github.com:acme/gadgets.git
+[ "$(lverdict "$R")" = BOT ] || fail "listed pushurl under an unlisted fetch url did not resolve bot"
+[ "$(token_of "$R")" = ghs_stub-111 ] || fail "listed pushurl selected $(token_of "$R")"
+rm -rf "$R"
+
+# 74. The rewrite check uses the same test, by repository. A rewrite that
+#     reveals a listed repo absent from the remote's raw URLs aborts — from an
+#     unrelated host, and from another listed repo on the same account — while
+#     one that reveals an unlisted repo does not.
+RW="$DIR/global-list-rewrite"
+printf '[url "https://github.com/acme/widgets.git"]\n\tinsteadOf = https://example.com/w.git\n' > "$RW"
+R="$(mkrepo https://example.com/w.git)"
+[ "$(GIT_CONFIG_GLOBAL="$RW" lverdict "$R")" = ABORT ] || fail "rewrite revealing a listed repo did not abort"
+grep -q 'listed repository absent from its raw URLs' "$DIR/err" || fail "hidden listed repo gave the wrong refusal: $(cat "$DIR/err")"
+rm -rf "$R"
+for key in insteadOf pushInsteadOf; do
+  printf '[url "https://github.com/acme/gadgets.git"]\n\t%s = https://github.com/acme/widgets.git\n' "$key" > "$RW"
+  R="$(mkrepo https://github.com/acme/widgets.git)"
+  [ "$(GIT_CONFIG_GLOBAL="$RW" lverdict "$R")" = ABORT ] || fail "$key from one listed repo to another did not abort"
+  grep -q 'listed repository absent from its raw URLs' "$DIR/err" || fail "$key listed-to-listed rewrite gave the wrong refusal: $(cat "$DIR/err")"
+  [ "$(GIT_CONFIG_GLOBAL="$RW" BOTENV="$TWO" verdict "$R")" = BOT ] || fail "control: same-account rewrite with an empty list no longer resolves bot: $(cat "$DIR/err")"
+  rm -rf "$R"
+done
+printf '[url "https://github.com/acme/unlisted.git"]\n\tinsteadOf = https://example.com/w.git\n' > "$RW"
+R="$(mkrepo https://example.com/w.git)"
+[ "$(GIT_CONFIG_GLOBAL="$RW" lverdict "$R")" = PERSONAL ] || fail "rewrite revealing an unlisted repo did not resolve personal: $(cat "$DIR/err")"
+[ "$(GIT_CONFIG_GLOBAL="$RW" BOTENV="$TWO" verdict "$R")" = ABORT ] || fail "control: rewrite revealing a mapped account with an empty list no longer aborts"
+rm -rf "$R"
+# A listed raw value hidden by a rewrite still selects the bot.
+printf '[url "https://example.com/elsewhere.git"]\n\tinsteadOf = https://github.com/acme/widgets.git\n' > "$RW"
+R="$(mkrepo https://github.com/acme/widgets.git)"
+[ "$(GIT_CONFIG_GLOBAL="$RW" lverdict "$R")" = BOT ] || fail "a listed raw remote hidden by a rewrite did not resolve bot: $(cat "$DIR/err")"
+rm -rf "$R"
+
+# 75. Static-adapter verification (--check-transport) ignores the list: same
+#     exit status and diagnostics from the listed and the empty-list copies,
+#     including the two-account refusal that an unlisted remote takes part in.
+#     The env is a complete static block (reset, bot helper, final refusal
+#     helper, one rewrite), so a clean repo verifies with status 0.
+eval "$(grep '^REFUSAL=' "$SRC/bot-env")"
+[ -n "${REFUSAL:-}" ] || { echo "refusing: REFUSAL not found in bot-env"; exit 2; }
+check_transport() { # check_transport <bot-env> <repo> -> "rc=<n> <stderr>"
+  local rc=0 err
+  err="$(cd "$2" && env GIT_CONFIG_COUNT=4 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0= \
+    GIT_CONFIG_KEY_1=credential.helper GIT_CONFIG_VALUE_1="!$DIR/git-credential-bot" \
+    GIT_CONFIG_KEY_2=url.https://github.com/.insteadOf GIT_CONFIG_VALUE_2=git@github.com: \
+    GIT_CONFIG_KEY_3=credential.helper GIT_CONFIG_VALUE_3="$REFUSAL" \
+    "$1" --check-transport 2>&1 >/dev/null)" || rc=$?
+  printf 'rc=%s %s' "$rc" "$err"
+}
+seen_rcs=""
+for urls in "git@github.com:acme/x.git" "git@github.com:acme/widgets.git" "" \
+  "git@github.com:acme/widgets.git git@github.com:other/misc.git" \
+  "git@github.com:acme git@github.com:acme/x.git" "https://tok@github.com/acme/x.git"; do
+  R="$(mkrepo "")"
+  n=0
+  for u in $urls; do git -C "$R" remote add "r$n" "$u"; n=$((n + 1)); done
+  a="$(check_transport "$LISTED" "$R")"
+  b="$(check_transport "$TWO" "$R")"
+  [ "$a" = "$b" ] || fail "--check-transport differs with the list set for [$urls]: [$a] vs [$b]"
+  seen_rcs="$seen_rcs ${b%% *}"
+  rm -rf "$R"
+done
+# The comparison is only evidence if the cases reach different outcomes.
+case "$seen_rcs " in *"rc=0 "*) ;; *) fail "check-transport cases never verified cleanly: $seen_rcs" ;; esac
+case "$seen_rcs" in *"rc=1 "*) ;; *) fail "check-transport cases never refused: $seen_rcs" ;; esac
+case "$seen_rcs" in *"rc=11"*) ;; *) fail "check-transport cases never reached the userinfo refusal: $seen_rcs" ;; esac
+# An invalid list is a configuration error there too, as a bad ORG_INSTALLS
+# entry is: verification aborts and names the entry.
+mklist "$DIR/bot-env-bad" 'acme/widgets
+acme/widgets'
+R="$(mkrepo git@github.com:acme/widgets.git)"
+a="$(check_transport "$DIR/bot-env-bad" "$R")"
+case "$a" in "rc=1 "*"BOT_REPOS has a duplicate entry 'acme/widgets'"*) ;; *) fail "invalid list under --check-transport: [$a]" ;; esac
 rm -rf "$R"
 
 [ "$FAIL" -eq 0 ] && echo "routing-test: PASS"

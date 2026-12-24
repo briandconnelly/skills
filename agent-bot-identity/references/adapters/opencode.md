@@ -43,7 +43,7 @@ Install everything flat in the same directory as the shared scripts (`~/.config/
 ```bash
 cp agent-bot-identity/scripts/bot-env ~/.config/acme-agent/bin/bot-env
 chmod +x ~/.config/acme-agent/bin/bot-env
-# customize bot-env per the Claude adapter (bot name, noreply email, ORG_INSTALLS map)
+# customize bot-env per the Claude adapter (bot name, noreply email, ORG_INSTALLS map, optional BOT_REPOS)
 
 cp agent-bot-identity/scripts/bot-env-block.ts ~/.config/acme-agent/bin/bot-env-block.ts
 cp agent-bot-identity/scripts/opencode/agent-bot-identity.ts ~/.config/acme-agent/bin/agent-bot-identity-opencode.ts
@@ -62,7 +62,7 @@ Restart opencode (plugins load at startup; config is not hot-reloaded).
 
 - **Variant A — per-project opt-in**: the forwarder above, present or absent per repo, exactly the posture of Claude Code's `.claude/settings.local.json` opt-in.
   `.git/info/exclude` is used rather than the tracked `.gitignore` because the file is machine-local.
-- **Variant B — user-level automatic**: put the same forwarder at `~/.config/opencode/plugin/agent-bot-identity.ts`; the org gate in `bot-env` activates the bot in any clone whose remotes match a mapped account.
+- **Variant B — user-level automatic**: put the same forwarder at `~/.config/opencode/plugin/agent-bot-identity.ts`; the org gate in `bot-env` activates the bot in any clone whose remotes match a mapped account (the default gate; see the Claude Code adapter's [opt-in repo list](claude-code.md#opt-in-repo-list)).
   The usual Variant B blast radius applies: a broken `bot-env` aborts every shell command in every opencode session machine-wide until fixed (verified live).
 
 The forwarder indirection keeps one customized file per machine; the per-repo copies carry no values of their own.

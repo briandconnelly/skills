@@ -62,7 +62,7 @@ printf '%s\n' '.pi/extensions/agent-bot-identity.ts' >> <repo>/.git/info/exclude
 - **Variant A — per-project opt-in**: the per-repo forwarder above.
   pi loads project extensions only for trusted projects (pi docs: `docs/security.md` "Understand project trust", `docs/cli.md` `-a`/`--approve`); an untrusted project runs personal.
   Trust a project interactively at the trust prompt or with `/trust`, or for one process with `--approve`.
-- **Variant B — user-level automatic**: put the same forwarder at `~/.pi/agent/extensions/agent-bot-identity.ts`; the org gate in `bot-env` decides per command.
+- **Variant B — user-level automatic**: put the same forwarder at `~/.pi/agent/extensions/agent-bot-identity.ts`; the org gate in `bot-env` decides per command (see the Claude Code adapter's [routing decisions](claude-code.md#routing-decisions)).
 
 Restart pi after installing or editing the extension, or use `/reload` and then re-run the activation check (see the reload row under Fail direction).
 
