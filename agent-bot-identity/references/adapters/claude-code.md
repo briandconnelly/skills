@@ -40,7 +40,7 @@ Behavioural scenarios 1–5 (`tests/scenarios.md`) are prose planning and audit 
 Two Claude Code glue scripts sit on top of the shared scripts:
 
 - `scripts/claude/session-env.sh` is Claude Code glue for Variant A.
-- `scripts/claude/bot-env-hook.sh` and `scripts/bot-env` are Claude Code glue for Variant B.
+- `scripts/claude/bot-env-hook.sh` is Claude Code glue for Variant B.
 
 Install them flat in the same directory as the shared scripts (the SKILL's Phase 3 install note recommends `~/.config/acme-agent/bin/`).
 The scripts self-locate, so existing `~/.claude/bot-shims/` installs keep working unchanged; the examples below use the recommended neutral location, but any single flat directory works as long as every path stays consistent.
@@ -70,7 +70,7 @@ Replace `<BOT_UID>` with the user ID from Phase 2, `acme` with your org, and `<y
     "GIT_COMMITTER_NAME": "acme-agent[bot]",
     "GIT_COMMITTER_EMAIL": "<BOT_UID>+acme-agent[bot]@users.noreply.github.com",
     "GIT_CONFIG_PARAMETERS": "",
-    "GIT_CONFIG_COUNT": "7",
+    "GIT_CONFIG_COUNT": "8",
     "GIT_CONFIG_KEY_0": "credential.helper",
     "GIT_CONFIG_VALUE_0": "",
     "GIT_CONFIG_KEY_1": "credential.helper",
@@ -84,7 +84,9 @@ Replace `<BOT_UID>` with the user ID from Phase 2, `acme` with your org, and `<y
     "GIT_CONFIG_KEY_5": "url.https://github.com/acme/.pushInsteadOf",
     "GIT_CONFIG_VALUE_5": "https://github.com/acme/",
     "GIT_CONFIG_KEY_6": "commit.gpgsign",
-    "GIT_CONFIG_VALUE_6": "false"
+    "GIT_CONFIG_VALUE_6": "false",
+    "GIT_CONFIG_KEY_7": "credential.helper",
+    "GIT_CONFIG_VALUE_7": "!f() { [ \"$1\" = get ] || return 0; p= h=; while IFS= read -r line; do case \"$line\" in protocol=[Hh][Tt][Tt][Pp][Ss]) p=1;; host=*) h=${line#host=};; esac; done; case \"$p:${h%%:*}\" in 1:[Gg][Ii][Tt][Hh][Uu][Bb].[Cc][Oo][Mm]) echo quit=true;; esac; }; f"
   },
   "hooks": {
     "SessionStart": [
@@ -97,7 +99,7 @@ Replace `<BOT_UID>` with the user ID from Phase 2, `acme` with your org, and `<y
 What each part does:
 
 - `GIT_AUTHOR_*` / `GIT_COMMITTER_*` override global `user.*` so commits attribute to the bot.
-- The empty `credential.helper` resets the inherited helper list (osxkeychain, gh helpers); the next entry installs the bot helper as the only one.
+- The helper entries implement the [Phase 4 contract](../../SKILL.md#phase-4--local-routing-the-adapter-contract).
 - The `url.*` rewrites send org remotes to HTTPS inside agent sessions only, so pushes use the bot token instead of the personal SSH key; scoping them to the org prefix leaves other remotes alone.
   Each rewrite is written twice because git consults `pushInsteadOf` before `insteadOf` for pushes, so a `pushInsteadOf` rule in your own global config would otherwise win the push direction.
   The identity pairs (`https://github.com/acme/` → itself) are load-bearing: git resolves rewrites by longest matching prefix across every config scope, so without them the common global force-SSH rewrite (`url.ssh://git@github.com/.insteadOf = https://github.com/`, or its `pushInsteadOf` form) pulls an https org remote back onto the personal SSH key with the bot as author.
@@ -165,8 +167,9 @@ Variant A's blast radius is narrower, which is one more reason to prefer A when 
 `bot-env` emits the complete Variant A-style bot env on a bot verdict.
 It emits explicit `unset`s on a personal verdict so no bot env leaks if a harness ever reuses a shell across commands.
 It reads null-delimited raw repository-local and enabled worktree-local `remote.*.url` and `remote.*.pushurl` values rather than `git remote -v`, whose output has already passed through `insteadOf` rewriting.
-The raw host and organization path segment determine the verdict and any extra `insteadOf` pairs, so an existing rewrite cannot hide an enrolled affiliation or manufacture one.
-Raw repository affiliation intentionally controls identity even if another `insteadOf` rule changes the effective transport target, because ambiguity must resolve toward bot attribution rather than silent human attribution.
+On each command, a local Git config query checks for URL rewrites or additional remote definitions from other scopes.
+When present, the guard also asks Git for each local remote’s effective fetch and push URLs before choosing an identity, even in an otherwise personal checkout.
+See the [decision table](#routing-decisions) for how the two passes interact.
 The emitted block mirrors the Variant A env, with one difference in the rewrites: under a bot verdict `bot-env` routes **every** `github.com` remote in the repo through HTTPS, not only the matched account's.
 It emits host-wide pairs (`git@github.com:`, `ssh://git@github.com/`, and the `https://github.com/` identity) plus one exact pair per raw remote value, each as both `insteadOf` and `pushInsteadOf`.
 The exact pairs are load-bearing, not cosmetic: git's rewrite match is literal, case-sensitive, and longest-prefix-wins across every config scope, so a verbatim pair for `git@github.com:Acme/x.git` covers the case variant GitHub accepts, and a verbatim pair for an https remote outranks any prefix rule in the user's own config — including the common force-SSH rewrite of `https://github.com/` — which would otherwise take the bot verdict yet let the push silently ride the personal SSH key.
@@ -178,17 +181,19 @@ Resolved URLs on other hosts pass through untouched, so a remote that fetches fr
 URLs typed on the command line rather than configured as remotes are outside that check: the host-wide and account-prefix pairs cover them against host-wide rules, but a host-wide force-SSH rule ties the host-wide identity pair for a non-mapped account's URL, so prefer configured remotes in agent commands.
 An alias typed on the command line (`gh:acme/x.git`) has no host-wide pair either.
 `GH_TOKEN` carries the freshly minted value because `bot-env` itself runs per command, with the same `BOT-TOKEN-MINT-FAILED` fail-closed sentinel.
-Personal-repo commands pay only local git queries.
+SSH alias lookups are cached by host, user and port within one invocation.
+Only use automatic routing with trusted Git and SSH configurations because alias discovery may execute a configured command even before an unrelated shell operation.
 The credential helper's sentinel, wrong-host, and askpass rules are in SKILL Phase 3 Rules.
 Two more refusals, for competing HTTP credentials, are in the decision table below.
 
-The decision rules and their fail direction:
+### Routing decisions
 
 | Situation | Verdict | Why |
 | --- | --- | --- |
 | Not a git repo (probe exits 128 **and** its stderr says `not a git repository`) | Personal | Unambiguous — nothing to attribute |
 | Probe fails any other way (any other exit 128 — corrupt config, unsupported repository format, malformed inherited `GIT_CONFIG_*`, dubious ownership — or git missing, broken PATH) | Bot, stderr warning | Ambiguous — git exits 128 on every fatal error, so only the not-a-repository message may resolve personal |
-| Raw local remote URLs exist, none in the org | Personal | Unambiguous, even if `insteadOf` makes an effective URL appear enrolled |
+| A locally configured remote resolves to a mapped account absent from that remote’s raw URLs, or Git cannot resolve the destination | Abort before minting even in an otherwise personal repository | Replace the shorthand or conflicting rewrite with an explicit remote |
+| Raw local URLs exist and neither pass finds a mapped account | Personal | No affiliation found |
 | Any raw local remote URL or push URL is in the org | Bot | The raw remote is the repo-intrinsic signal and cannot be hidden by `insteadOf` output rewriting |
 | A remote reaches GitHub through `ssh.github.com:443` or an ssh alias (`Host gh` → `HostName github.com`) known to the ssh git would use (`GIT_SSH_COMMAND`, else `core.sshCommand`, else `GIT_SSH`, else `ssh` — git's own order) | Same as a `github.com` remote | The destination, not the literal host, decides; `bot-env` asks that ssh with `-G` and canonicalisation off, so OpenSSH itself opens no connection and does no DNS lookup; a `Match exec` block still runs its command on every agent command, a non-OpenSSH `core.sshCommand` (plink, tsh) may misparse `-G` or try to connect, and an alias whose GitHub-ness appears only after DNS canonicalisation is not recognised; a literal `github.com` or `ssh.github.com` host is taken as GitHub without consulting ssh, so a `Host github.com` stanza that changes `HostName` is a transport override, not a different destination |
 | An ssh host with no dot in its name that the lookup cannot resolve (ssh missing or failing) | Command aborts, stderr names the remote and host | An alias-shaped host may be GitHub; routing it as another host would push with the personal key |
@@ -197,13 +202,13 @@ The decision rules and their fail direction:
 | A raw config record is valueless or malformed | Bot if otherwise undetermined, one stderr warning | Ambiguous — a record without the key/value separator cannot establish non-org affiliation |
 | Raw local remote query fails | Bot, stderr warning | Ambiguous — cannot rule out org work |
 | A remote's effective fetch or push URL is still a non-HTTPS `github.com` URL after the bot rewrites (a rule in your own config matches its complete URL) | Command aborts, stderr names the remote and URL | A push there would ride the personal SSH key under the bot's authorship; remove the rule — destinations on other hosts are not checked |
-| A remote's effective fetch or push URL is an https `github.com` URL with embedded credentials (a user `insteadOf` rule put them there) | Command aborts, stderr names the remote with the credentials masked | git authenticates from a URL's userinfo before consulting any helper, so the push would be the human's under the bot's authorship |
+| A raw or effective GitHub HTTP(S) URL contains userinfo, including a username alone | Abort on a bot verdict or during explicit transport verification, leaving personal verdicts unchanged | Prevent credentials from entering rewrite values or competing with the helper without printing them |
 | A git config `http.extraHeader` (any URL scope git applies to an http or https github.com URL, whatever its path, username or port, including a raw GitHub remote's target and the URLs the rewrites produce) sets `Authorization:`, or a key with an `Authorization:` header whose scope git cannot evaluate (a malformed scope such as `%zz`) | Command aborts, stderr names the key; for an unevaluable scope or remote URL it says to remove or correct the key or remote | git sends the header on every request, so the bot helper is never asked; remove the rule |
 | `~/.netrc` (or `_netrc`) has a `machine github.com` or `default` entry | Command aborts, stderr names the file | git enables curl's netrc lookup, which answers before any credential helper |
 | `bot-env` is missing, non-executable, crashes, or emits invalid shell after the guard is installed | Command aborts | Undetermined identity must stop the Bash command, not fall through to personal credentials |
 | Token mint fails | Bot env with invalid sentinel | `gh` and pushes fail loudly; never fall through to personal credentials |
 
-Every ambiguous case resolves toward the bot because the two wrong outcomes are not symmetric: wrong-way-bot fails loudly (bot-authored commits are amendable, pushes 403 against the installation boundary) while wrong-way-personal is silent misattribution in the human's name.
+Ambiguity that permits a verdict resolves toward the bot because the two wrong outcomes are not symmetric: wrong-way-bot fails loudly (bot-authored commits are amendable, pushes 403 against the installation boundary) while wrong-way-personal is silent misattribution in the human's name.
 Two expected, harmless quirks of running per command: the ambiguity warnings (`no remotes`, `git probe failed`) print on *every* command in such a directory, not once — that repetition is the signal, kept stateless deliberately; and inside a bare repo or a `.git` directory `--is-inside-work-tree` exits 0 rather than 128, so the decision falls through to the remote check (an org-remoted bare repo still resolves to bot), which is why the table's personal row keys on git's not-a-repository message rather than on the exit status alone.
 For the same reason, do not gate on a local repo allowlist: an enrolled repo missing from the list silently works as the human.
 Do not check the installation list per command over the network: slow, flaky, and redundant — the token already enforces it server-side, and a not-yet-installed org repo simply fails at first push, which is the "enroll me" signal.
@@ -237,7 +242,7 @@ Run these together with the SKILL's Phase 5 checks; the Phase 5 activation check
 
 In a fresh agent session in an opted-in repo, the hook approval prompt appears on first run.
 
-- `echo "${GH_TOKEN:0:4}"` → `ghs_`, proving the SessionStart hook injected the installation token via `$CLAUDE_ENV_FILE`.
+- `echo "${GH_TOKEN:0:4}"` → `ghs_`, the expected prefix after the SessionStart hook.
 
 Variant B additionally (the gate and its fail direction):
 

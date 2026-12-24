@@ -150,6 +150,12 @@ ERR="$(mktemp)"
 out="$(cd "$REPO" && BOT_INSTALL_ID=999 "$DIR/bot-env" 2>"$ERR")" && { echo "FAIL: two mapped accounts in one repo did not abort"; FAIL=1; }
 [ -z "$out" ] || { echo "FAIL: the two-account abort still emitted env lines"; FAIL=1; }
 grep -q 'more than one mapped account' "$ERR" || { echo "FAIL: two-account abort gave no explanation"; FAIL=1; }
+git -C "$REPO" remote remove upstream
+git -C "$REPO" config url.https://github.com/beta/.pushInsteadOf git@github.com:acme/
+if out="$(cd "$REPO" && "$DIR/bot-env" 2>"$ERR")" || [ -n "$out" ]; then
+  echo "FAIL: rewrite from one mapped account to another was accepted"; FAIL=1
+fi
+grep -q 'mapped account absent from its raw URLs' "$ERR" || { echo "FAIL: wrong mapped account refusal"; FAIL=1; }
 rm -rf "$REPO"
 rm -f "$ERR"
 

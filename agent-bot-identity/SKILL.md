@@ -106,6 +106,9 @@ The install path matters because `bot-env` emits a `!`-prefixed credential helpe
 
 Use these resources:
 
+- Install `scripts/verify-bot` (Python 3.9+) and `scripts/bot-env` beside the helper for Phase 5 on every adapter.
+  Static adapters use only the transport check in `bot-env` and need no installation map for it.
+  On upgrade, refresh the entire static env block or the automatic adapter bundle before verification.
 - `scripts/bot-token` mints and caches installation tokens.
 - `scripts/git-credential-bot` feeds installation tokens to git and answers only `https://github.com`, accepting case-insensitive hostnames and an optional port suffix from git's credential protocol.
 - `scripts/as-me` provides personal authorship for collaborated commits.
@@ -142,6 +145,9 @@ An adapter for a local agent harness must supply all of the following, without e
 - Per-repo activation: explicit opt-in, or a gated automatic equivalent keyed on a repo-intrinsic signal such as the org remote.
 - The static git identity env (`GIT_AUTHOR_*`/`GIT_COMMITTER_*`).
 - Command-scope `GIT_CONFIG_*`: an unscoped credential-helper reset (it empties the helper list for every host) plus the host-gated bot helper, which answers all of `https://github.com` and nothing else (never scoped to an account — [`decisions/001`](decisions/001-credential-helper-scope.md)) with `GIT_CONFIG_PARAMETERS` set empty so an inherited `git -c` value cannot follow the reset, SSH→HTTPS rewrites for the bot's GitHub remotes emitted as both `insteadOf` and `pushInsteadOf` and including identity pairs on the https prefix (so a user's global force-SSH rewrite cannot undo them), `commit.gpgsign false`.
+- After the bot helper, configure a final refusal for unanswered GitHub HTTPS credential requests.
+  The inline helper returns Git's `quit=true` even if the installed helper disappears after activation.
+  Use the adapter examples as a unit, including the entry count.
 - A dynamic `GH_TOKEN` re-minted across hour-plus sessions.
 - A fail-closed substitute when minting fails: a non-empty invalid token, never an empty value.
 - When the machine serves more than one GitHub account: installation selection per Phase 3's `BOT_INSTALL_ID` contract.
@@ -173,34 +179,40 @@ Implemented adapters:
 
 Rules:
 
-- Do not begin git or `gh` work until your adapter's token check and the command-scope credential-helper check pass — see the adapter doc for which token check applies.
-- Run the negative private-repo probe only after the membership check has passed.
+- Before starting work, complete adapter activation and pass the configuration and both membership checks below.
+- Run the negative private-repo probe only after both membership checks pass.
 - The app-JWT lookup is an out-of-band diagnostic: run it from a personal terminal with explicit JWT auth, never through the adapter's `gh` path, which replaces the JWT with the installation token.
 
 In a fresh agent session in an opted-in repo:
 
 - Run your adapter's activation checks first — see the adapter doc.
-- If the adapter injects `GH_TOKEN` into the command env (Claude Code, OpenCode, pi): `echo "${GH_TOKEN:0:4}"` → `ghs_`, proving the adapter injected *an* installation token — which installation it came from is what the membership check below establishes.
+- If the adapter injects `GH_TOKEN` into the command env (Claude Code, OpenCode, pi): `echo "${GH_TOKEN:0:4}"` → `ghs_`, the expected installation-token prefix.
   This check does not port to a per-invocation shim adapter (Codex CLI), where a session-level `GH_TOKEN` is an audit *smell*, not a pass — the shim exports it per invocation.
-- Membership: `gh api --paginate installation/repositories --jq '.repositories[].full_name' | grep -iFx 'acme/<this-repo>'` → prints the repo, proving the token belongs to the installation that covers this session's repo.
-  Match case-insensitively (`-i`): GitHub's namespace is case-insensitive and `full_name` returns canonical casing, so a hand-written expected name that differs only in case would otherwise false-negative.
-  Write the expected `owner/repo` from what you know the session repo to be; deriving it through the token under test (e.g. `gh repo view`) can fail before the assertion runs.
-  This is the harness-neutral token check every adapter shares, and the only check here that a wrong-installation token fails: the `ghs_` prefix, an enrolled-repo *count*, and a direct `gh api repos/{owner}/{repo}` read on a public repo all pass for any valid installation token of the App — a count is a diagnostic, never a pass (`--paginate` matters: the endpoint pages at 30 repos).
-  Use this, not `gh api user` — an installation token has no user and 403s on `/user`.
-- `git config --show-scope credential.helper` → bot helper at `command` scope (proves env-scoped, no file changed).
-- `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin` → succeeds, proving the HTTPS-rewrite-plus-token path is in use (SSH is disabled for that invocation).
-- Competing HTTP credentials, the two shapes `bot-env` refuses (see the Claude Code adapter's decision table) and the static adapters cannot: `git config --get-regexp '^http\.(.*\.)?extraheader$' | awk 'tolower($2) ~ /^authorization:/ {print $1}' | while read -r k; do s=${k#http.}; s=${s%.extraheader}; a=${s#*://}; a=${a%%/*}; u=${a%@*}; if [ "$u" = "$a" ]; then u=; else u="$u@"; fi; o=${a##*@}; o=${o##*:}; case $o in ''|*[!0-9]*) o=;; *) o=:$o;; esac; c=$(printf %s "${s%%://*}" | tr '[:upper:]' '[:lower:]'); [ "$c" = http ] || c=https; p=${s#*://}; p=${p#*/}; if [ "$s" = extraheader ] || [ "$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$s.botenvprobe" GIT_CONFIG_VALUE_0=yes git config --get-urlmatch http.botenvprobe "$c://${u}github.com$o/$p")" = yes ]; then echo "$k"; fi; done` → prints nothing, and `[ -f ~/.netrc ] && tr -s '[:space:]' '\n' < ~/.netrc | tr -d '"' | awk 'tolower($0)=="default"{f=1} p=="machine"&&tolower($0)=="github.com"{f=1} {p=tolower($0)} END{exit !f}' && echo COMPETING-NETRC` → prints nothing (an absent `~/.netrc` is a pass).
-  The header probe prints the matching key only, never its value.
-  The header probe rejects every Authorization scope that git's own URL matcher would apply to any `https://github.com/` destination, not only this repository's, because a static adapter's environment covers every GitHub command in the session; the netrc probe is a token scan that reads `~/.netrc` only (`bot-env` also scans `~/_netrc`, the Windows name) and does not parse `macdef` bodies.
-- `for r in $(git remote); do git remote get-url --all --push "$r"; done` → every `github.com` line is `https://github.com/...`, and, on a branch with at least one commit, `GIT_SSH_COMMAND=/usr/bin/false git push --dry-run origin HEAD` → succeeds.
-  `ls-remote` resolves the fetch URL only; a push-side rule or an SSH `pushurl` passes it and then pushes over the personal key under the bot's authorship, and GitHub-side authorship cannot tell the two apart.
-- Test commit → author `acme-agent[bot]`, unsigned (`git log -1 --format='%an <%ae> %G?'`).
-  Once pushed, the commit shows no Verified badge — expected, because local commits pushed with an App token are never auto-verified; only commits created through the App's API path (e.g. GraphQL `createCommitOnBranch`) get the badge.
+- Run `~/.config/acme-agent/bin/verify-bot acme/this-repo` with the independently known owner and repository.
+  Add `--remote NAME` if the target is not `origin`.
+  A zero exit covers only requested checks.
+  The configuration probe inspects the active helper chain, competing HTTP credentials and configured destinations, then substitutes a dummy response to test helper selection.
+  The chosen remote must fetch and push to the expected repository over HTTPS.
+  A configuration failure skips both membership checks.
+  The Git credential check runs `git credential fill` with the installed helpers and prompting disabled for the first push URL.
+  It sends the returned installation token directly to `api.github.com` over HTTPS to check the paginated installation repository list.
+  The CLI check independently queries that list through the adapter’s `gh`, which may mint its own token.
+  Both checks require network access and neither prints the credential.
+  Installation tokens have no user, so `gh api user` cannot establish their identity.
+  Multiple Apps can cover the same repository.
+  Neither membership nor a successful public fetch or dry run identifies the pushing actor.
+- After creating a bot test commit, rerun the verifier with `--commit HEAD --actor 'acme-agent[bot]' --email '123+acme-agent[bot]@users.noreply.github.com'`, substituting the expected identity from Phase 2.
+  This compares the author, committer and unsigned status of that commit.
 - If the adapter supports `as-me` (see the Phase 4 support matrix) — collaborated path: `~/.config/acme-agent/bin/as-me git commit --allow-empty -m "as-me test"` → author is you, unsigned (`git log -1 --format='%an <%ae> %G?'`), while `echo "${GH_TOKEN:0:4}"` still prints `ghs_`.
   Once pushed, this commit also shows no Verified badge — App-token pushes are never auto-verified, same as bot commits.
-- Branch push + `gh pr create` → PR and commits authored by the bot on GitHub.
+- For live push verification, first confirm authorization for a scratch repository and access to an independent server-side push record.
+  Push the known bot commit to a unique temporary branch and rerun the preceding commit check with the exact SHA and `--ref refs/heads/BRANCH --push-event /path/to/push.json`.
+  The verifier compares the supplied push webhook payload's `repository.full_name`, `sender.login`, `ref` and `after` fields and cannot authenticate the file's provenance.
+  Record the source, adapter version and result, leaving the push actor unverified if trustworthy evidence is unavailable.
+  Remove only the temporary branch you created, using a lease on the expected SHA.
+- Check the author of the test PR created by `gh pr create` separately.
 - `gh pr checks` → returns status (proves Checks and Actions read).
-- Negative: `git ls-remote https://github.com/acme/<private-non-enrolled-repo>.git` → fails, proving the installation boundary.
+- Negative: `git ls-remote https://github.com/acme/<private-non-enrolled-repo>.git` → expect a repository access denial.
   The probe repo must be private — public repos are readable over unauthenticated HTTPS, so a success there proves nothing.
   A wrong-installation or under-scoped token also fails here, so without the positive assertion this failure cannot distinguish the working boundary from a broken setup.
 
@@ -288,8 +300,8 @@ Not enforced — the part everyone overstates:
 | Mistake | Reality |
 | --- | --- |
 | Letting a failed mint leave `GH_TOKEN` empty | `gh` treats empty as unset and silently falls back to the personal stored credentials — Phase 4 contract |
-| Probing identity with `gh api user` | Installation tokens have no user and 403 there — Phase 5 membership check |
-| Verifying the token with a repo count or the `ghs_` prefix | Both pass for any valid installation token of the App, including a wrong installation's — Phase 5 membership check |
+| Probing identity with `gh api user` | See the [Phase 5 membership checks](#phase-5--verify-both-directions) |
+| Verifying the token with a repo count or the `ghs_` prefix | See the [Phase 5 membership checks](#phase-5--verify-both-directions) |
 | Self-assigning issues to signal the bot is working them | A GitHub App bot actor is not a valid assignee, so `gh issue edit --add-assignee` with the bot as target fails — and `Issues: write` is already the max grant, so no wider permission exists; signal work-in-progress with a claim label (e.g. `agent:in-progress`) via `--add-label` instead |
 | Granting Checks read without Actions read | Under an App token `gh pr checks` needs both — the status rollup traverses each check suite's workflow run |
 | Granting Workflows: write "to be safe" | Hands a prompt-injected agent the ability to rewrite CI — Phase 1 |
@@ -316,6 +328,10 @@ Not enforced — the part everyone overstates:
 Harness-mechanism-specific pitfalls (PATH-shim snapshots, `settings.local.json` static env, the per-command guard, `CwdChanged` plumbing) live with each adapter — see the adapter doc.
 
 ## Done Criteria
+
+The adapter status records predate the current verifier and final refusal helper.
+The updated configuration has offline coverage, with live verification pending on every adapter.
+
 
 - Phase 5 verification passes in both directions, including the negative tests, minus any check the adapter's support matrix marks unavailable.
 - Phase 6 audit recorded for every installed repo, with gaps filed rather than bypassed.

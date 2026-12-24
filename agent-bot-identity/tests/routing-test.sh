@@ -44,6 +44,7 @@ REAL_SSH="$(command -v ssh)"
 mkdir -p "$DIR/ssh-shim"
 cat > "$DIR/ssh-shim/ssh" <<EOF
 #!/bin/sh
+echo lookup >> "$DIR/lookups"
 for a in "\$@"; do [ "\$a" = -F ] && exec "$REAL_SSH" "\$@"; done
 exec "$REAL_SSH" -F "$HOME/.ssh/config" "\$@"
 EOF
@@ -384,8 +385,8 @@ rm -rf "$R"
 R="$(mkrepo git@github.com:acme/x.git)"
 out="$(cd "$R" && GIT_CONFIG_PARAMETERS="'credential.helper=human'" "$DIR/bot-env" 2>/dev/null)" || fail "inherited GIT_CONFIG_PARAMETERS aborted bot-env"
 echo "$out" | grep -q "^export GIT_CONFIG_PARAMETERS=''$" || fail "bot verdict did not neutralise GIT_CONFIG_PARAMETERS"
-last="$(cd "$R" && export GIT_CONFIG_PARAMETERS="'credential.helper=human'" && eval "$out" && git config --get-all credential.helper | tail -1)"
-[ "$last" = "!$DIR/git-credential-bot" ] || fail "inherited GIT_CONFIG_PARAMETERS still supplies the last helper: $last"
+(cd "$R" && export GIT_CONFIG_PARAMETERS="'credential.helper=human'" && eval "$out" &&
+  "$DIR/bot-env" --check-transport) || fail "inherited parameters changed the helper chain"
 rm -rf "$R"
 
 # 30. Personal verdict unsets it like the other identity variables.
@@ -431,6 +432,14 @@ rm -rf "$R"
 R="$(mkrepo git@ssh.github.com:acme/x.git)"
 [ "$(verdict "$R")" = BOT ] || fail "git@ssh.github.com scp remote resolved personal"
 [ "$(effective "$R" origin)" = 'fetch=https://github.com/acme/x.git push=https://github.com/acme/x.git' ] || fail "git@ssh.github.com scp remote not rewritten: $(effective "$R" origin)"
+rm -rf "$R"
+
+: > "$DIR/lookups"
+R="$(mkrepo git@github.com:acme/x.git)"
+[ "$(verdict "$R")" = BOT ] && [ ! -s "$DIR/lookups" ] || fail "known destination triggered SSH"
+git -C "$R" remote add first gh:acme/y.git
+git -C "$R" remote add second gh:acme/z.git
+[ "$(verdict "$R")" = BOT ] && [ "$(wc -l < "$DIR/lookups")" -eq 1 ] || fail "repeated SSH lookup"
 rm -rf "$R"
 
 # 35. An ~/.ssh/config alias that resolves to github.com is GitHub.
@@ -719,11 +728,68 @@ rc=0
 [ "$rc" -ne 0 ] || fail "credentialed https rewrite of a non-GitHub remote did not abort"
 grep -q "'mirror'" "$DIR/err" || fail "credentialed-https abort did not name the remote: $(cat "$DIR/err")"
 grep -q 'REDACTED' "$DIR/err" && fail "credentialed-https abort printed the credential"
-# A raw credentialed remote is still routed through its exact pair, not refused.
-R2="$(mkrepo 'https://REDACTED@github.com/acme/x.git')"
-[ "$(verdict "$R2")" = BOT ] || fail "raw credentialed https remote no longer routes: $(cat "$DIR/err")"
-[ "$(effective "$R2" origin)" = 'fetch=https://github.com/acme/x.git push=https://github.com/acme/x.git' ] || fail "raw credentialed https remote not rewritten to the clean target: $(effective "$R2" origin)"
-rm -rf "$R" "$R2"
+rm -rf "$R"
+
+# Raw userinfo must not reach the emitted rewrite block, even transiently.
+refuses_before_mint() {
+  local rc=0
+  (cd "$1" && BOT_TOKEN_CALLS="$DIR/early-mint" "$DIR/bot-env") >"$DIR/block" 2>"$DIR/err" || rc=$?
+  [ "$rc" -ne 0 ] && [ ! -s "$DIR/block" ] && [ ! -e "$DIR/early-mint" ] || fail "$2: expected refusal before mint"
+  grep -qF "$3" "$DIR/err" || fail "$2: unexpected refusal reason"
+  ! grep -q REDACTED "$DIR/err" || fail "$2: diagnostic leaked credentials"
+}
+for key in url pushurl; do
+  R="$(mkrepo git@github.com:acme/x.git)"
+  git -C "$R" config remote.second.$key 'https://user:REDACTED%40x@GitHub.com/acme/y.git'
+  refuses_before_mint "$R" "$key userinfo" "contains HTTP userinfo"
+  rm -rf "$R"
+done
+
+# An automatic adapter must leave personal repos usable, but adding an
+# enrolled remote to the same checkout must still block credential export.
+for auth in user user:REDACTED; do
+  R="$(mkrepo "https://$auth@github.com/me/example.git")"
+  out="$(cd "$R" && BOT_TOKEN_CALLS="$DIR/early-mint" "$DIR/bot-env" 2>"$DIR/err")" || fail "personal userinfo aborted"
+  echo "$out" | grep -q '^unset GH_TOKEN$' || fail "personal userinfo changed affiliation"
+  case "$out" in *REDACTED*) fail "userinfo in personal output" ;; esac
+  git -C "$R" remote add upstream git@github.com:acme/example.git
+  refuses_before_mint "$R" "personal fork with mapped upstream" "contains HTTP userinfo"
+  rm -rf "$R"
+done
+R="$(mkrepo https://user@github.com/acme/example.git)"
+refuses_before_mint "$R" "mapped username-only" "contains HTTP userinfo"
+rm -rf "$R"
+R="$(mkrepo work:example.git)"
+git -C "$R" config url.https://user@github.com/me/.insteadOf work:
+[ "$(verdict "$R")" = PERSONAL ] || fail "rewritten personal userinfo aborted"
+rm -rf "$R"
+
+for shape in both fetch push multi pushonly worktree; do
+  R="$(mkrepo work:example.git)"
+  git -C "$R" config url.git@github.com:acme/.insteadOf work:
+  case "$shape" in
+    fetch) git -C "$R" config remote.origin.pushurl https://github.com/me/example.git ;;
+    push) git -C "$R" config --unset url.git@github.com:acme/.insteadOf
+          git -C "$R" config url.git@github.com:acme/.pushInsteadOf work: ;;
+    multi) git -C "$R" remote set-url origin https://github.com/me/example.git
+           git -C "$R" config --add remote.origin.pushurl https://github.com/me/example.git
+           git -C "$R" config --add remote.origin.pushurl work:example.git ;;
+    pushonly) git -C "$R" remote set-url origin https://github.com/me/example.git
+              git -C "$R" config remote.deploy.pushurl work:example.git ;;
+    worktree) git -C "$R" remote set-url origin https://github.com/me/example.git
+              git -C "$R" config extensions.worktreeConfig true
+              git -C "$R" config --worktree remote.second.url work:example.git ;;
+  esac
+  refuses_before_mint "$R" "mapped alias $shape" "mapped account absent from its raw URLs"
+  rm -rf "$R"
+done
+R="$(mkrepo work:example.git)"
+git -C "$R" config url.git@github.com:me/.insteadOf work:
+[ "$(verdict "$R")" = PERSONAL ] || fail "unmapped shorthand"
+git -C "$R" remote add upstream git@github.com:acme/example.git
+git -C "$R" remote set-url origin git@github.com:me/example.git
+[ "$(verdict "$R")" = BOT ] || fail "ordinary fork"
+rm -rf "$R"
 
 # 57. git passes an ssh:// URL's port to ssh as -p, and ssh config can turn
 #     on it; the lookup must carry the port so the verdict matches git's ssh.

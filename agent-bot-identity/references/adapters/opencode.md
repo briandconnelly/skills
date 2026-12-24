@@ -31,7 +31,7 @@ Do not launch opencode from a shell that exports `GH_TOKEN`, `GIT_AUTHOR_*`, `GI
 One OpenCode glue file sits on top of the shared scripts:
 
 - `scripts/opencode/agent-bot-identity.ts` is the plugin: it spawns the shared `bot-env` in the command's cwd per command and translates its emitted shell (`export KEY='value'`, `export KEY=value`, `unset ...`) into the hook's env map.
-  The routing verdict, the ambiguity table, the `insteadOf` derivation, and installation selection all live in `bot-env` alone; this file owns no decision logic.
+  See the shared [routing decisions](claude-code.md#routing-decisions).
   Every undetermined-identity outcome fails the shell command; the Fail direction table below is the one list of those outcomes and of what the deadline does.
 - `scripts/bot-env-block.ts` is the shared parser the plugin imports (through a symlink in `scripts/opencode/`): it owns the parse and the contract check, so the plugin carries neither.
   A block that does not end with the completeness line counts as garbage/partial output in the Fail direction table.
@@ -83,7 +83,7 @@ Check 1 under Verification must then pass in each enrolled repo.
 ## `gh` auth and token dynamics
 
 `GH_TOKEN` is minted per shell command by `bot-env` (via the shared cached `bot-token`), so the one-hour expiry never surfaces mid-session — this adapter has no SessionStart hook and no static token anywhere.
-A `ghs_` prefix echoed by an agent bash command *is* the correct proof here (unlike Codex, where a session-level `GH_TOKEN` is an audit smell): the token is injected per command, not per invocation of a shim.
+See [Phase 5](../../SKILL.md#phase-5--verify-both-directions) for current token verification.
 Mint failure produces the non-empty `BOT-TOKEN-MINT-FAILED` sentinel from `bot-env`, so `gh` 401s loudly instead of falling back to personal stored credentials.
 
 ## Fail direction
@@ -110,12 +110,13 @@ Two launch rules for the headless form:
 
 Score each check from the bash tool's recorded state (`--format json`, or `opencode export <session>`), never from the model's summary of it: in the 2026-09-23 run the model reported the fail-closed command as having printed its output when the tool state showed the call aborted before it ran.
 
-The 2026-08-24 run on opencode 1.18.22 exercised all of the following against a two-installation App (org + personal account); every item passed.
+The following results describe the 2026-08-24 run on OpenCode 1.18.22 against a two-installation App (org and personal account).
+For current verification status see [Done Criteria](../../SKILL.md#done-criteria).
 
 1. Agent bash: `echo "${GH_TOKEN:0:4}"` → `ghs_`. (PASS)
-2. `git config --show-scope credential.helper` → bot helper at `command` scope. (PASS)
-3. `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin HEAD` → succeeds, proving the HTTPS-rewrite-plus-token path. (PASS)
-4. SKILL Phase 5 membership assertion: `gh api --paginate installation/repositories --jq '.repositories[].full_name' | grep -iFx '<org>/<repo>'` → prints the repo. (PASS)
+2. `git config --show-scope credential.helper` showed the bot helper at command scope. (PASS)
+3. `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin HEAD` → succeeds, with SSH disabled. (PASS)
+4. `gh api --paginate installation/repositories --jq '.repositories[].full_name'` listed the expected repository. (PASS)
 5. Test commit on a scratch branch → author and committer are the bot, `%G?` is `N`. (PASS)
 6. `as-me git commit --allow-empty ...` → author is the human, unsigned, and `GH_TOKEN` still reads `ghs_` in the same session. (PASS — `as-me` is fully supported here.)
 7. Negative boundary: `git ls-remote https://github.com/<org>/<private-non-enrolled-repo>.git` → `Repository not found`. (PASS)

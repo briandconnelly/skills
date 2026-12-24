@@ -14,6 +14,8 @@ DIR="$(cd -- "$(mktemp -d)" >/dev/null 2>&1 && pwd -P)"
 trap 'rm -rf "$DIR"' EXIT
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." >/dev/null 2>&1 && pwd -P)"
 export GIT_CONFIG_NOSYSTEM=1
+export HOME="$DIR"
+cp "$ROOT/scripts/bot-env" "$DIR/"
 LOG="$DIR/helpers.log"
 # Stub helpers: each appends its name to the log and answers, so git never
 # prompts and the log says which helpers ran and in what order.
@@ -52,6 +54,8 @@ check_block() {
     case "$line" in GIT_CONFIG_VALUE_*=!*git-credential-bot) line="${line%%=*}=!$DIR/git-credential-bot" ;; esac
     envs+=("$line")
   done
+  . "$ROOT/tests/helper-failure.sh"
+  ( export "${envs[@]}"; check_helper_failures )
   local n keys
   n="$(printf '%s\n' "${envs[@]}" | sed -n 's/^GIT_CONFIG_COUNT=//p')"
   keys="$(printf '%s\n' "${envs[@]}" | grep -c '^GIT_CONFIG_KEY_' || true)"
@@ -71,6 +75,20 @@ check_block() {
     (cd "$r" && printf '%s %s' "$(env "${envs[@]}" git remote get-url --push origin)" "$(env "${envs[@]}" git ls-remote --get-url origin)")
     rm -rf "$r"
   }
+  local scratch
+  scratch="$(mktemp -d "$DIR/check.XXXXXX")"
+  git -C "$scratch" init -q
+  git -C "$scratch" remote add origin git@github.com:acme/x.git
+  (cd "$scratch" && env "${envs[@]}" "$DIR/bot-env" --check-transport) || fail "$label: verifier rejected static adapter"
+  chmod -x "$DIR/git-credential-bot"
+  if (cd "$scratch" && env "${envs[@]}" "$DIR/bot-env" --check-transport 2>/dev/null); then
+    fail "$label: verifier missed unavailable helper"
+  fi
+  chmod +x "$DIR/git-credential-bot"
+  git -C "$scratch" config remote.origin.pushurl git@github.com:other/x.git
+  if (cd "$scratch" && env "${envs[@]}" "$DIR/bot-env" --check-transport 2>/dev/null); then
+    fail "$label: verifier applied extra rewrites to an SSH push URL"
+  fi
   local got
   got="$(remote_urls git@github.com:acme/x.git)"
   [ "${got%% *}" = https://github.com/acme/x.git ] || fail "$label: SSH org remote git@github.com:acme/x.git: push URL expected https://github.com/acme/x.git, got ${got%% *}"
