@@ -35,13 +35,13 @@ BOT_EMAIL="<BOT_UID>+acme-agent[bot]@users.noreply.github.com"
 ORG_INSTALLS="
 acme:REPLACE
 "
-# Optional opt-in list. Empty (the default) keeps the account-wide gate above:
-# every repo whose remotes name a mapped account gets the bot. With entries,
-# only a listed repo does, and everything else on a mapped account — and a
-# repo with no remotes — resolves personal. One lowercase `account/repo` per
-# line, no `.git`, account present in ORG_INSTALLS. This trades the gate's
-# fail direction for opt-in: a repo missing from the list silently works as
-# the human (references/adapters/claude-code.md, "Opt-in repo list").
+# Optional opt-in list. Empty (the default) keeps the account-wide gate above.
+# With entries, a remote must name a listed repo to count as affiliation; the
+# verdicts, including the ambiguous cases that still resolve toward the bot,
+# are the "List set" rows of "Routing decisions" in
+# references/adapters/claude-code.md, and "Opt-in repo list" there states what
+# the list costs. One lowercase `account/repo` per line, no `.git`, account
+# present in ORG_INSTALLS.
 BOT_REPOS=""
 install_id_for_org() {
   local _line
