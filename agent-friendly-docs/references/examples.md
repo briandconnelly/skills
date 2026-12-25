@@ -29,7 +29,8 @@ lighthouse/
 Two things this layout makes visible at a glance:
 
 - Nothing in `docs/` is always-loaded; an agent reaches `api-reference.md` or `testing.md` only by following a link from `README.md` or `AGENTS.md` when the task calls for it.
-- `adr/` sits outside both the instruction and orientation layers; an agent that finds an ADR by search rather than by link reads its status line first, and does not treat its decision as current policy (see section 4 below).
+- `adr/` sits outside both the instruction and orientation layers.
+  `lighthouse` declares nothing about ADR authority, so its ADRs are decision history: an agent that finds one reads its status line first and looks for the policy in a current-policy doc (see section 4 below).
 
 ## 2. Monorepo layout with nested context files
 
@@ -154,9 +155,10 @@ How an agent should read this: on opening `0002-async-job-queue.md`, the `Status
 `Superseded by` means the decision in this ADR is historical, not current policy.
 The agent follows the forward link to `0003-replace-rabbitmq-with-kafka.md` to find which decision replaced it.
 `Status: Accepted` on 0003 tells the agent that this ADR is the current record of the decision — it does not by itself make the ADR current policy.
-Per SKILL.md Vocabulary, an ADR binds only after its content is promoted into a current-policy doc, so the agent reads `docs/architecture.md` for the policy and uses 0003 only for the reason behind it.
+`lighthouse` declares nothing about ADR authority, so the fallback in docs-checklist.md ADR Status And Supersession applies: the agent reads `docs/architecture.md` for the policy and uses 0003 only for the reason behind it.
 If no current-policy doc states the Kafka choice, that is a finding: the decision was never promoted, and every agent must re-derive current policy from decision history.
-If a current-policy doc still describes RabbitMQ, that is also a finding — the promotion never happened when the decision changed.
+In a repo whose instruction file declares accepted ADRs binding, 0003 would itself be the policy's home and that finding would not arise.
+If a current-policy doc still describes RabbitMQ, that is a finding in either kind of repo: two docs state conflicting policy, which is Authority And Precedence.
 
 ## 5. PR doc-update convention
 
