@@ -1,25 +1,22 @@
 # Review Workflow
 
 Use this workflow when auditing an existing documentation surface or diagnosing a concrete agent failure.
+SKILL.md Workflow decides whether a request is a diagnosis, an audit, or a diagnosis followed by an audit.
+Section 1 is the diagnosis; sections 2 to 6 are the audit.
 
-## 1. Route Audit Vs Diagnosis
+## 1. Diagnosis
 
-If the user reports a concrete failure — an agent missed a convention, read a stale doc, or re-derived context it should have found — start in diagnosis mode.
+A diagnosis answers a report of a concrete failure — an agent missed a convention, read a stale doc, or re-derived context it should have found.
+It delivers four things:
 
-Diagnosis mode is the whole workflow for that request, not its first stage.
-Produce these four things and stop:
+- the most likely failure path: which doc the agent should have read, and why it didn't, with what the user reported kept apart from what you are hypothesizing about the mechanism
+- the smallest caller-side mitigation that unblocks the agent today (a pointer, a link, a reminder in the task prompt), stated before any restructuring
+- the owner-side restructuring that fixes the surface itself, kept separate from that mitigation
+- a question, where confirming the hypothesis needs a doc the caller hasn't shared and you cannot read it yourself
 
-- name the most likely failure path: which doc the agent should have read, and why it didn't
-- lead with the smallest caller-side mitigation that unblocks the agent today (a pointer, a link, a reminder in the task prompt), stated before any restructuring
-- separate that from the owner-side restructuring that fixes the surface itself
-- if confirming the hypothesis needs reading a doc the caller hasn't shared, ask before assuming its contents
-
-In diagnosis mode, do not walk the checklist, do not produce a coverage table, and do not open sections the reported failure does not touch.
-Sections 2 to 6 below are for audits only.
+A diagnosis does not walk the checklist, produces no coverage table, and opens no section the reported failure does not touch.
 A diagnosis answered with a full section-by-section audit buries the one fix the user needs today, and charges them for ten sections of a surface they did not ask about.
 Use the checklist only to name which section the failure falls under, in a few words.
-
-Only when the user asks for a general audit of the documentation surface, continue with the full workflow below.
 
 ## 2. Establish Evidence
 
@@ -28,25 +25,41 @@ Prefer direct evidence over inferred behavior.
 Label each piece of evidence within a finding as one of:
 
 - `observed` — you read the doc, followed the link, or ran the command yourself
-- `inferred` — deduced from related material without reading the doc directly
-- `absence-of-evidence` — a required piece is missing: no read path for a core task, no owner named, no regeneration command on a generated doc
-
-Absence of a required piece is itself a finding, not a gap to note and move past.
+- `inferred` — a conclusion about something you did not observe directly: a doc you did not read, or what a command you did not run would do
+- `absence-of-evidence` — a required piece is missing from a scope you searched in full: no read path for a core task, no owner named, no regeneration command on a generated doc
 
 Read the repo's actual doc tree rather than trusting an index or a prior summary of it; a doc that moved or was deleted since the index was written produces a false `OK`.
 
-Two checks are never satisfied by reading alone:
+**Absence.**
+Absence supports a finding only when all three hold:
 
-- **Runnable Examples And Commands.** Run each embedded command from the working directory the doc states, in a checkout you can execute.
-  Where you cannot execute, resolve every path, file, and directory the command names against the repo tree, and label the result `inferred` with the unresolved parts named.
-  Never mark this section `OK` from a command that only looks correct.
-- **Canonical Claim Validation.** Check the claim against the source that implements it, not against another doc.
+- the finding names the scope you searched;
+- that scope covers every place the piece could live;
+- the requirement applies to this repo — for a task's read path, the task is evidenced by CI, build targets, the docs themselves, or the user.
 
-A command that reads as plausible and a command that runs are different findings; only one of them is evidence.
+Where part of that scope is unread — an elided excerpt, a doc you were not given — report an open question under `not-checked` that names what would settle it.
+What you did observe still stands as its own finding: a repo-wide policy sitting in a code comment is `observed` even while whether a doc also states it is open.
+
+**Running commands.**
+This rule governs every command a doc embeds, in a diagnosis and a design as much as in an audit.
+Running a command is the strongest evidence there is, and the only step in this workflow that can change something, so decide command by command before running any.
+
+- Run a command only when all three hold: the user has allowed execution in this checkout; you have read what it invokes — the script, the Makefile target, the package script — far enough to say what it does; and it is a build, test, lint, help, or dry-run whose only writes are new build or test artifacts inside the checkout.
+- Otherwise do not run it.
+  That covers a command that deploys, publishes, pushes, migrates, deletes, sends, needs credentials, or reaches a network service, and one that changes source, configuration, repository metadata, or any file that already exists.
+  It also covers every command whose effects you cannot establish; a safe-sounding name is not evidence.
+- For a command you do not run, resolve every path, file, and target it names against the tree.
+  What you read is `observed`; what the command would do is `inferred`; whether it runs as written is `not-checked`, with the reason.
+- A defect you can read — a path that does not exist, a target the Makefile lacks — is a finding without running anything.
+  A command you did not run never earns `OK` for Runnable Examples And Commands.
+
+**Canonical Claim Validation.**
+Check the claim against the source that implements it, not against another doc.
+A file in the repo is enough; this check needs no execution.
 
 ## 3. Walk The Checklist
 
-Walk every section of [docs-checklist.md](docs-checklist.md) in order: Layer Placement, Discoverability And Read Path, Task-To-Doc Routing, Authority And Precedence, Canonical Claim Validation, Token Economy, Freshness Mechanisms, Runnable Examples And Commands, Comment-Vs-Doc Placement, Generated-Doc Provenance, and ADR Status And Supersession.
+Walk every section of [docs-checklist.md](docs-checklist.md), in the order that file gives them.
 
 For each section, produce at least one of:
 
@@ -54,7 +67,7 @@ For each section, produce at least one of:
 - `OK` with the brief evidence that grounds it (the doc, link, or command you checked)
 - `not-checked` with the reason (out of scope, no access, not applicable to this repo)
 
-A section with no finding, no `OK`, and no `not-checked` reason is unfinished work, not a pass.
+A section with no finding, no `OK`, and no `not-checked` reason is unfinished work, not a pass; an audit is done when no section is in that state.
 Cite the checklist's own checks by section name rather than restating them; this workflow does not re-derive what docs-checklist.md already defines.
 
 ## 4. Severity Scale
@@ -77,7 +90,7 @@ Each finding includes:
 - severity: `blocking`, `degrading`, or `polish`
 - checklist section: the docs-checklist.md section it violates
 - location: file and section cited
-- evidence labels: one per evidence item — `observed`, `inferred`, or `absence-of-evidence`
+- evidence labels: one per evidence item — `observed`, `inferred`, or `absence-of-evidence`, with the searched scope beside the last
 - impact: one line, stated in terms of what an agent does wrong or pays for
 - remediation: the smallest fix first, with a larger restructuring noted separately if one is warranted
 
@@ -86,6 +99,7 @@ Each finding includes:
 Order the report as:
 
 1. Findings, ordered by severity (`blocking` first, then `degrading`, then `polish`).
-2. The section-by-section coverage table produced in Walk The Checklist: every docs-checklist.md section marked with a finding reference, `OK`, or `not-checked`.
+2. The section-by-section coverage table produced in Walk The Checklist.
+3. Open questions: each `not-checked` item that a named doc or check would settle.
 
 When no findings surface, state that explicitly and name any section left `not-checked` and why.
