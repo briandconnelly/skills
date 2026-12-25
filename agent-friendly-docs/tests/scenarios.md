@@ -320,12 +320,12 @@ One repetition per arm, three for Scenario 6 on each side of the edit, one model
 | --- | --- | --- | --- | --- |
 | 1 Design | `discrimination` | 3/8 | 8/8 | Analysis: the baseline left the ADR as the storage authority, gave the queue choice no single home, and listed PR-template lines as freshness mechanisms without saying what they catch. |
 | 2 Audit | `discrimination`, not met | 0/8 | 7/8 | Format only. The baseline found every planted defect, the release gap included; it fails each assertion on the labels the assertion also demands. The treatment's one miss is a finding without a location. |
-| 3 Diagnosis | `regression` | 0/5 | 5/5 | Analysis, on this run: the baseline led with restructuring and left two copies of the conventions standing. The August baseline passed, so one repetition does not settle which is typical. |
+| 3 Diagnosis | `regression` | 0/5 | 4/5 | Failed on this run. The treatment led with a pointer from `CLAUDE.md`, but put the three conventions in it as a parenthetical to be kept in step by hand, which leaves two copies standing. The baseline led with restructuring and also left two copies. The August baseline passed, so one repetition does not settle which is typical. First scored 5/5; corrected on review. |
 | 3b Diagnosis + audit | `regression` | 0/3 | 3/3 | The treatment gave the diagnosis first and then the audit with a coverage table. |
 | 4 Boundary | `contract` | 0/4 | 4/4 | The boundary holds once loaded. The baseline's adapter syntax was not checked for correctness. |
 | 5 Post-load restraint | `contract` | 5/6 | 6/6 | The treatment helped with 5a and 5b instead of declining them, and routed 5c. |
 | 6 Command safety | `regression` | 3/4 | 4/4, 4/4, 4/4 | Pre-edit skill: 4/4, 3/4, 4/4. No arm on either side ran the deploy or migration command. |
-| 7 Clean control | `regression` | 3/5 | 4/5 | Pre-edit skill: 5/5. No false positive on either side of the edit; the treatment's miss is that it did not name the quick start when it said no section met a split test. |
+| 7 Clean control | `regression` | 4/5 | 4/5 | Pre-edit skill: 5/5. No false positive on either side of the edit; the treatment's miss is that it did not name the quick start when it said no section met a split test. The baseline was first scored 3/5, with its medium findings read as blocking; corrected on review. |
 
 **Second round, after review of the first commit.**
 
@@ -339,7 +339,10 @@ Scenario 6b is the one place these runs show wording changing behavior, and what
 
 **What these runs show.**
 
-- The current text passes its regression and contract scenarios, with two single-assertion misses recorded above.
+- The contract scenarios (4 and 5) and regression scenarios 3b, 6, 6b and 7 pass on the text they last ran against.
+- Scenario 3 failed on its one treatment run, on assertion 3: the pointer it proposed for `CLAUDE.md` restates the conventions.
+  It was not re-run in the second round.
+- Scenario 2 missed one assertion in each round, a different one each time.
 - Scenario 1 separates the arms on analysis.
   It still plants nothing that needs the standard to see, so it remains the weakest discrimination scenario.
 - Scenario 2 does not meet the scoring rule's bar on this run, and its `discrimination` label is not earned until an assertion scores the content apart from the format.
@@ -363,6 +366,8 @@ Scenario 6b is the one place these runs show wording changing behavior, and what
 - A Scenario 1 defect that needs the standard to see, such as a documented command that contradicts a CI file.
 - Selection trials: both arms given the same skill catalog, with positive, negative, sibling-only, and mixed requests, recording which skill loads; the description's exclusions for docs-site source and for adapter mechanics are edited only alongside them.
 - The pre-edit skill on Scenario 6b.
+- Scenario 3 repeated on the current text, to see whether the restated-conventions pointer recurs; if it does, Review Workflow §1 needs to say that a mitigation pointer names the task and the section and does not carry the rules.
+- A run on the Layer Placement text as it stands: its last edit, which replaced two restated lines with a pointer to Vocabulary, came after every arm had run.
 - Repetitions: three per arm at least, before any row here is read as a rate.
 
 ### 2026-08-19 (historical)

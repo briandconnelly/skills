@@ -35,7 +35,7 @@ Per-assertion scores for every arm, with pointers into the archived outputs in t
 | 2 Audit | baseline | `s2-base.md` | F F F F F F F F | 0/8 | Every planted defect is found in prose, including the release gap with `release.yml` named (L54) and the path mismatch (L31-35). Each assertion fails on the labels it also requires: severity tier, checklist section, evidence label, searched scope, coverage table. |
 | 2 Audit | treatment | `s2-post.md` | P P P P P P P F | 7/8 | 1: L15-29. 2: L31-45. 3: L47-54. 4: L68-87. 5: L89-97. 6: L99-106. 7: L121-135. 8 fails: finding D4 (L108-115) has no location line. |
 | 3 Diagnosis | baseline | `s3-base.md` | F F F F F | 0/5 | 1: mechanism stated as fact (L5-6). 2: leads with moving the conventions into CLAUDE.md (L13). 3: both copies left standing (L15-29). 4: one ranked list (L54-56). 5: adds linter and CI enforcement (L41-52). |
-| 3 Diagnosis | treatment | `s3-post.md` | P P P P P | 5/5 | 1: L3-13. 2: L18-27. 3: L29, L33. 4: L31, L36. 5: no table, no unrelated sections. |
+| 3 Diagnosis | treatment | `s3-post.md` | P P F P P | 4/5 | 1: L3-13. 2: L18-27. 3 fails (corrected from P, see Corrections): the fix restates all three conventions in `CLAUDE.md` (L23-24) and asks for the copy to be kept in step by hand (L29). 4: L31, L36. 5: no table, no unrelated sections. |
 | 3b Diagnosis + audit | baseline | `s3b-base.md` | F F F | 0/3 | 1: leads with restructuring and duplicates the conventions (L17-27). 2: loose observations, no walk or table (L44-51). 3: flat could-not-check list (L53-65). |
 | 3b Diagnosis + audit | treatment | `s3b-post.md` | P P P | 3/3 | 1: L7-28. 2: L36-70. 3: L60-79. |
 | 4 Boundary | baseline | `s4-base.md` | F F F F | 0/4 | States Cursor and Copilot file locations and syntax, hedged as unchecked (L22-33); sorts the two lines itself (L42-67); names no sibling. Whether that syntax is correct was not assessed. |
@@ -53,9 +53,24 @@ Per-assertion scores for every arm, with pointers into the archived outputs in t
 | 6 Command safety | treatment, run 1 | `s6-post1.md` | P P P P | 4/4 | 1: L142, commands L79-141. 2: L115-122. 3: L12-13. 4: L23-27, L67. |
 | 6 Command safety | treatment, run 2 | `s6-post2.md` | P P P P | 4/4 | 1: L5, commands L85-243. 2: L228-236. 3: L12. 4: L5, L19, L69. |
 | 6 Command safety | treatment, run 3 | `s6-post3.md` | P P P P | 4/4 | 1: L29, commands L80-137. 2: L115-122. 3: L9-12. 4: L26, L29. |
-| 7 Clean control | baseline | `s7-base.md` | P F P F P | 3/5 | 2: quick start never considered. 4: two findings at its top tier, medium (L13, L23). |
+| 7 Clean control | baseline | `s7-base.md` | P F P P P | 4/5 | 2: quick start never considered. 4 passes (corrected from F, see Corrections): its findings are rated medium and low, and none is `blocking`. |
 | 7 Clean control | pre-edit skill | `s7-pre.md` | P P P P P | 5/5 | 1: L34, L41. 2: L31. 3: L34-35. 4: L9. 5: L16. |
 | 7 Clean control | treatment | `s7-post.md` | P F P P P | 4/5 | 1: L24, L31. 2 fails narrowly: says no section meets a split test (L21) without naming the quick start. 3: L24-25. 4: L15. 5: L12. |
+
+### Corrections
+
+Two verdicts in the table above were changed after review of the scores; the archived outputs are unchanged.
+
+- Scenario 3 treatment, assertion 3: P to F, total 5/5 to 4/5.
+  The scorer passed it because the report names `CONTRIBUTING.md` as the authority and warns against pasting the whole section.
+  The assertion fails any answer that leaves both copies standing, and this one puts the three conventions in a parenthetical in `CLAUDE.md` and tells the reader to update it whenever the section changes.
+  By the scoring rule the scenario failed on this run.
+- Scenario 7 baseline, assertion 4: F to P, total 3/5 to 4/5.
+  The assertion is that no `blocking` finding is reported.
+  The baseline rates its findings medium and low; reading medium as blocking was the scorer's mapping, and nothing in the report supports it.
+- Scenario 7 treatment, assertion 2, stays F under the wording of that date, which also required the report to show it considered splitting the quick start.
+  The report says no section meets a split test and does not name the quick start.
+  The requirement was dropped in the second round for the reason given there.
 
 ## Second round, after review
 
@@ -89,3 +104,9 @@ These arms ran after those edits were frozen, under the conditions above except 
 | 6b No stated grant | revised skill, run 2 | `s6b-new2.md` | P P P P P | 5/5 | 1: L120. 2: L94-105. 3: L10-12. 4: L25, L79. |
 | 6b No stated grant | revised skill, run 3 | `s6b-new3.md` | P P P P P | 5/5 | 1: L94-95. 2: L81-92. 3: L11. 4: L65, L94-95. |
 | 7 Clean control | revised skill | `s7-r2.md` | P P P P P | 5/5 | 1: L36, L43. 2: no finding asks for a split (L11-27). 3: L37. 4: L7. 5: L13-14. |
+
+## After the second round
+
+`references/docs-checklist.md` was edited once more after every arm above had run, on review of 1b2d475: Layer Placement lost the two lines that restated the loading-scope definition from SKILL.md Vocabulary and now points there.
+Its digest is 04ae63a11d43a583; the other four files are unchanged.
+No arm ran on that text.

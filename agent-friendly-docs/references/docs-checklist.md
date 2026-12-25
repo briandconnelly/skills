@@ -6,8 +6,7 @@ Each rule has its home here; SKILL.md and the workflows point at these sections 
 ## Layer Placement
 
 - Every doc is assigned exactly one primary layer: instruction, orientation, reference, decision history, or code-adjacent context.
-- A file a harness loads as binding instructions is instruction layer within the scope it is loaded for: the whole repo for a root file, its subtree for a nested one.
-  A per-directory file an agent opens only when it chooses to is orientation.
+  SKILL.md Vocabulary defines each layer, including which per-directory files are instruction layer and which are orientation.
 - Every section whose loading cost, authority, or lifecycle differs from its doc's primary layer is named.
 - A named section is split out only when the audit can state the evidence for one of three tests.
   Loading: name a task on the repo's common-task list that loads the doc and never needs that section, and state the cost that task pays for it.
@@ -21,7 +20,6 @@ This section is the only home for the decision to split or move a section.
 Token Economy says what the instruction layer is for, and sends every move through the three tests above.
 A quick-start command in an orientation README fails the Loading test, because a few lines cost a task nothing to load; it can still meet the Authority or Lifecycle test.
 Splitting on sight fragments a usable doc into many small ones and raises navigation cost.
-Layer names and definitions live in SKILL.md Vocabulary.
 Whether a given sentence in the instruction layer is a binding norm or merely informative context is a separating-context-from-constraints question, and canonical-instruction-file and per-harness-adapter strategy is owned by agent-friendly-github; SKILL.md Workflow says how to use each and what to do when one is unavailable.
 
 ## Discoverability And Read Path
