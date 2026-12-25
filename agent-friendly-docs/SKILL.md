@@ -1,6 +1,6 @@
 ---
 name: agent-friendly-docs
-description: Use when designing, structuring, auditing, or reviewing the documentation surface of a repository that AI coding agents read while working — instruction files, README, docs/, ADRs, per-directory context files, and code-adjacent comments. Symptoms include agents re-deriving project context every session, reading stale or wrong docs, instruction files bloated with reference material, README token bloat, ADRs mistaken for current policy, embedded commands that fail as written, duplicated content drifting apart, and repo-wide context trapped in code comments. Covers layering and placement, discoverability and read paths, one authoritative home per fact, token economy, freshness mechanisms, and runnable examples. Not for publishing, presentation, or reader-facing prose of a docs site, llms.txt, generic prose quality, instruction-file strategy and per-harness adapter mechanics, GitHub repo safety configuration, or rules-vs-context audits of instruction-file content.
+description: Use when designing, structuring, auditing, or reviewing the documentation surface of a repository that AI coding agents read while working — instruction files, README, docs/, ADRs, per-directory context files, and code-adjacent comments. Symptoms include agents re-deriving project context every session, reading stale or wrong docs, instruction files bloated with reference material, README token bloat, ADRs mistaken for current policy, embedded commands that fail as written, duplicated content drifting apart, and repo-wide context trapped in code comments. Covers layering and placement, discoverability and read paths, one authoritative home per fact, token economy, freshness mechanisms, and runnable examples. Not for published docs sites or llms.txt, generic prose quality, GitHub repo safety configuration, or rules-vs-context audits of instruction-file content.
 ---
 
 # Agent-Friendly Docs
@@ -46,13 +46,11 @@ A request that falls here is outside this skill, not outside your job: do the ta
 - **Orientation layer** — read-on-demand maps: README, architecture overviews, CONTEXT.md, per-directory context files an agent opens by choice.
   Loaded when an agent orients itself, not on every turn.
 - **Reference layer** — detailed how-to and API material, loaded only when a task demands it.
-  Kept out of the instruction layer precisely because it is heavy.
 - **Decision history** — ADRs and postmortems that explain why a choice was made.
   Whether an accepted ADR binds is decided per repo, under docs-checklist.md ADR Status And Supersession.
 - **Code-adjacent context** — comments and docstrings carrying constraints that must travel with the code.
-  Repo-wide context does not belong here even when it is convenient to write.
-- **Canonical instruction file** — the one instruction file a harness reads directly.
-  Other harnesses point at it through a thin adapter instead of duplicating it.
+  Where repo-wide context belongs is docs-checklist.md Comment-Vs-Doc Placement.
+- **Canonical instruction file** — the one instruction file that holds the instructions themselves.
 - **Per-harness adapter** — a thin, harness-specific file that points at the canonical instruction file instead of restating it.
 - **Read path** — the sequence of docs an agent loads, in order, to complete a given task.
 - **Authoritative vs historical** — whether a doc states current policy or merely records a past decision.
@@ -84,3 +82,4 @@ Done is defined by the part of the workflow you followed; read it before declari
 - **Design** — design-workflow.md, Checklist Walk.
 - **Audit** — review-workflow.md, Walk The Checklist and Report Format.
 - **Diagnosis** — review-workflow.md, Diagnosis.
+- **Diagnosis with a requested audit** — both of the two above.

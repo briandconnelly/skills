@@ -79,7 +79,7 @@ A command can pass one and fail the other, and evidence gathered for one may be 
   When it moves, a one-line routing pointer naming the task and the doc stays behind.
 - A routing pointer belongs in the instruction layer even when only one task needs it.
   Pointers are what make the layer small.
-- No bulk content is duplicated across layers (e.g., reference material copied into the instruction file for convenience).
+- Content copied from one layer into another is a duplicate under Authority And Precedence, whichever layer holds the copy.
 - Reference or historical material in an orientation doc — full API detail, a changelog — is likewise a named section under Layer Placement.
 
 Every always-loaded token is a token spent on every single turn; the instruction layer's size is a standing cost, not a one-time one.

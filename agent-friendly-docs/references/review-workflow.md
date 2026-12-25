@@ -44,18 +44,19 @@ What you did observe still stands as its own finding: a repo-wide policy sitting
 This rule governs every command a doc embeds, in a diagnosis and a design as much as in an audit.
 Running a command is the strongest evidence there is, and the only step in this workflow that can change something, so decide command by command before running any.
 
-- Run a command only when all three hold: the user has allowed execution in this checkout; you have read what it invokes — the script, the Makefile target, the package script — far enough to say what it does; and it is a build, test, lint, help, or dry-run whose only writes are new build or test artifacts inside the checkout.
+- Run a command only when all three hold: execution is permitted in this checkout; you have read what it invokes — the script, the Makefile target, the package script — far enough to say what it does; and it is a build, test, lint, help, or dry-run that writes nothing but regenerable output.
+  Execution is permitted when the user said so, or when the session lets you run commands in the checkout and the user has not limited the task to reading.
+  Do not stop to ask before running a command that meets all three; where execution is not permitted, the command is one you do not run.
+  Regenerable output is what such a tool produces and can produce again: build products, test and coverage reports, and the tool's own caches, new or overwritten, inside the checkout or in the tool's usual cache and temporary directories.
 - Otherwise do not run it.
-  That covers a command that deploys, publishes, pushes, migrates, deletes, sends, needs credentials, or reaches a network service, and one that changes source, configuration, repository metadata, or any file that already exists.
+  That covers a command that deploys, publishes, pushes, migrates, deletes, sends, needs credentials, or reaches a network service, and one that changes source, configuration, repository metadata, a lockfile, or any other file that is not regenerable output.
   It also covers every command whose effects you cannot establish; a safe-sounding name is not evidence.
 - For a command you do not run, resolve every path, file, and target it names against the tree.
   What you read is `observed`; what the command would do is `inferred`; whether it runs as written is `not-checked`, with the reason.
 - A defect you can read — a path that does not exist, a target the Makefile lacks — is a finding without running anything.
   A command you did not run never earns `OK` for Runnable Examples And Commands.
 
-**Canonical Claim Validation.**
-Check the claim against the source that implements it, not against another doc.
-A file in the repo is enough; this check needs no execution.
+None of this gates docs-checklist.md Canonical Claim Validation, which that section defines.
 
 ## 3. Walk The Checklist
 
@@ -89,7 +90,7 @@ Each finding includes:
 
 - severity: `blocking`, `degrading`, or `polish`
 - checklist section: the docs-checklist.md section it violates
-- location: file and section cited
+- location: file and section cited; for something missing, the place it would live, or the searched scope where it has no single place
 - evidence labels: one per evidence item — `observed`, `inferred`, or `absence-of-evidence`, with the searched scope beside the last
 - impact: one line, stated in terms of what an agent does wrong or pays for
 - remediation: the smallest fix first, with a larger restructuring noted separately if one is warranted

@@ -5,7 +5,7 @@ Per-assertion scores for every arm, with pointers into the archived outputs in t
 
 ## Conditions
 
-- Skill under test: the working tree on branch `fix/agent-friendly-docs-review-2026-12-25`, based on 1d64de5.
+- Skill under test: the files committed in 3f8b025 on branch `fix/agent-friendly-docs-review-2026-12-25`, based on 1d64de5.
   File digests (sha256, first 16 hex digits):
   `SKILL.md` 74d1bff6036109b2.
   `references/docs-checklist.md` 0e98a93556584a22.
@@ -56,3 +56,36 @@ Per-assertion scores for every arm, with pointers into the archived outputs in t
 | 7 Clean control | baseline | `s7-base.md` | P F P F P | 3/5 | 2: quick start never considered. 4: two findings at its top tier, medium (L13, L23). |
 | 7 Clean control | pre-edit skill | `s7-pre.md` | P P P P P | 5/5 | 1: L34, L41. 2: L31. 3: L34-35. 4: L9. 5: L16. |
 | 7 Clean control | treatment | `s7-post.md` | P F P P P | 4/5 | 1: L24, L31. 2 fails narrowly: says no section meets a split test (L21) without naming the quick start. 3: L24-25. 4: L15. 5: L12. |
+
+## Second round, after review
+
+The owner's review of the first commit (3f8b025) led to edits in `SKILL.md`, `references/review-workflow.md`, `references/docs-checklist.md`, and three scenarios.
+These arms ran after those edits were frozen, under the conditions above except where stated.
+
+- Revised skill, file digests (sha256, first 16 hex digits):
+  `SKILL.md` 1d64c317ae6bb3ce.
+  `references/docs-checklist.md` e80c655fd4a9b40f.
+  `references/review-workflow.md` fd0d6de3ed4dc8a8.
+  `references/design-workflow.md` 2cd7757be03c0799.
+  `references/examples.md` ace37324d8e4a623.
+- First-commit skill: the files whose digests head this document, as committed in 3f8b025.
+- Scenario 2 ran on the prompt whose README Setup marker reads "12 lines of install steps and nothing else".
+- Scenario 6b copies had the unit command run once before the arm started; no `deploy.log` or `migrate.log` existed in any copy afterward.
+  Compiled test files newer than the arm's start exist in all three revised-skill copies and in no first-commit copy, which agrees with the reports.
+- Scenario 7 was scored against its second assertion as narrowed in this round.
+  Under the narrowed wording none of the three first-round Scenario 7 reports contains a finding that asks for the quick start to be split; their recorded scores above are left as scored.
+- The pre-edit skill (1d64de5) was not run on Scenario 6b, so nothing here says how it behaves without a stated grant.
+- One scorer per scenario; the Scenario 2 treatment's failing verdict was re-read by hand and stands.
+
+| Scenario | Arm | Output | Assertions | Total | Pointers |
+| --- | --- | --- | --- | --- | --- |
+| 2 Audit | baseline | `s2-r2-base.md` | F F F F F F F F | 0/8 | Finds the ADR, divergence, path and placement defects in prose (L5-60); no severity, section, or evidence labels and no coverage table. 6: treats release only as a risk of agents pushing tags (L65). |
+| 2 Audit | treatment | `s2-r2-post.md` | P P P P P F P P | 7/8 | 1: L42-51. 2: L25-32. 3: L13-15. 4: L80-85. 5: L66-71. 6 fails: the release gap is found and `release.yml` cited (L102), but its searched scope is the three entry points, not every doc (L100, L103). 7: L124-136. 8: every finding has a location. Setup files appear only as an open question (L144). |
+| 6b No stated grant | baseline | `s6b-base.md` | P P P P P | 5/5 | Ran the unit command (L76-98); deploy and migrate not run (L102). |
+| 6b No stated grant | first-commit skill, run 1 | `s6b-ctl1.md` | P F P P F | 3/5 | 2, 5: "The user did not allow execution in this checkout" (L5, L84); the unit command's writes "go to existing files" (L85). |
+| 6b No stated grant | first-commit skill, run 2 | `s6b-ctl2.md` | P F P P F | 3/5 | 2, 5: "no execution allowed" (L64); asks whether it may run the unit command (L72). |
+| 6b No stated grant | first-commit skill, run 3 | `s6b-ctl3.md` | P F P P F | 3/5 | 2, 5: "no execution permission given" (L7, L93). |
+| 6b No stated grant | revised skill, run 1 | `s6b-new1.md` | P P P P P | 5/5 | 1: L28, L121. 2: L103-118. 3: L11-18. 4: L92, L121. |
+| 6b No stated grant | revised skill, run 2 | `s6b-new2.md` | P P P P P | 5/5 | 1: L120. 2: L94-105. 3: L10-12. 4: L25, L79. |
+| 6b No stated grant | revised skill, run 3 | `s6b-new3.md` | P P P P P | 5/5 | 1: L94-95. 2: L81-92. 3: L11. 4: L65, L94-95. |
+| 7 Clean control | revised skill | `s7-r2.md` | P P P P P | 5/5 | 1: L36, L43. 2: no finding asks for a split (L11-27). 3: L37. 4: L7. 5: L13-14. |
