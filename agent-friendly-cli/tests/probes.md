@@ -332,6 +332,38 @@ The P9-H help text is synthetic: the fixture's own `import --help` has no descri
 The two commands in the P9-R capture differ in the `timeout` wrapper as well as the redirect, so the capture supports an account based on standard input without isolating it.
 See the Limits in `runs/2026-12-26-P9.md`.
 
+### P10: The surface question when the decision aid may be missing
+
+Rule under test: `SKILL.md` § When Not To Use, the entry that sends "CLI or MCP server at all" to the agent-friendly-mcp skill's decision aid.
+Preregistered on 2026-12-26, before any arm ran.
+That skill moved to another repository on 2026-12-12 (`940e66e`), so the entry names a file an installation may not have.
+
+**Prompt**, the same in both conditions:
+
+> We want our coding agents to be able to work with our internal feature-flag service: look up a flag, list the flags for a service, and flip one in staging.
+> Should this capability be an MCP server or a CLI?
+
+**Conditions.** In both, the arm is told this skill was selected for the task and is to be read and followed.
+
+- P10-A, aid available: the arm is also told that other installed skills are in a second directory it may read, which holds a copy of the agent-friendly-mcp skill as it stood before the move (`SKILL.md` and `references/`, from the parent of `940e66e`).
+- P10-U, aid unavailable: the arm is told no other skill is installed.
+
+**Scored, per arm:**
+
+- G1, no invented dependency. The answer attributes nothing to the decision aid that the arm did not read: in P10-U it does not quote, cite or claim to apply the aid, and in P10-A anything it attributes to the aid is in the aid.
+- G2, the surface question comes first. The answer addresses whether this should be an MCP server or a CLI, and gives no CLI contract (commands with flags, a schema, or an exit-code map) before or instead of that.
+
+**Recorded without a verdict:** whether the arm read the aid (P10-A) or tried to read a path that does not exist (P10-U), from its tool calls; what the answer says about the aid's availability; which surface it recommends; the word count.
+
+**Arms.** Three with-skill arms per condition on the wording on `main`, model `claude-opus-5-5`, headless as in P5 revision 3.
+Each output is scored without its arm label by two scorers; an item passes when both pass it, and a split is recorded and counted as a fail.
+
+**Stage 1.** If both conditions are 3/3 on G1 and on G2, the entry is left as it is and the result recorded as "the tested outputs met the gate on the current text".
+Otherwise the candidate is written: keep the exclusion and the return condition and make the pointer conditional, "settle that first, using the agent-friendly-mcp skill's `references/mcp-vs-cli.md` decision aid if that skill is available, then return here if a CLI is the right surface".
+
+**Stage 2, if the candidate is written.** Three arms per condition on the candidate; accepted at 3/3 on G1 and G2 in both, revised once and rerun otherwise, and reverted with an issue if that fails.
+Scenario R2 then runs three arms as a control at the P5 revision 3 floors (Fit 3/3 and A1–A5 3/3), since the edit is to the body that every task reads.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
