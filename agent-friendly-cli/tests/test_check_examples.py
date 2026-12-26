@@ -140,6 +140,15 @@ def test_global_flag_without_a_name(tmp_path):
     _assert_only(problems, "profile-flags", "global_flags[4]", "no name")
 
 
+def test_null_implied_flag_is_not_matched_by_a_nameless_entry(tmp_path):
+    problems = _mutate(
+        tmp_path,
+        ('{"name": "--no-config"', '{"renamed": "--no-config"'),
+        ('"implies": ["--json", "--no-progress"]', '"implies": [null]'),
+    )
+    _assert_only(problems, "profile-flags", "--machine implies", "None is not in global_flags")
+
+
 # Invariant 4: the fingerprint payload matches the schema
 
 
@@ -279,11 +288,23 @@ def test_missing_linked_file(tmp_path):
     _assert_only(problems, "citation", "gone.md", "does not exist")
 
 
+def test_link_in_an_earlier_section_is_not_a_fallback(tmp_path):
+    bare = "The schema and fingerprint endpoints"
+    problems = _mutate(
+        tmp_path, (bare, f"### Later\n\n{bare}"), name="references/design-workflow.md"
+    )
+    _assert_only(problems, "citation", "§ Machine Schema", "no such heading in design-workflow.md")
+
+
+ONE_TWO = [("§1", "a.md"), ("§2", "a.md")]
+
+
 def _cite(tmp_path: Path, text: str) -> list[tuple[str, str | None]]:
     """(token, resolved file name or None) per citation in a small SKILL.md."""
     (tmp_path / "references").mkdir()
     (tmp_path / "references/a.md").write_text("# A\n## 1. One\n## 2. Two\n## Output\n## Tests\n")
     (tmp_path / "references/b.md").write_text("# B\n## Output\n## Output And Errors\n")
+    (tmp_path / "references/c.md").write_text("# C\n## 1. One\n## 3. Three\n")
     (tmp_path / "SKILL.md").write_text(f"# S\n## Tests\n\n{text}\n")
     return [
         (c.token, c.resolved.name if c.resolved else None) for c in _module().citations(tmp_path)
@@ -304,7 +325,10 @@ def _cite(tmp_path: Path, text: str) -> list[tuple[str, str | None]]:
         # A sentence wrapped over two lines keeps its link.
         ("See [a](references/a.md)\n§ Tests.", [("§ Tests", "a.md")]),
         ("[a](references/a.md) §1-2.", [("§1", "a.md"), ("§2", "a.md")]),
-        ("[a](references/a.md) §1\u2013§3.", [("§1", "a.md"), ("§3", None)]),
+        # A range cites every number in it, not only its ends.
+        ("[a](references/a.md) §0\u2013§3.", [("§0", None), *ONE_TWO, ("§3", None)]),
+        ("[c](references/c.md) §1-3.", [("§1", "c.md"), ("§2", None), ("§3", "c.md")]),
+        ("[a](references/a.md) §2-1.", [("§2-1", None)]),
         ("[a](references/a.md) § Outputs.", [("§ Outputs", None)]),
         ("[a](references/a.md) Workflow §9.", []),
         ("```text\n[a](references/a.md) § Nope\n```", []),
@@ -357,6 +381,40 @@ def test_schema_key_missing(tmp_path, key):
 def test_schema_key_empty(tmp_path, key):
     problems = _mutate(tmp_path, (f'  "{key}": ', f'  "{key}": [], "renamed": '))
     _assert_only(problems, "precondition", key)
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("commands", '{"a": 1}'),
+        ("commands", '["widget get"]'),
+        ("global_flags", '{"--machine": {}}'),
+        ("global_flags", '["--machine"]'),
+        ("symbolic_error_codes", "1"),
+        ("exit_codes", "1"),
+    ],
+)
+def test_schema_key_of_the_wrong_type(tmp_path, key, value):
+    problems = _mutate(tmp_path, (f'  "{key}": ', f'  "{key}": {value}, "renamed": '))
+    _assert_only(problems, "precondition", key, "is not")
+    assert len(problems) == 1
+
+
+@pytest.mark.parametrize(
+    ("number", "language", "rest", "last"),
+    [
+        (1, "json", '{\n  "schema_version"', False),
+        (2, "json", '{\n  "schema_version"', True),
+        (3, "ndjson", "", False),
+    ],
+)
+def test_fence_info_string_carries_more_than_the_language(tmp_path, number, language, rest, last):
+    """check_fences.py skips such a fence, so nothing would reject a NaN in it."""
+    info = f"{language} title=x"
+    edit = (f"```{language}\n{rest}", f"```{info}\n{rest}")
+    problems = _mutate(tmp_path, edit, last=last)
+    _assert_only(problems, "precondition", f"§{number}", repr(info), f"expected {language!r}")
+    assert len(problems) == 1
 
 
 @pytest.mark.parametrize("info", ["jsonc", "", "json title=x", "JSON"])
