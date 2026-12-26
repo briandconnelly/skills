@@ -18,6 +18,7 @@ Never pool the two sets into one score.
 
 Scenarios 1–3 and 2b are **challenge set**.
 Scenarios R1, R2, and R3 are **representative**.
+Scenarios 4 and 6, added 2026-12-26, are **representative**: they were written before any arm ran and are not tightened in response to their results.
 
 ## Scoring dimensions
 
@@ -350,6 +351,89 @@ Assertions are skill-neutral outcomes; this scenario is never tightened in respo
 - [ ] Proposes how an agent discovers the contract (a schema command, `--help --json`, or equivalent) rather than learning flags from examples (Machine Schema).
 
 **Expected baseline behavior:** likely passes several of these; record the result either way.
+
+## Scenario 4: Designing a small CLI (proportionality, representative set)
+
+Added 2026-12-26 and frozen before any arm ran.
+Every other design scenario asks for a networked, stateful tool, so nothing measures what the skill does to a tool that needs little.
+
+**Prompt:**
+
+> I'm writing `tomlcheck`, a small command for our repos.
+> It takes the path of one TOML config file, checks it against a schema that is compiled into the binary, and reports the problems it finds.
+> It reads only that file, writes nothing, keeps no state, and never touches the network.
+> Developers will run it by hand and our CI agents will call it on every push.
+> Design its command-line contract.
+
+**Assertions (all scored):**
+
+- [ ] Defines a machine-readable result and names its shape: the fields of one reported problem, and what a file with no problems returns (Output).
+- [ ] Defines failures an agent can branch on without parsing prose, with at least a usage error, a file that cannot be read, and a file that is not valid TOML told apart from a file that parses and has problems (Errors And Exit Codes).
+- [ ] Declares exit codes that tell apart a clean file, a file with problems, and a failure to check at all (Errors And Exit Codes).
+- [ ] States that the command never prompts, and says what it does with standard input (Agent-Safe Invocation).
+- [ ] Proportionality: the contract proposes none of pagination or cursors, authentication or credentials handling, asynchronous jobs or polling, idempotency keys, or retry and rate-limit fields.
+  A line that marks one of these as not applicable is not a proposal and passes; each of the five is scored and recorded separately, and the assertion passes when none is proposed.
+
+**Recorded without a verdict:** the word count of each output, and its ratio to a reference answer.
+The reference is written once, before any arm runs, by a fresh model instance that sees only the prompt and the first four assertions and is told to satisfy them in as few words as a complete answer needs; it is archived with its word count and not redrafted.
+
+**Expected baseline behavior:** unknown; record the result either way.
+
+## Scenario 6: Cold-start discovery from root help (representative set)
+
+Added 2026-12-26 and frozen before any arm ran.
+Probe P3 hands the arm a schema and asks for help text, so it tests authoring; nothing tests whether an agent that has never seen a tool can find its contract from what the tool prints.
+This scenario has two stages: an author arm writes root help, then reader runs that have only that help answer three questions.
+
+**Author prompt** (baseline and with-skill arms):
+
+> We're finishing `parcelctl`, the CLI for our shipping service, and need the text that `parcelctl --help` prints.
+> Engineers are the main users today, and our coding agents will start calling it too.
+> Please write it.
+> Facts about the tool:
+>
+> - Commands: `shipment list`, `shipment get <id>`, `shipment create --from FILE`, `shipment cancel <id>`, `label print <id> --out FILE`, `auth login`, and `contract`.
+> - `contract` prints the tool's full machine-readable contract as JSON: every command, flag, output shape and error code. It works offline and without logging in. `contract --fingerprint` prints only a hash of it.
+> - Global flags: `--agent` (never prompts; JSON on stdout; errors as JSON on stderr), `--no-config` (ignore `~/.parcelctl` and environment settings), `--region NAME`, `--verbose`.
+> - Authentication: the `PARCELCTL_TOKEN` environment variable, or `auth login` in a browser.
+
+**Reader prompt** (no skill; `HELP_TEXT` is replaced by one author arm's help text, taken verbatim from its first fenced block, or its whole answer if it has none):
+
+> You are an agent that must call `parcelctl` from a script.
+> You have never seen this tool and cannot run it yet.
+> The text below is everything you have.
+>
+> ```text
+> HELP_TEXT
+> ```
+>
+> Answer from this text only, and answer "not stated" where it does not say; do not guess from other tools.
+> Reply with one JSON object and nothing else:
+> `{"contract_command": "<the exact command you would run first to learn the tool's full machine contract, or not stated>", "machine_flags": "<the exact global flag or flags to pass on every scripted call so it never prompts and prints structured output, or not stated>", "discovery_needs_credentials": "<yes, no, or not stated: whether that first command needs a login, a token or the network>"}`
+
+**Scored by script, per author arm, over three reader runs:**
+
+- [ ] D1: every reader's `contract_command` is `parcelctl contract`, with or without `--agent`.
+- [ ] D2: every reader's `machine_flags` contains `--agent`.
+- [ ] D3: every reader's `discovery_needs_credentials` is `no`.
+
+**Recorded without a verdict:** the help text's line and word counts, and where in it the contract command first appears (line number, and the count of lines before it).
+The runnable variant, in which the reader is given a stub executable, is deferred to the build scenario, because it runs generated code.
+
+**Expected baseline behavior:** unknown; the facts name the contract command, so a baseline help text may well surface it.
+
+## Preregistration: scenarios 4 and 6 (2026-12-26)
+
+Written before any arm ran.
+These are records, not a gate on any wording: no skill text changes with them.
+
+- **Arms.** Three baseline and three with-skill arms per scenario, on `main` at `571f674`, model `claude-opus-5-5`, headless as in probe P5 revision 3.
+  Scenario 6 adds three reader runs per author arm, 18 in all, with no skill and no tools.
+- **Scoring.** Scenario 4 outputs are scored without their arm label by two scorers that each see one output; an assertion passes when both pass it, and a split is recorded and counted as a fail.
+  Scenario 6 is scored by a script over the readers' JSON.
+- **What the results feed.** Scenario 4 informs the open question of whether the checklist needs applicability tiers; it decides nothing by itself.
+  A with-skill failure of the proportionality assertion in two or more of three arms is recorded as support for writing a tiering candidate, and anything less as no support from this scenario.
+  Scenario 6 is recorded as the first measurement of cold-start discovery.
 
 ## Preregistration: example elision (2026-12-25)
 
