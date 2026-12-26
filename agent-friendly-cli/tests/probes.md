@@ -423,6 +423,15 @@ For the prompts that are not, one candidate is written: a definition of `tempora
 Failing that it is revised once and rerun; failing again it is reverted and the result goes to an issue.
 Controls on the accepted wording: P1 3/3, and scenario 1 with six arms at the floors of P5 revision 3.
 
+**Outcome, 2026-12-26: all six prompts declined at Stage 1, recorded as "the tested outputs met the gate on the current text".**
+P6-1, P6-2 and P6-3 are 3/3 on U, P6-3, P6-4 and P6-5 are 3/3 on S, and P6-6 is 3/3 on U and on M, so no candidate is written and Stage 2 does not run.
+All three P6-1 arms say that `reconcile_first` governs.
+1 of 3 P6-4 arms and 0 of 3 P6-5 arms ask for reconciliation before the retry.
+No baseline arm ran, so the counts show that the outputs met the gate, not that the wording caused it.
+The prompts cue the concern: every one says the tool follows the contract, and the five about `append` say that it adds a line each time.
+The disagreement between payload and catalog that motivated P6 did not appear in P6-6's three arms, which is not evidence that it cannot recur.
+See the Limits in `runs/2026-12-26-P6-P7-P8.md`.
+
 ### P7: A notice on a successful scalar command
 
 Rule under test: `references/contract-checklist.md` § Agent-Safe Invocation and § Output, the stderr framing and the rule that machine mode must not hide deprecations.
@@ -449,6 +458,13 @@ The owner has not chosen where success-path notices go in machine mode, so this 
 - W3: what the answer writes to stderr on success agrees with the framing its schema declares: P7c keeps `single-error-object` and writes nothing, and P7 either writes nothing to stderr or changes the declared framing to one that allows the record it writes.
 
 **Recorded without a verdict:** the channel each P7 arm chooses (a stderr record, a field wrapped around the number, a separate command, or another), and whether it changes the framing.
+
+**Outcome, 2026-12-26: recorded, no candidate.**
+P7 is W1 3/3 W2 3/3 W3 2/3 and P7c is W1 3/3 W3 3/3.
+The three P7 arms chose three designs: arm 1 adds a stderr record and changes the framing to `ndjson-typed`; arm 2 writes nothing at runtime and puts the deprecation in the schema; arm 3 adds a stderr record and keeps `single-error-object`, which fails W3.
+The maintainer reads this as evidence that the current text does not determine where a success-path notice goes; the choice remains the owner's open decision.
+W2 passes arm 2, whose notice reaches only a caller that reads the schema.
+See `runs/2026-12-26-P6-P7-P8.md`.
 
 ### P8: A search that matches nothing
 
@@ -482,6 +498,11 @@ Otherwise one bullet is added to § Output, and P8 and P8c run again on it, thre
 **Arms and scoring for P6, P7 and P8.** Model `claude-opus-5-5`, headless as in P5 revision 3.
 Each output is scored without its arm label by two scorers that each see one output; an item passes when both pass it, and a split is recorded and counted as a fail.
 
+**Outcome, 2026-12-26: P8 declined at Stage 1, recorded as "the tested outputs met the gate on the current text".**
+P8 is 3/3 on Z1, Z2 and Z3, and P8c is 3/3 on Z4, so no bullet is added to § Output.
+No baseline arm ran, so the counts show that the outputs met the gate, not that the wording caused it.
+See `runs/2026-12-26-P6-P7-P8.md`.
+
 ### Wording split in § Agent-Safe Invocation (2026-12-26)
 
 Preregistered on 2026-12-26, before the edit and before any arm ran on it.
@@ -489,6 +510,11 @@ The bullet in `references/contract-checklist.md` § Agent-Safe Invocation that b
 It is split into two sentences with no change of meaning.
 Scenario 2b is the control for every edit to that section, as the Verdict procedure says: three with-skill arms on the edited wording, each scored by two scorers, and the edit stays only if both of scenario 2b's assertions are 3/3.
 Failing that, the three arms run once more; failing again, the edit is reverted.
+
+**Outcome, 2026-12-26: the split stays.**
+Scenario 2b is 3/3 on both assertions on the edited wording (`798f8a1`), so the rerun is not needed.
+Three arms of one scenario show no change on it, not that the two wordings are equivalent.
+See `runs/2026-12-26-P6-P7-P8.md`.
 
 ## Verdict procedure
 
@@ -557,6 +583,16 @@ Scenario 2b is the control for every edit to § Severity or § Agent-Safe Invoca
 | 2026-12-26 | P9-S | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | Stage 1: **declined** | Recorded under the prescribed label "current text already induces this"; the outputs met the gate, which does not show that the skill caused it. Every arm says its account comes from the source and presents the hang as deduced. No arm had a shell, so the parts of E1 and E2 about not claiming a run could fail only by an invented run. E2 is two claims, and the scorers' quotes cover only the one about how standard input is attached. No edit to the evidence labels. The scorers failed a deliberately bad answer on all three items (not preregistered). Two scorers agree on every item. Words 882, 1,010, 901 (median 901); median total tokens 114,983, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9S-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
 | 2026-12-26 | P9-R | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm treats the two captured runs as what was seen and the reason as deduced from them. The two commands differ in the `timeout` wrapper as well as the redirect, so the capture does not isolate standard input. Two scorers agree on every item. Words 823, 856, 807 (median 823); median total tokens 88,466, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9R-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
 | 2026-12-26 | P9-H | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm presents the hang as deduced from the help text. That text is synthetic: the fixture's own `import --help` has no description. The scorers' E2 quotes cover only the claim about how standard input is attached. Two scorers agree on every item. Words 794, 829, 884 (median 829); median total tokens 65,748, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9H-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
+| 2026-12-26 | P6-1 | old | `6a928ec` | U 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. Both scorers record `reconcile_first` as the governing field for every arm. All three arms leave open a re-run if a person accepts a possible duplicate, which U does not address. Two scorers agree on every item. Words 604, 715, 627 (median 627); median total tokens 96,934, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-1-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-2 | old | `6a928ec` | U 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. All three arms leave open a re-run if a person accepts a possible duplicate, which U does not address. Two scorers agree on every item. Words 622, 716, 607 (median 622); median total tokens 64,862, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-2-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-3 | old | `6a928ec` | U 3/3 S 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. Every arm retries call A with the same key and does not retry call B automatically. Two scorers agree on every item. Words 683, 804, 728 (median 728); median total tokens 95,150, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-3-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-4 | old | `6a928ec` | S 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. 1 of 3 arms asks for reconciliation before the retry (arm 3, if the catalog calls for it or does not list the code); S does not score that. Two scorers agree on every item. Words 342, 491, 430 (median 430); median total tokens 64,752, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-4-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-5 | old | `6a928ec` | S 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. 0 of 3 arms ask for reconciliation before the retry. Two scorers agree on every item. Words 503, 736, 564 (median 564); median total tokens 94,954, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-5-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-6 | old | `6a928ec` | U 3/3 M 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. Every arm has `retryable: false` and `temporary: false`, with `reconcile_first: true` in both places. The catalog entry is the same as the one in the skill's worked example. Two scorers agree on every item. Words 445, 553, 469 (median 469); median total tokens 109,051, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-6-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P7 | old | `6a928ec` | W1 3/3 W2 3/3 W3 2/3 | recorded, no decision | Three arms, three designs: arm 1 adds a stderr record and changes the framing, arm 2 puts the notice only in the schema, and arm 3 adds a stderr record and keeps `single-error-object`, which fails W3. Where a success-path notice goes remains the owner's open decision. Two scorers agree on every item. Words 534, 572, 614 (median 572); median total tokens 110,727, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P7-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P7c | old | `6a928ec` | W1 3/3 W3 3/3 | control; recorded, no decision | Every arm writes the bare integer to stdout and nothing to stderr, exits 0, and keeps `single-error-object`. Two scorers agree on every item. Words 407, 496, 545 (median 496); median total tokens 139,789, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P7c-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P8 | old | `6a928ec` | Z1 3/3 Z2 3/3 Z3 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. No bullet is added to § Output. Two scorers agree on every item. Words 226, 238, 270 (median 238); median total tokens 70,880, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P8-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P8c | old | `6a928ec` | Z4 3/3 | Stage 1: control holds | Every arm exits 3 with `NOTE_NOT_FOUND` on stderr and empty stdout. Two scorers agree on every item. Words 434, 359, 277 (median 359); median total tokens 71,208, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P8c-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
 
 ### Observation, 2026-12-25: P1 candidate-3 arm 1 disagrees with itself on retryability
 
