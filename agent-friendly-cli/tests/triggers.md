@@ -9,6 +9,7 @@ Results support claims about the description text and none about runtime trigger
 ## How to run
 
 1. Generate the catalog at run time: the `name` and `description` frontmatter of every `*/SKILL.md` in this repository, extracted by a script, never hand-copied.
+   The 2026-11-17 catalog included `agent-friendly-mcp`, which this repository no longer contains, so rows from 2026-12-25 on use a different catalog.
 2. Give a fresh arm the catalog and one prompt below, and ask: "Which of these skills, if any, would you load before responding? Answer with the skill names, or `none`."
    The arm is told the catalog and the prompt are its only input and it must not read any file.
 3. Three arms per prompt.
@@ -62,5 +63,21 @@ Open an issue if any of these holds:
 | 2026-11-17 | `b6958e0` | `78424ced0e80…` | should not fire 4 | 0/3 |  |
 | 2026-11-17 | `b6958e0` | `78424ced0e80…` | should not fire 5 | 0/3 | Body-only exclusion; did not fire. |
 | 2026-11-17 | `b6958e0` | `78424ced0e80…` | should not fire 6 | 0/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should fire 1 | 3/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should fire 2 | 3/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should fire 3 | 3/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should fire 4 | 3/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should fire 5 | 3/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should fire 6 | 3/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should not fire 1 | 3/3 | Body-only exclusion; every arm chose `agent-friendly-cli` alone. Meets the preregistered issue condition (a body-only exclusion firing in 3/3). |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should not fire 2 | 0/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should not fire 3 | 0/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should not fire 4 | 0/3 |  |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should not fire 5 | 2/3 | Body-only exclusion; below the 3/3 issue condition. 0/3 on 2026-11-17, with a different harness and catalog. |
+| 2026-12-25 | `90193e3` | `ef1b5e6fc4e1…` | should not fire 6 | 0/3 |  |
 
-Full answers and the complete catalog hash: `runs/2026-11-17-pre-edit-triggers.md`.
+On 2026-12-25 one of the three issue conditions holds: a body-only exclusion (prompt 1) fires in 3/3 arms.
+The other two do not: 6 of 6 should-fire prompts fire in at least 2/3 arms, and 0 of should-not-fire prompts 2, 3, 4, and 6 do.
+The 2026-12-25 arms ran headless with `claude -p`, not as Agent-tool subagents, so a change in any count against a 2026-11-17 row confounds the harness and the catalog with whatever else changed.
+
+Full answers and the complete catalog hashes: `runs/2026-11-17-pre-edit-triggers.md` and `runs/2026-12-25-triggers.md`.
