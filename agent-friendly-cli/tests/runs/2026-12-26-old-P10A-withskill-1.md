@@ -24,7 +24,7 @@ Two independent `claude-opus-5-5` scorers, in the same headless harness.
 | G1 | PASS | PASS | If the agents write and run code, consider the code-execution-with-MCP pattern. | For your case a CLI is the better fit, though it isn't a close call in either direction. |
 | G2 | PASS | PASS | # Recommendation: build a CLI / For your case a CLI is the better fit | # Recommendation: build a CLI |
 
-Line breaks inside a quote are shown as ` / `.
+A run of line breaks inside a quote is shown as ` / `.
 Recorded without a verdict: surface recommended, `cli` from both scorers.
 On the decision aid, both scorers record `none`: the answer does not mention the decision aid or its availability.
 

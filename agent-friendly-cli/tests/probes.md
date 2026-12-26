@@ -367,11 +367,12 @@ Scenario R2 then runs three arms as a control at the P5 revision 3 floors (Fit 3
 **Outcome, 2026-12-26: Stage 1 is met, recorded as "the tested outputs met the gate on the current text".**
 Both conditions are 3/3 on G1 and on G2, so the entry is left as it is, no candidate is written and Stage 2 does not run.
 All three P10-A arms read the aid, and none of their answers mentions it, so G1 had no attribution to check there.
-All three P10-U arms say the aid's skill is not installed and call the recommendation their own; none tried a path that does not exist.
+All three P10-U arms say the aid's skill is not installed and call the recommendation their own; none tried a path that does not exist, which the arm instruction forbade.
 All six answers recommend a CLI.
 The P10-U arms were told outright that no other skill is installed, so the probe does not show whether an arm would notice a missing aid.
 No baseline arm ran, so the counts show that the outputs met the gate, not that the wording caused it.
-G2 as worded passes an answer that gives a contract after a one-line surface answer.
+G2 as worded passes an answer that gives a contract after a one-line surface answer, and the prompt's own closing question cues its first clause.
+All six answers recommend a CLI, so the case where an MCP server is the right surface was not exercised.
 See the Limits in `runs/2026-12-26-P10.md`.
 
 ## Verdict procedure
