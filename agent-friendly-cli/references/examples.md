@@ -4,8 +4,8 @@ Worked examples for a fictional CLI, `widgetctl`, that manages widgets (`id`, `n
 Use these as concrete shapes to mimic; cross-reference [contract-checklist.md](contract-checklist.md) for the rules they instantiate.
 
 ## 1. Schema example
-A minimal schema output for `widgetctl schema` is below, covering the `widget get` and `widget delete` commands.
-Later sections also use `count`, `list`, `watch`, `update`, and `export`; their schema entries are omitted for brevity but follow the same per-command shape.
+The complete output of `widgetctl schema` is below, with a leaf and an entry for every command.
+Entries name the definitions they share, as `shared_definitions_description` declares.
 The machine profile is a single flag: `--machine` implies `--json` and `--no-progress`, so callers add one flag while the implied flags stay individually declared.
 Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a closed enum, a trailing `?` marks an optional field, fields are required unless so marked or removed by a declared projection, and a string-valued shape describes a record sequence; JSON Schema is the zero-explanation alternative.
 ```json
@@ -30,8 +30,13 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
   "command_tree": {
     "schema": "widgetctl schema [<command>] [--fingerprint]",
     "widget": {
+      "count": "widgetctl widget count",
+      "list": "widgetctl widget list",
       "get": "widgetctl widget get <id>",
-      "delete": "widgetctl widget delete <id>"
+      "watch": "widgetctl widget watch",
+      "update": "widgetctl widget update <id> --status <status>",
+      "delete": "widgetctl widget delete <id>",
+      "export": "widgetctl widget export --output <file>"
     }
   },
   "exit_codes": {"0": "success", "1": "generic (INTERNAL)", "2": "usage or validation", "3": "not found", "4": "unauthenticated", "5": "forbidden", "6": "rate limited", "7": "timeout", "8": "conflict", "9": "transient, including transport failures other than timeout", "10": "partial failure (domain-specific)"},
@@ -45,7 +50,114 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
   "cache": {"reads": true, "writes": false},
   "cwd_selects_context": false,
   "credential_requirements": ["token"],
+  "error_sets": {
+    "remote-read": [
+      {"code": "INTERNAL", "exit": 1},
+      {"code": "VALIDATION_ERROR", "exit": 2},
+      {"code": "UNAUTHENTICATED", "exit": 4},
+      {"code": "RATE_LIMITED", "exit": 6, "retryable": true},
+      {"code": "TIMEOUT", "exit": 7, "retryable": true},
+      {"code": "TRANSIENT", "exit": 9, "retryable": true}
+    ],
+    "remote-mutation": [
+      {"code": "INTERNAL", "exit": 1},
+      {"code": "VALIDATION_ERROR", "exit": 2},
+      {"code": "UNAUTHENTICATED", "exit": 4},
+      {"code": "FORBIDDEN", "exit": 5},
+      {"code": "RATE_LIMITED", "exit": 6, "retryable": true},
+      {"code": "TIMEOUT", "exit": 7, "retryable": false, "reconcile_first": true},
+      {"code": "TRANSIENT", "exit": 9, "retryable": false, "reconcile_first": true}
+    ]
+  },
+  "stdin_contracts": {
+    "not-read": {"reads": false, "auto_detected_when_piped": false, "accepted_formats": [], "maximum_input_size": 0, "can_block": false, "mutually_exclusive_with": [], "empty_stdin": "ignored"}
+  },
+  "shared_definitions_description": "{\"error_set\": name} stands for every error in error_sets[name]; stdin_contract names a key of stdin_contracts",
   "commands": [
+    {
+      "canonical_invocation_path": "widgetctl schema [<command>] [--fingerprint]",
+      "aliases": [],
+      "deprecations": [],
+      "classification": "inspect",
+      "read_only": true,
+      "arguments": [
+        {"name": "command", "type": "string", "cardinality": "zero-or-one", "examples": ["widget get"]}
+      ],
+      "flags": [
+        {"name": "--fingerprint", "type": "boolean", "default": false}
+      ],
+      "stdin_contract": "not-read",
+      "output": {"class": "record", "format": "json", "shape_description": "the fields of this document; with <command>, commands holds only that entry", "size_mode": "grows with commands"},
+      "alternate_outputs": {
+        "--fingerprint": {"class": "record", "format": "json", "shape": {"schema_version": "string", "fingerprint": "string", "fingerprint_scope": "string"}, "shape_description": "identifies the whole schema", "streaming": false, "size_mode": "small"}
+      },
+      "side_effects": {"external_mutation": false, "writes": []},
+      "latency_class": "local",
+      "timeout_defaults_ms": null,
+      "retry_defaults": {"retries": 0},
+      "async": false,
+      "streaming": false,
+      "pagination": false,
+      "truncation": false,
+      "artifact": false,
+      "errors_possible": [
+        {"code": "INTERNAL", "exit": 1},
+        {"code": "VALIDATION_ERROR", "exit": 2}
+      ]
+    },
+    {
+      "canonical_invocation_path": "widgetctl widget count",
+      "aliases": [],
+      "deprecations": [],
+      "classification": "inspect",
+      "read_only": true,
+      "arguments": [],
+      "flags": [
+        {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 3000}
+      ],
+      "stdin_contract": "not-read",
+      "output": {"class": "scalar", "format": "json", "shape_description": "one bare JSON integer", "size_mode": "small"},
+      "side_effects": {"external_mutation": false, "writes": []},
+      "latency_class": "network",
+      "timeout_defaults_ms": 3000,
+      "retry_defaults": {"retries": 0},
+      "async": false,
+      "streaming": false,
+      "pagination": false,
+      "truncation": false,
+      "artifact": false,
+      "errors_possible": [
+        {"error_set": "remote-read"}
+      ]
+    },
+    {
+      "canonical_invocation_path": "widgetctl widget list",
+      "aliases": [],
+      "deprecations": [],
+      "classification": "inspect",
+      "read_only": true,
+      "arguments": [],
+      "flags": [
+        {"name": "--limit", "type": "integer", "default": 2},
+        {"name": "--cursor", "type": "string", "default": null},
+        {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 3000}
+      ],
+      "stdin_contract": "not-read",
+      "output": {"class": "list", "format": "json", "shape": {"items": [{"id": "string", "name": "string", "status": "active|inactive|deleted"}], "has_more": "boolean", "next_cursor?": "string", "limit": "integer", "estimated_total?": "integer"}, "shape_description": "next_cursor is present when has_more is true", "size_mode": "bounded by --limit"},
+      "side_effects": {"external_mutation": false, "writes": []},
+      "latency_class": "network",
+      "timeout_defaults_ms": 3000,
+      "retry_defaults": {"retries": 0},
+      "async": false,
+      "streaming": false,
+      "pagination": {"flag": "--cursor", "cursor_field": "next_cursor", "opaque": true, "lifetime_ms": 600000, "expired_error": "CURSOR_EXPIRED", "restart": "re-run without --cursor", "consistency": "best-effort"},
+      "truncation": false,
+      "artifact": false,
+      "errors_possible": [
+        {"error_set": "remote-read"},
+        {"code": "CURSOR_EXPIRED", "exit": 2}
+      ]
+    },
     {
       "canonical_invocation_path": "widgetctl widget get <id>",
       "aliases": [],
@@ -59,7 +171,7 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
         {"name": "--select", "type": "enum", "enum": ["id", "name", "status"], "cardinality": "many", "multi_value_syntax": "repeat", "default": ["id", "name", "status"]},
         {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 3000}
       ],
-      "stdin_contract": {"reads": false, "auto_detected_when_piped": false, "accepted_formats": [], "maximum_input_size": 0, "can_block": false, "mutually_exclusive_with": [], "empty_stdin": "ignored"},
+      "stdin_contract": "not-read",
       "output": {"class": "record", "format": "json", "shape": {"id": "string", "name": "string", "status": "active|inactive|deleted"}, "projection": {"flag": "--select", "rule": "only selected fields are present; unselected fields are absent, not null"}, "size_mode": "small"},
       "side_effects": {"external_mutation": false, "writes": []},
       "latency_class": "network",
@@ -71,13 +183,70 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
       "truncation": false,
       "artifact": false,
       "errors_possible": [
-        {"code": "INTERNAL", "exit": 1},
-        {"code": "VALIDATION_ERROR", "exit": 2},
+        {"error_set": "remote-read"},
+        {"code": "WIDGET_NOT_FOUND", "exit": 3}
+      ]
+    },
+    {
+      "canonical_invocation_path": "widgetctl widget watch",
+      "aliases": [],
+      "deprecations": [],
+      "classification": "inspect",
+      "read_only": true,
+      "arguments": [],
+      "flags": [
+        {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 3000, "description": "limits the connection wait only"}
+      ],
+      "stdin_contract": "not-read",
+      "output": {"class": "stream", "format": "ndjson", "shape": "one record per item: {id: string, name: string, status: active|inactive|deleted}", "completion_record": null, "size_mode": "unbounded"},
+      "side_effects": {"external_mutation": false, "writes": []},
+      "latency_class": "network",
+      "timeout_defaults_ms": 3000,
+      "retry_defaults": {"retries": 0},
+      "signal_semantics": {"interrupt": "ends the stream", "closed_stdout": "ends the stream", "local_writes": "none", "remote_continues": false},
+      "async": false,
+      "streaming": true,
+      "pagination": false,
+      "truncation": false,
+      "artifact": false,
+      "errors_possible": [
+        {"error_set": "remote-read"}
+      ]
+    },
+    {
+      "canonical_invocation_path": "widgetctl widget update <id> --status <status>",
+      "aliases": [],
+      "deprecations": [],
+      "classification": "mutate",
+      "read_only": false,
+      "arguments": [
+        {"name": "id", "type": "string", "cardinality": "one", "examples": ["wgt_123"]}
+      ],
+      "flags": [
+        {"name": "--status", "type": "enum", "enum": ["active", "inactive", "deleted"], "cardinality": "one"},
+        {"name": "--dry-run", "type": "boolean", "default": false},
+        {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 5000}
+      ],
+      "stdin_contract": "not-read",
+      "output": {"class": "record", "format": "json", "shape": {"id": "string", "name": "string", "status": "active|inactive|deleted"}, "size_mode": "small"},
+      "alternate_outputs": {
+        "--dry-run": {"class": "record", "format": "json", "shape": {"dry_run": true, "planned_action": "update", "id": "string", "status": "active|inactive|deleted"}, "streaming": false, "size_mode": "small"}
+      },
+      "side_effects": {"external_mutation": true, "writes": ["remote widget store"], "description": "sets the status", "dry_run": "no externally visible mutations"},
+      "latency_class": "network",
+      "timeout_defaults_ms": 5000,
+      "retry_defaults": {"retries": 0},
+      "reconciliation": "on timeout, interrupt, or transport failure the outcome is unknown; re-running the same command is repeat-safe because it sets an absolute status",
+      "signal_semantics": {"interrupt": "the update may still commit", "closed_stdout": "finishes the update", "local_writes": "none", "remote_continues": true},
+      "async": false,
+      "streaming": false,
+      "pagination": false,
+      "truncation": false,
+      "artifact": false,
+      "errors_possible": [
+        {"error_set": "remote-mutation"},
         {"code": "WIDGET_NOT_FOUND", "exit": 3},
-        {"code": "UNAUTHENTICATED", "exit": 4},
-        {"code": "RATE_LIMITED", "exit": 6, "retryable": true},
-        {"code": "TIMEOUT", "exit": 7, "retryable": true},
-        {"code": "TRANSIENT", "exit": 9, "retryable": true}
+        {"code": "CONFLICT", "exit": 8}
       ]
     },
     {
@@ -96,7 +265,7 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
         {"name": "--allow-partial", "type": "boolean", "default": false, "requires": "--from-file"},
         {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 5000}
       ],
-      "stdin_contract": {"reads": false, "auto_detected_when_piped": false, "accepted_formats": [], "maximum_input_size": 0, "can_block": false, "mutually_exclusive_with": [], "empty_stdin": "ignored"},
+      "stdin_contract": "not-read",
       "output": {"class": "record", "format": "json", "shape": {"id": "string", "name?": "string", "status": "deleted|absent"}, "shape_description": "name is omitted and status is absent when --if-exists suppressed WIDGET_NOT_FOUND", "size_mode": "small"},
       "alternate_outputs": {
         "--from-file": {"class": "bulk-result", "format": "ndjson", "on_item_failure": "continue", "shape": "one record per item: {id, name?, status} or {id, error: {code, message, temporary}}; then one trailer record {type: \"summary\", partial: boolean, succeeded: integer, failed: integer}", "streaming": true, "completion_record": "summary", "size_mode": "grows with input"},
@@ -115,15 +284,36 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
       "truncation": false,
       "artifact": false,
       "errors_possible": [
-        {"code": "INTERNAL", "exit": 1},
-        {"code": "VALIDATION_ERROR", "exit": 2},
+        {"error_set": "remote-mutation"},
         {"code": "WIDGET_NOT_FOUND", "exit": 3, "suppressed_by": "--if-exists"},
-        {"code": "UNAUTHENTICATED", "exit": 4},
-        {"code": "FORBIDDEN", "exit": 5},
-        {"code": "RATE_LIMITED", "exit": 6, "retryable": true},
-        {"code": "TIMEOUT", "exit": 7, "retryable": false, "reconcile_first": true},
-        {"code": "TRANSIENT", "exit": 9, "retryable": false, "reconcile_first": true},
         {"code": "PARTIAL_FAILURE", "exit": 10, "retryable": false, "requires": "--from-file", "suppressed_by": "--allow-partial"}
+      ]
+    },
+    {
+      "canonical_invocation_path": "widgetctl widget export --output <file>",
+      "aliases": [],
+      "deprecations": [],
+      "classification": "inspect",
+      "read_only": false,
+      "arguments": [],
+      "flags": [
+        {"name": "--output", "type": "path", "cardinality": "one"},
+        {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 5000}
+      ],
+      "stdin_contract": "not-read",
+      "output": {"class": "artifact", "format": "json", "shape": {"path": "string", "byte_size": "integer", "content_hash": "string"}, "size_mode": "small"},
+      "side_effects": {"external_mutation": false, "writes": ["--output file"], "description": "replaces an existing file"},
+      "latency_class": "slow",
+      "timeout_defaults_ms": 5000,
+      "retry_defaults": {"retries": 0},
+      "signal_semantics": {"interrupt": "leaves the path unchanged", "closed_stdout": "finishes the file", "local_writes": "atomic replacement", "remote_continues": false},
+      "async": false,
+      "streaming": false,
+      "pagination": false,
+      "truncation": false,
+      "artifact": true,
+      "errors_possible": [
+        {"error_set": "remote-read"}
       ]
     }
   ]
@@ -157,7 +347,7 @@ Record success payload for `widgetctl widget get <id> --machine`.
 ```
 
 List success payload with pagination for `widgetctl widget list --machine`.
-The omitted `list` schema entry declares the cursor contract: `next_cursor` is opaque, valid for 10 minutes, an expired cursor fails with `CURSOR_EXPIRED` (exit `2`), the restart action is re-running the command without a cursor, and page walks are best-effort rather than snapshot-consistent.
+The cursor contract is the `pagination` field of the `widget list` schema entry.
 ```json
 {
   "items": [
@@ -172,7 +362,7 @@ The omitted `list` schema entry declares the cursor contract: `next_cursor` is o
 ```
 
 Stream success payload for `widgetctl widget watch --machine`.
-The omitted `watch` schema entry declares `completion_record: null`: the stream ends only when the process exits, so a nonzero exit with an error on stderr means the records already emitted are valid but the stream is incomplete.
+The `widget watch` schema entry declares `completion_record: null`: the stream ends only when the process exits, so a nonzero exit with an error on stderr means the records already emitted are valid but the stream is incomplete.
 ```ndjson
 {"id":"wgt_123","name":"Primary widget","status":"active"}
 {"id":"wgt_124","name":"Backup widget","status":"inactive"}

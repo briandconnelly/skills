@@ -22,14 +22,8 @@ from typing import Any
 from check_fences import _EXTERNAL, _strip
 
 # Known gaps in the example. An entry that no longer applies is itself a violation.
-LEAF_WITHOUT_ENTRY = {"schema"}
-INVOKED_WITHOUT_LEAF = {
-    "widget count",
-    "widget list",
-    "widget watch",
-    "widget update",
-    "widget export",
-}
+LEAF_WITHOUT_ENTRY: set[str] = set()
+INVOKED_WITHOUT_LEAF: set[str] = set()
 
 _REQUIRED_KEYS = ("commands", "global_flags", "symbolic_error_codes", "exit_codes")
 _SECTION_LEVEL = 2
