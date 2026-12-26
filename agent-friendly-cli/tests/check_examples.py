@@ -173,6 +173,7 @@ def _check_fences(sections: dict[int, Doc]) -> list[str]:
     """§1 and §2 hold one json fence each, §4 holds only json, and every payload parses.
 
     §3 may hold other fences, but not a JSON object or array under another tag.
+    A json or ndjson fence carries nothing after its language, or check_fences skips it.
     """
     problems = [
         f"{sections[4].path}:{fence.line}: precondition: "
@@ -186,6 +187,13 @@ def _check_fences(sections: dict[int, Doc]) -> list[str]:
         for fence in sections[3].fences
         if fence.lang not in ("json", "ndjson") and _holds_payload(fence)
     ]
+    problems += [
+        f"{sections[number].path}:{fence.line}: precondition: "
+        f"§{number} fence is tagged {fence.info!r}, expected {fence.lang!r}"
+        for number in (1, 2, 3)
+        for fence in sections[number].fences
+        if fence.lang in ("json", "ndjson") and fence.info != fence.lang
+    ]
     for number, section in sections.items():
         where = f"{section.path}:{section.headings[0][0]}: precondition: §{number}"
         count = sum(fence.lang == "json" for fence in section.fences)
@@ -198,6 +206,17 @@ def _check_fences(sections: dict[int, Doc]) -> list[str]:
     return problems
 
 
+def _type_problem(key: str, value: Any) -> str | None:
+    """How the schema's `key` differs from the type the invariants read, if it does."""
+    if key == "exit_codes":
+        return None if isinstance(value, dict) else "is not an object"
+    if not isinstance(value, list):
+        return "is not a list"
+    if key != "symbolic_error_codes" and not all(isinstance(item, dict) for item in value):
+        return "is not a list of objects"
+    return None
+
+
 def _check_contents(sections: dict[int, Doc]) -> list[str]:
     """The schema keys and error payloads that the invariants read are there."""
     found: list[tuple[int, str]] = []
@@ -206,8 +225,11 @@ def _check_contents(sections: dict[int, Doc]) -> list[str]:
         if not isinstance(value, dict):
             found.append((line, f"§{number} json fence is not an object"))
         elif number == 1:
-            missing = [key for key in _REQUIRED_KEYS if not value.get(key)]
-            found += [(line, f"schema key {key} is missing or empty") for key in missing]
+            for key in _REQUIRED_KEYS:
+                if not value.get(key):
+                    found.append((line, f"schema key {key} is missing or empty"))
+                elif problem := _type_problem(key, value[key]):
+                    found.append((line, f"schema key {key} {problem}"))
     if not any(isinstance(value, dict) for _, value in _payloads(sections[4])):
         found.append((sections[4].headings[0][0], "§4 holds no error object"))
     if not any(True for _, value in _payloads(sections[3]) for _ in _nested_errors(value)):
@@ -270,7 +292,7 @@ def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
 def _check_profiles(section: Doc, schema: dict[str, Any]) -> list[str]:
     """Invariant 3: every flag a profile or an `implies` names is a global flag."""
     problems = []
-    declared = {flag.get("name") for flag in schema["global_flags"]}
+    declared = {flag["name"] for flag in schema["global_flags"] if flag.get("name")}
     sources = {profile: schema.get(profile) for profile in _PROFILES}
     for profile, flags in sources.items():
         if not flags:
@@ -438,8 +460,12 @@ class _Resolver:
 
 
 def _file_citations(source: Path, resolver: _Resolver) -> Iterator[Citation]:
-    last_link: Path | None = None
-    for sentence in _sentences(_parse(source)):
+    doc = _parse(source)
+    headings = {number for number, _, _ in doc.headings}
+    last_link: Path | None = None  # the last link so far under this heading
+    for sentence in _sentences(doc):
+        if sentence[0][0] in headings:
+            last_link = None
         linked: Path | None = None  # the last link so far in this sentence
         text = " ".join(piece for _, piece in sentence)
         lines = [number for number, piece in sentence for _ in range(len(piece) + 1)]
@@ -454,8 +480,11 @@ def _file_citations(source: Path, resolver: _Resolver) -> Iterator[Citation]:
             line = lines[event.start()]
             targets = [linked] if linked else [source, *([last_link] if last_link else [])]
             if event["first"]:
-                for number in filter(None, (event["first"], event["last"])):
-                    yield resolver.resolve(source, line, targets, number, "")
+                first, last = int(event["first"]), int(event["last"] or event["first"])
+                if first > last:
+                    yield Citation(source, line, event[0], None, "malformed citation")
+                for number in range(first, last + 1):
+                    yield resolver.resolve(source, line, targets, str(number), "")
             elif text[event.end() :][:1].isspace():
                 yield resolver.resolve(source, line, targets, "", text[event.end() :].lstrip())
             else:
