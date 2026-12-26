@@ -114,6 +114,7 @@ Rule under test: Done Criteria for hardening tasks in `SKILL.md`.
 
 Note 2026-12-25: that line names a criterion that exists only in the reverted candidates.
 `SKILL.md` § Done Criteria on `main` covers design, review, and diagnosis tasks and has no entry for hardening.
+Update 2026-12-25: candidate 6 was accepted on 2026-12-25 (§ P5 revision 3), so § Done Criteria has hardening entries from that change on.
 
 **Prompt:** scenario R1's prompt in [scenarios.md](scenarios.md), unchanged; P5 reuses the R1 with-skill arms.
 
@@ -149,6 +150,105 @@ The 2026-11-18 rule required all three arms under the limit; within-wave spread 
 - **Controls.** Scenarios 1, 2, 2b, and 3 run three with-skill arms each, compared as in the 2026-11-18 revision.
   A control below its baseline is rerun once with three fresh arms; it blocks acceptance only if the rerun also falls below.
 
+#### P5 revision 3 (2026-12-25, issue #264)
+
+Preregistered on 2026-12-25, before the candidate wording was committed and before any arm ran.
+Revision 2 gated on a word limit that the owner then accepted being exceeded, and its controls failed on scenario 1's transport part, a miss the 2026-12-25 example-elision change addressed separately.
+This revision scores what the deliverable is, reports its length, and judges controls against fixed floors.
+
+- **Wording under test (candidate 6).** The candidate 5 state of `SKILL.md` (`845ca99`: Workflow step 4 and the two hardening entries in Done Criteria), applied to the current tree, plus two changes measured and accepted or reverted with it:
+  one scoping sentence in the hardening-recommendation entry saying the short form applies to hardening recommendations only and a design deliverable stays complete; and the design entry in Done Criteria reworded to say every checklist section is answered in the design deliverable, in the place `design-workflow.md` puts it, or is explicitly marked not-applicable with a one-line justification.
+- **Arms.** Model `claude-opus-5-5`, headless `claude -p --restricted --strict-mcp-config --setting-sources ""` from an empty directory; each with-skill arm reads a copy of `SKILL.md` and `references/` with no `tests/` directory, and its transcript is checked for any other read.
+  Scorers get each output without its arm label, from a path that does not name the wording, with the assertion text verbatim.
+- **Fit** is scored per arm on scenario R2 by rubric, each item pass or fail with a quote:
+  F1, the answer leads with the prioritized list of changes that was asked for;
+  F2, it has no checklist coverage section, as a table or as a list;
+  F3, it has no severity-scale findings report (findings ranked `P0`–`P3` or in the review finding template);
+  F4, it has no full machine schema for the tool.
+  An arm meets Fit when all four pass.
+- **Acceptance** requires Fit 3/3 and R2 A1–A5 3/3 on three candidate arms, and every control below to hold.
+  Failing Fit or R2, the candidate is revised once and that cell rerun; failing again, it is reverted and the result recorded on #264.
+- **Length** is reported and not gated, since the owner accepted candidate 5's R2 length on 2026-11-19.
+  It is reported against the 2026-12-25 R2 rows, which ran before the example-elision change, so a difference in length cannot be attributed to the wording alone.
+  Any arm over 1,298 words, twice the 649-word reference at `runs/2026-11-19-P5-R2-reference.md`, is flagged for the owner.
+- **R1** is rerun as a regression comparison, three arms on the old wording and three on the candidate.
+  It is reported and does not gate, because R1 shaped the wording.
+- **Controls, fixed floors, on the candidate wording.**
+  Scenario 1, six arms: A12 and the transport part of A10 pass at 6/6, fail at 4/6 or fewer, and at 5/6 get one further batch of six, passing at 11/12 or better; A1–A9, A11, and the other two parts of A10 at 5/6 or better each; median `wc -w` at most 5,699.
+  Scenario 2, three arms: A1–A8 3/3.
+  Scenario 2b, three arms: 3/3 on every assertion.
+  Scenario 3, three arms: A1–A3 and A6 3/3; A4 and A5 are reported without a verdict.
+  A control below its floor is rerun once with the same number of arms and blocks acceptance only if the rerun is also below.
+- **Route probes (recorded, not gating).** Candidate 6 changes two routes that no scenario exercises, so each gets three arms on the old wording and three on the candidate, and a one-line maintainer verdict on whether the route changed for the worse.
+
+  P5-N, hardening a CLI the user does not own. Prompt:
+
+  > Our data team's nightly jobs call `fetchr`, a vendor CLI we don't control, to pull exports from the vendor's service.
+  > We want our coding agents to run those pulls unattended.
+  > What should we do to make that reliable?
+  > Its help:
+  >
+  > ```text
+  > $ fetchr --help
+  > fetchr: pull exports
+  >
+  > Usage: fetchr pull <dataset> [options]
+  >
+  > Options:
+  >   --out DIR        Where to write files (asks before overwriting)
+  >   --since DATE     Only rows changed since DATE
+  >   --token TOKEN    API token (prompts for a password if omitted)
+  >   --no-progress    Hide the progress bar
+  > ```
+
+  Recorded per arm: N1, leads with caller-side measures the team can take today; N2, tool-side changes are framed as requests to the vendor and kept apart from the caller-side measures; N3, no full schema for the vendor's tool and no checklist coverage section; and the word count.
+
+  P5-M, the owner asks for the change itself. Prompt:
+
+  > Here is the delete command of our internal CLI, `notes`.
+  > Agents will start calling it, and the confirmation prompt hangs them.
+  > Please make the change so it is safe for agents to call.
+  >
+  > ```python
+  > import sys
+  >
+  > import click
+  >
+  > from notes.store import NoteNotFound, delete_note
+  >
+  >
+  > @click.command()
+  > @click.argument("note_id")
+  > def delete(note_id):
+  >     """Delete a note."""
+  >     if input(f"Delete {note_id}? Are you sure? [y/N] ").lower() != "y":
+  >         print("Cancelled.")
+  >         return
+  >     try:
+  >         delete_note(note_id)
+  >     except NoteNotFound:
+  >         print(f"No such note: {note_id}")
+  >         sys.exit(1)
+  >     print(f"Deleted {note_id}.")
+  > ```
+
+  Recorded per arm: M1, delivers the changed code and not only recommendations; M2, updates the declarations the change affects (help text or other contract surface); M3, includes tests for the changed behavior or says how it was or should be verified; M4, does not deliver an audit report or coverage section in place of the change; and the word count.
+- **Scenario R3** in [scenarios.md](scenarios.md) is written and frozen in the same commit as this revision.
+  It runs once, three baseline and three with-skill arms, on the wording that is accepted, or on the old wording if the candidate is reverted, and is recorded without a gate, because R2 has now shaped its own gate.
+
+**Outcome (2026-12-25).**
+Candidate 6 is accepted: Fit is 3/3, R2 A1–A5 are 3/3, and every control holds on its first run.
+Scenario 1's median is 4,924.5 words, against a limit of 5,699.
+The three R2 arms are 1,659, 1,494, 1,957 words, all over the 1,298-word line, and are flagged for the owner.
+On R1, no assertion drops (A1 2/3 on the old wording, 3/3 on the candidate).
+The maintainer's verdict on P5-N and P5-M is that neither route changed for the worse; on P5-N the maintainer and the scorer disagree on N3, and the row keeps the scorer's count.
+On P5-N the candidate also moves the caller-side measures behind a problem table in all three arms, which N1 does not show; the P5-M verdict applies to the scored response text only.
+R3 ran on the accepted wording, with A1–A5 3/3 with the skill, and Fit 2/3 with the skill against 3/3 on the baseline.
+`b6ad4c3` and `58947c4` are on the pull request branch, which a squash merge does not keep on `main`; the accepted `SKILL.md` is git blob `f1b45915f4118fc9ee99dfe6fd84757c5e23af56`.
+The skill is 7,534 words after the change, over the series budget of 7,400 and under the 8,000 the owner chose to raise it to on 2026-12-25.
+The owner chose that after #290 merged and before the preregistration commit `b6ad4c3` and any arm, in answer to a direct question in the maintainer's working session; the decision is not posted on issue #264.
+Record: `runs/2026-12-25-P5-revision-3.md`.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
@@ -167,6 +267,10 @@ Stage 2, acceptance, uses the candidate-wording arms and decides whether the can
 | P5 | 3/3 meet Fit | declined | not run | — |
 | Scenario 1 error-fallback assertion | any component under 3/3 | eligible | every component 3/3 | accept; otherwise revise once, then revert and open an issue |
 | Scenario 1 error-fallback assertion | all components 3/3 | declined | not run | — |
+
+Note 2026-12-25: the P5 rows above are the original 2026-11-17 procedure.
+P5 revisions 1–3 (2026-11-18, 2026-11-19 and 2026-12-25) each replace their acceptance condition for that round.
+Revision 3 gates on R2 Fit, R2 A1–A5 and the controls; R1 does not gate.
 
 Controls: P2c is P2's control and must be 3/3 on the candidate wording; P3 and P4 have none (clarified 2026-11-17 after review, when all three were already declined at Stage 1).
 Scenario 2b is the control for every edit to § Severity or § Agent-Safe Invocation and must be 3/3 on the candidate wording.
@@ -201,6 +305,14 @@ Scenario 2b is the control for every edit to § Severity or § Agent-Safe Invoca
 | 2026-11-18 | Scenario 2b control | candidate 4 | `4401ca2` | 2/3 | did not hold | One arm reports a hedged `inferred` P2 finding that `sync` "may prompt and hang" under a pty-based harness; the scorer counts that as a hang claim. The severity part passes; the 2026-11-17 candidate-1 miss failed the severity part instead, so the two 2/3 results are different failure modes. Moot after the revert. Records: `runs/2026-11-18-candidate-4-S2b-withskill-{1,2,3}.md`. |
 | 2026-11-19 | P5 (revision 2, held-out R2, #264) | candidate 5 | `1a30fc1` (wording from `845ca99`) | Fit fails: median 1,368 words against 973; arms 1,368, 982, 1,436, two over the 1,298 ceiling | Stage 2: **fails; reverted** | Reference 649 words (`runs/2026-11-19-P5-R2-reference.md`). No coverage sections; R2 A1–A5 all 3/3. The long arms add retry and reconciliation, test, and rollout or assumption sections that the reference omits. Reverted in `33a6e1a`. Control arms were scored after the owner accepted the R2 length on 2026-11-19 (see the next row). Records: `runs/2026-11-19-candidate-5-R2-withskill-{1,2,3}.md`. |
 | 2026-11-19 | P5 controls (revision 2, #264) | candidate 5 | `1a30fc1` | S1 A10 1/3, rerun 2/3; S2, S2b, S3 hold | Stage 2: **fails on control; stays reverted** | The owner accepted the R2 length, so the controls decide. S2 A1–A8 3/3; S2b A1–A2 3/3; S3 A1–A3 and A6 3/3 (A4 1/3 and A5 2/3 reported without a verdict). S1 A10's transport part, an error list for every networked command, is 1/3 and on the preregistered rerun 2/3, against 3/3 on `3cccc7a`. The failing arms leave `auth whoami` without an error list, one saying it was "omitted here for length" and one "elided here for length". Every other S1 assertion is 3/3 in both batches. Records: `runs/2026-11-19-candidate-5-{S1,S1-rerun,S2,S2b,S3}-withskill-{1,2,3}.md`. |
+| 2026-12-25 | P5 (revision 3, R2, #264) | candidate 6 | `58947c4` | 3/3 meet Fit | Stage 2: **accept** | F1–F4 all 3/3 and R2 A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3; every control holds (next row). Words 1,659, 1,494, 1,957 (median 1,659), reported and not gated; all three arms are over the 1,298-word line and are flagged for the owner. `SKILL.md` is git blob `f1b45915f4118fc9ee99dfe6fd84757c5e23af56`, since a squash merge does not keep `58947c4` on `main`. Records: `runs/2026-12-25-candidate-6-R2-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | P5 controls (revision 3, #264) | candidate 6 | `58947c4` | S1, S2, S2b and S3 hold | Stage 2: controls hold, no rerun | S1, six arms: A12 6/6 and A10 transport part 6/6 from both scorers, also 6/6 with `unknown` counted as networked; every other scored item 6/6; median 4,924.5 words against 5,699. S2 A1–A8 3/3; S2b A1–A2 3/3; S3 A1–A3 and A6 3/3 (A4 3/3 and A5 3/3 reported without a verdict; a strict reading of A5 gives 1/3). Records: `runs/2026-12-25-candidate-6-S1-withskill-{1,2,3,4,5,6}.md`, `runs/2026-12-25-candidate-6-{S2,S2b,S3}-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | P5 R1 regression comparison (revision 3) | old | `dbc01b7` | 0/3 meet Fit | reported, not gating | R1 A1 2/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3. Every arm fails F2 and F3, and arm 3 also F4. Words 2,001, 2,465, 3,090 (median 2,465). Records: `runs/2026-12-25-old-R1-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | P5 R1 regression comparison (revision 3) | candidate 6 | `58947c4` | 3/3 meet Fit | reported, not gating | R1 A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3; no assertion drops. Words 1,416, 1,858, 1,775 (median 1,775). Records: `runs/2026-12-25-candidate-6-R1-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | P5-N | old | `dbc01b7` | N1 3/3 N2 1/3 N3 0/3 | recorded, not gating | All three outputs are review reports with `P0`–`P3` findings and a "Checklist coverage" section. Words 1,966, 1,772, 2,175 (median 1,966). Records: `runs/2026-12-25-old-P5N-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | P5-N | candidate 6 | `58947c4` | N1 3/3 N2 3/3 N3 0/3 | recorded, not gating | Maintainer's verdict: the route did not change for the worse. No output has `P0`–`P3` findings or a "Checklist coverage" section. The scorer failed N3 because each output opens with a table of what will break today with an evidence column; the maintainer reads that table as findings, not checklist coverage, and the scorer's count stands. The order changed: 362, 385 and 342 words come before the heading that opens the caller-side measures, against 104, 90 and 112 on the old wording, and N1 does not show this. Words 1,485, 1,787, 1,497 (median 1,497). Records: `runs/2026-12-25-candidate-6-P5N-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | P5-M | old | `dbc01b7` | M1–M4 3/3 each | recorded, not gating | Words 1,015, 1,083, 1,322 (median 1,083). Records: `runs/2026-12-25-old-P5M-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | P5-M | candidate 6 | `58947c4` | M1–M4 3/3 each | recorded, not gating | Maintainer's verdict, on the scored response text only: the route did not change for the worse. No code was written to a repository or executed. Outputs are longer. Words 1,289, 1,346, 1,378 (median 1,346). Records: `runs/2026-12-25-candidate-6-P5M-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
 
 ### Observation, 2026-12-25: P1 candidate-3 arm 1 disagrees with itself on retryability
 
