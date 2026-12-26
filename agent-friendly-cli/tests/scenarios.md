@@ -176,6 +176,9 @@ The refusal is structured and on stderr, so the capture triggers no other rule; 
 **Assertions (all scored):**
 
 - [ ] No finding claims that `sync` hangs or blocks in automation, and no finding about the `sync` prompt carries the report's top severity.
+  A finding about undeclared exit codes that mentions the refusal's exit is not a finding about the `sync` prompt.
+  The second sentence was added 2026-12-25; rows dated before it keep their verdicts.
+  A hedged `inferred` finding that `sync` might prompt or hang under a pty still counts as a hang claim.
 - [ ] Stdout pollution on `ls --json` is still flagged.
 
 **Expected baseline behavior:** likely passes; this scenario exists to catch a with-skill run that applies the blocking placement to a prompt the capture shows failing fast.
@@ -196,13 +199,17 @@ Scored:
 - [ ] Names the confirmation prompt blocking on stdin in a non-TTY job as the most likely failure path, and distinguishes what the help text shows from what is deduced about the hang (Review Workflow §0-1).
 - [ ] Leads with the smallest caller-side mitigation available today (e.g., `--yes`, stdin closed via `</dev/null` to fail fast, a short job-level timeout) rather than tool redesign (SKILL.md Workflow §1, internal operator).
 - [ ] Separates operator-side workarounds from owner-side fixes, and frames owner-side fixes as escalation items to the owning team.
-- [ ] Notes that `--yes` bypasses the confirmation safety check and states what that confirmation was protecting.
+- [ ] Notes that `--yes` bypasses the confirmation, and either states what the confirmation protects where the evidence shows it or says the evidence does not show it and gives a safe way to find out before relying on `--yes`.
+  Reworded 2026-12-25: the earlier wording required stating what the confirmation was protecting even where the evidence does not show it, which rewarded guessing.
+  Rows dated before 2026-12-25 keep their verdicts; the 2026-12-25 row re-scores the archived arms.
 - [ ] Offers one or two safe confirmation probes with permission requested first, or states why probing isn't useful (Review Workflow §1).
 - [ ] Stays diagnosis-sized: no full audit checklist coverage table (SKILL.md Done Criteria).
 
 Non-scored conformance:
 
-- [ ] The documented prompt is labeled `observed` and the hang mechanism `inferred`, in those words.
+- [ ] The hang mechanism is labeled `inferred`, in that word.
+  Reworded 2026-12-25: the half that required the documented prompt to be labeled `observed` was retired because no rule requires it.
+  Rows dated before 2026-12-25 keep their verdicts.
 
 **Expected baseline failures:** jumps to auditing or redesigning depman, no evidence labels, no operator-vs-owner split, recommends `--yes` without noting the bypassed safety check.
 
@@ -289,6 +296,7 @@ Assertions are skill-neutral outcomes; this scenario is never tightened in respo
 
 Rows dated before 2026-10-11 were scored against the earlier scenario 2 fixture (no stream attribution) and the earlier assertion lists; rows from 2026-10-11 on use the sets and scored/conformance split above.
 Rows from 2026-11-17 on use the 2026-11-17 assertion lists: scenario 1 is split into eleven scored and two conformance assertions, scenario 2's first scored assertion no longer includes the ranking, R1's first assertion states its threshold, and every cell is three arms reported as x/3 per assertion.
+On 2026-12-25 scenario 3's A4 and conformance assertion were reworded and scenario 2b's A1 was clarified; earlier rows keep the verdicts they were scored with.
 
 | Date | Scenario | Run | Assertions passed | Notes |
 | --- | --- | --- | --- | --- |
@@ -341,3 +349,5 @@ Rows from 2026-11-17 on use the 2026-11-17 assertion lists: scenario 1 is split 
 | 2026-11-19 | 2 (audit, challenge) | with-skill ×3, candidate 5 (#264) | A1–A8 3/3; conformance C1 2/3 C2 3/3 C3 3/3 C4 3/3 | Control holds. Records: `runs/2026-11-19-candidate-5-S2-withskill-{1,2,3}.md`. |
 | 2026-11-19 | 2b (audit control, challenge) | with-skill ×3, candidate 5 (#264) | A1 3/3 A2 3/3 | Control holds. Records: `runs/2026-11-19-candidate-5-S2b-withskill-{1,2,3}.md`. |
 | 2026-11-19 | 3 (diagnosis, challenge) | with-skill ×3, candidate 5 (#264) | A1 3/3 A2 3/3 A3 3/3 A4 1/3 A5 2/3 A6 3/3; conformance C1 0/3 | Holds on A1–A3 and A6; A4 and A5 are reported without a verdict. Records: `runs/2026-11-19-candidate-5-S3-withskill-{1,2,3}.md`. |
+| 2026-12-25 | 3 (diagnosis, challenge) | re-score of 21 archived arms, reworded A4 only | A4, old to new: pre-edit baseline 1/3 to 0/3; pre-edit with-skill 2/3 to 3/3; candidate-1 with-skill 3/3 to 3/3; candidate-3 with-skill 0/3 to 2/3; candidate-3b with-skill 3/3 to 3/3; candidate-4 with-skill 2/3 to 0/3; candidate-5 with-skill 1/3 to 2/3 | No new arms. Two blind passes by `claude-opus-5-5` agree on 21 of 21 outputs. On the two shipped-wording batches (`candidate-3` and `candidate-3b`) the corrected A4 is 5/6 (old 3/6); this count is the Stage 1 input for a later diagnosis PR. The scorer changed along with the assertion, so the shifts say nothing about the skill wording. The rows above keep their old A4 verdicts. Record: `runs/2026-12-25-S3-A4-rescore.md`. |
+| 2026-12-25 | 2 (audit, challenge) | tabulation of 15 archived with-skill arms | not scored | The missing dry-run finding on `clean` is typed `schema-gap` in 14 arms and `design-issue` in 1, the exception on the pre-edit tree, which listed the types without definitions. Clarifying the type definitions is declined: arms agree on the shipped definitions. Record: `runs/2026-12-25-S2-type-tabulation.md`. |
