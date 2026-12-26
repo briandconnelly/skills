@@ -359,7 +359,10 @@ The treatment was eligible: A12 was 4/6 and the transport part of A10 5/6 on the
 The gate passed on its first run: every scored assertion 6/6, median output 4,992 words.
 The A4 floor is read on the wording clarified after the pre-measure and before the treatment arms.
 The pre-measure median of 4,956 words is the fixed length reference for later trees in this series, so their ceiling is 1.15 × 4,956 = 5,699.4 words.
-The skill is 7,393 words after the change, 7 under the 7,400 ceiling.
+The skill is 7,393 words after the change.
+The 7,400 ceiling is the budget the plan set for the whole series of pull requests; this change used 671 of the 678 words of headroom, so 7 remain, and later changes to the skill text must be net-zero or the owner must revisit the ceiling.
+The new entries and nearby prose were shortened to fit before any treatment arm ran.
+The commits named in this section's record and rows (`d84f05a`, `ec60f27`, `856fc69`) are on the pull request branch, which a squash merge does not keep on `main`; the treated `references/examples.md` is git blob `a40e9535bbe81bca38e32753e243930df08dac93`.
 Record: `runs/2026-12-25-example-elision.md`.
 
 ## Results
@@ -367,6 +370,7 @@ Record: `runs/2026-12-25-example-elision.md`.
 Rows dated before 2026-10-11 were scored against the earlier scenario 2 fixture (no stream attribution) and the earlier assertion lists; rows from 2026-10-11 on use the sets and scored/conformance split above.
 Rows from 2026-11-17 on use the 2026-11-17 assertion lists: scenario 1 is split into eleven scored and two conformance assertions, scenario 2's first scored assertion no longer includes the ranking, R1's first assertion states its threshold, and every cell is three arms reported as x/3 per assertion.
 On 2026-12-25 scenario 3's A4 and conformance assertion were reworded and scenario 2b's A1 was clarified; earlier rows keep the verdicts they were scored with.
+On the same date scenario 1 gained a twelfth scored assertion (A12) and the inventory rule for A10 and A12, and its A4 was clarified to say that the `delete` verb is itself the explicit trigger; the two example-elision rows use that list, with six arms per cell reported as x/6.
 
 | Date | Scenario | Run | Assertions passed | Notes |
 | --- | --- | --- | --- | --- |

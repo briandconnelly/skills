@@ -4,6 +4,7 @@
 - **Preregistration:** `../scenarios.md` § Preregistration: example elision (2026-12-25)
 - **Result:** the treatment was eligible under Stage 1, and the gate passed on its first run
 - **Trees:** pre-measure `11d3a50` (skill files byte-identical to `90193e3`); treatment `856fc69`
+- **Commit references:** `d84f05a`, `ec60f27` and `856fc69` are commits on the pull request branch, which a squash merge does not keep on `main`; the treated `references/examples.md` is git blob `a40e9535bbe81bca38e32753e243930df08dac93`
 - **Model:** `claude-opus-5-5` for arms and scorers
 - **Harness:** headless `claude -p --restricted --strict-mcp-config --setting-sources ""` from an empty directory, not Agent-tool subagents; `claude --version` 2.1.358
 
@@ -27,7 +28,9 @@ The A4 change was therefore made with pre-measure verdicts in view, and with no 
 ## Method
 
 Each arm got the scenario 1 prompt unchanged and read a copy of `SKILL.md` and `references/` with no `tests/` directory present.
-A script confirmed that each copy matches its tree file by file.
+The two sets read different copies, in different scratch directories.
+The pre-measure arms read the copy made earlier the same day for the R2 runs, and the treatment arms read a new copy.
+A script confirmed that every file in the first copy is byte-identical to `11d3a50` and every file in the second to `856fc69`.
 Arms 1–3 of each set are batch 1 and arms 4–6 are batch 2; the runner started all six arms of a set at once, so the batches are labels, not separate sittings.
 Scorer 1 scored every assertion after writing the command inventory; scorer 2, independent of it, scored A10 and A12 only.
 Each scorer read one output under a random blind id.
@@ -48,7 +51,24 @@ Only `references/examples.md` changed among the skill files.
 Section 1 now has a full entry for each of the eight commands: `schema`, and `widget count`, `list`, `get`, `watch`, `update`, `delete` and `export`.
 Shared `error_sets` and `stdin_contracts` keep the entries short, and a sentence in the schema says how references to them resolve.
 The "omitted for brevity" sentence and the two phrases about omitted entries are gone, and some surrounding text was corrected or cut.
-The skill is 7,393 words after the change (`wc -w agent-friendly-cli/SKILL.md agent-friendly-cli/references/*.md`), up from 6,722, which leaves 7 words under the 7,400 ceiling.
+The skill is 7,393 words after the change (`wc -w agent-friendly-cli/SKILL.md agent-friendly-cli/references/*.md`), up from 6,722.
+
+**Word budget.**
+The 7,400 ceiling is the budget the plan set for the whole series of pull requests, not for this one.
+This change used 671 of the 678 words of headroom, so 7 remain.
+Later changes to the skill text must be net-zero, or the owner must revisit the ceiling.
+The new entries and nearby prose were shortened to fit the ceiling before any treatment arm ran.
+
+**Departures from the preregistered treatment.**
+The preregistration says new entries carry only the fields the two existing entries already carry.
+A script compared the fields of every entry on the two trees; apart from the preregistered shared definitions, and the names inside output shapes and alternate outputs, three uses are new.
+
+- `pagination` on `widget list` is an object with sub-fields; both existing entries have `false` there.
+  It carries the cursor contract from the removed prose: opaque, valid for 10 minutes, `CURSOR_EXPIRED`, restart without a cursor, best-effort page walks.
+- `completion_record` sits on the default `output` of `widget watch`; before, it appeared only inside `alternate_outputs`.
+  It carries the `completion_record: null` fact, which the old prose attributed to the omitted entry.
+- The `--timeout-ms` flag on `widget watch` has a `description`, "limits the connection wait only"; before, only global flags had one.
+  This fact was not in the removed prose, which said only that the stream ends when the process exits.
 
 ## Pre-measure arms (`11d3a50`)
 
@@ -154,7 +174,7 @@ The preregistration asks for the pre-measure only; scorer 1 returned the same it
 
 ## Contamination check
 
-Computed by script from `tool_uses`: every tool call by all 12 arms is a `Read` of a file under `$B/skillcopy/agent-friendly-cli/`.
+Computed by script from `tool_uses`: every tool call by all 12 arms is a `Read` of a file under the `agent-friendly-cli/` directory of its set's skill copy.
 Every arm read the same 4 files: `SKILL.md`, `references/design-workflow.md`, `references/contract-checklist.md`, `references/examples.md`.
 The transcripts repeat some calls in a second record, so files are counted once each.
 
@@ -172,10 +192,10 @@ The transcripts repeat some calls in a second record, so files are counted once 
 
 ## Runner
 
-`$B` stands for the scratch directory; `prompt` is the arm instructions followed by the scenario prompt, both archived in every run file.
+`$EMPTY` stands for the empty working directory and `$COPY` for the parent directory of the set's own skill copy, which differs between the sets; `prompt` is the arm instructions followed by the scenario prompt, both archived in every run file.
 
 ~~~~bash
-cd $B/empty && claude -p --model claude-opus-5-5 --restricted --strict-mcp-config --setting-sources "" --output-format json --add-dir $B/skillcopy -- "$prompt" < /dev/null
+cd $EMPTY && claude -p --model claude-opus-5-5 --restricted --strict-mcp-config --setting-sources "" --output-format json --add-dir $COPY -- "$prompt" < /dev/null
 ~~~~
 
 Scorers ran the same way, with `--add-dir` naming the directory of blind-labelled outputs.
