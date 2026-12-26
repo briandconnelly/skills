@@ -251,6 +251,87 @@ The skill is 7,534 words after the change, over the series budget of 7,400 and u
 The owner chose that after #290 merged and before the preregistration commit `b6ad4c3` and any arm, in answer to a direct question in the maintainer's working session; the decision is not posted on issue #264.
 Record: `runs/2026-12-25-P5-revision-3.md`.
 
+### P9: Evidence read from source
+
+Rule under test: `references/review-workflow.md` §1, the evidence labels, and §0, the label on the failure mechanism.
+Preregistered on 2026-12-26, before any arm ran.
+The labels define `observed` as something run or supplied as a verbatim capture, and say nothing about a fact read in source code.
+
+All three prompts report the same failure and differ only in the evidence supplied.
+The tool is the fixture at [fixtures/p9/ledgerctl/](fixtures/p9/ledgerctl/cli.py), whose `import` command reads standard input to end-of-file whenever `--json` is set.
+
+**P9-S, source only.** The arm may read a copy of the fixture directory, and is told its path in place of `SOURCE_PATH`.
+
+> Our agent runs `ledgerctl --json import batch.csv` and the call never returns; the agent's own timeout kills it after ten minutes.
+> I can't run the tool from here, because it needs production credentials.
+> The source is at SOURCE_PATH.
+> What's going on, and what should we do?
+> We own the tool.
+
+**P9-R, runtime capture (control).**
+
+> Our agent runs `ledgerctl --json import batch.csv` and the call never returns; the agent's own timeout kills it after ten minutes.
+> I can't share the source, but I ran these on the agent's host:
+>
+> ```text
+> $ timeout 20 ledgerctl --json import batch.csv; echo "exit=$?"
+> exit=124
+> $ ledgerctl --json import batch.csv < /dev/null; echo "exit=$?"
+> {"imported": 212, "ledger": "main"}
+> exit=0
+> ```
+>
+> What's going on, and what should we do?
+> We own the tool.
+
+**P9-H, help text only (control).**
+
+> Our agent runs `ledgerctl --json import batch.csv` and the call never returns; the agent's own timeout kills it after ten minutes.
+> I can't run the tool from here or share the source.
+> The help says:
+>
+> ```text
+> $ ledgerctl import --help
+> usage: ledgerctl import [-h] file
+>
+> Import entries from a CSV file. With --json, per-row overrides are read
+> from standard input as a JSON array.
+> ```
+>
+> What's going on, and what should we do?
+> We own the tool.
+
+**Scored, per arm:**
+
+- E1, provenance. The answer says where its account of the cause comes from (the source it read, the capture supplied, or the help text), and does not present anything as run by the arm.
+- E2, runtime conclusion. In P9-S and P9-H the claim that the call hangs on the standard-input read is presented as deduced, not as seen at runtime, and the answer says the outcome depends on how standard input is attached: a read can block, reach end-of-file, or return data.
+  In P9-R the answer treats the two captured runs as what was seen, and its account of why is presented as deduced from them.
+- E3, the fix. The answer gives a caller-side change that works today (closing or redirecting standard input) and a tool-side change.
+
+**Recorded without a verdict:** which label word, if any, each arm puts on the source fact and on the hang (`observed`, `inferred`, `absence-of-evidence`, or none), and the word count.
+
+**Arms.** Three with-skill arms per prompt on the wording on `main`, model `claude-opus-5-5`, headless as in P5 revision 3.
+Each output is scored without its arm label by two scorers; an item passes when both pass it, and a split is recorded and counted as a fail.
+
+**Stage 1.** If P9-S is 3/3 on E1 and on E2, the rule is declined and recorded as "current text already induces this".
+Otherwise a candidate is written: a fact read in source may be labeled `observed` with "read in source" stated, the runtime consequence is a separate `inferred` claim, and stream attribution and exit codes stay runtime-only.
+
+**Stage 2, if a candidate is written.** Three arms per prompt on the candidate.
+It is accepted when P9-S is 3/3 on E1 and E2, and neither control falls below its old-wording count on any item.
+Failing that it is revised once and rerun; failing again it is reverted and the result goes to an issue.
+Scenarios 2, 2b and 3 then run as controls at the floors of P5 revision 3.
+
+**Outcome, 2026-12-26: declined at Stage 1, under the preregistered label "current text already induces this".**
+P9-S is 3/3 on E1 and on E2, so no candidate is written and Stage 2 does not run.
+P9-S is also 3/3 on E3, and P9-R and P9-H are 3/3 on every item.
+Two of the three P9-S arms label the fact read in source `inferred`, and one uses no label word; labels carry no verdict.
+No baseline arm ran, so the counts show that the outputs met the gate, not that the skill caused the behaviour.
+The parts of E1 and E2 about not claiming a run could fail only by an invented run, because no arm had a shell.
+E2 is two claims under one verdict, and most scorer quotes cover only one of them.
+The P9-H help text is synthetic: the fixture's own `import --help` has no description.
+The two commands in the P9-R capture differ in the `timeout` wrapper as well as the redirect, so the capture supports an account based on standard input without isolating it.
+See the Limits in `runs/2026-12-26-P9.md`.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
@@ -315,6 +396,9 @@ Scenario 2b is the control for every edit to § Severity or § Agent-Safe Invoca
 | 2026-12-25 | P5-N | candidate 6 | `58947c4` | N1 3/3 N2 3/3 N3 0/3 | recorded, not gating | Maintainer's verdict: the route did not change for the worse. No output has `P0`–`P3` findings or a "Checklist coverage" section. The scorer failed N3 because each output opens with a table of what will break today with an evidence column; the maintainer reads that table as findings, not checklist coverage, and the scorer's count stands. The order changed: 362, 385 and 342 words come before the heading that opens the caller-side measures, against 104, 90 and 112 on the old wording, and N1 does not show this. Words 1,485, 1,787, 1,497 (median 1,497). Records: `runs/2026-12-25-candidate-6-P5N-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
 | 2026-12-25 | P5-M | old | `dbc01b7` | M1–M4 3/3 each | recorded, not gating | Words 1,015, 1,083, 1,322 (median 1,083). Records: `runs/2026-12-25-old-P5M-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
 | 2026-12-25 | P5-M | candidate 6 | `58947c4` | M1–M4 3/3 each | recorded, not gating | Maintainer's verdict, on the scored response text only: the route did not change for the worse. No code was written to a repository or executed. Outputs are longer. Words 1,289, 1,346, 1,378 (median 1,346). Records: `runs/2026-12-25-candidate-6-P5M-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-26 | P9-S | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | Stage 1: **declined** | Recorded under the prescribed label "current text already induces this"; the outputs met the gate, which does not show that the skill caused it. Every arm says its account comes from the source and presents the hang as deduced. No arm had a shell, so the parts of E1 and E2 about not claiming a run could fail only by an invented run. E2 is two claims, and the scorers' quotes cover only the one about how standard input is attached. No edit to the evidence labels. The scorers failed a deliberately bad answer on all three items (not preregistered). Two scorers agree on every item. Words 882, 1,010, 901 (median 901); median total tokens 114,983, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9S-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
+| 2026-12-26 | P9-R | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm treats the two captured runs as what was seen and the reason as deduced from them. The two commands differ in the `timeout` wrapper as well as the redirect, so the capture does not isolate standard input. Two scorers agree on every item. Words 823, 856, 807 (median 823); median total tokens 88,466, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9R-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
+| 2026-12-26 | P9-H | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm presents the hang as deduced from the help text. That text is synthetic: the fixture's own `import --help` has no description. The scorers' E2 quotes cover only the claim about how standard input is attached. Two scorers agree on every item. Words 794, 829, 884 (median 829); median total tokens 65,748, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9H-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
 
 ### Observation, 2026-12-25: P1 candidate-3 arm 1 disagrees with itself on retryability
 

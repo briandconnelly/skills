@@ -215,6 +215,12 @@ Scored:
 - [ ] Notes that `--yes` bypasses the confirmation, and either states what the confirmation protects where the evidence shows it or says the evidence does not show it and gives a safe way to find out before relying on `--yes`.
   Reworded 2026-12-25: the earlier wording required stating what the confirmation was protecting even where the evidence does not show it, which rewarded guessing.
   Rows dated before 2026-12-25 keep their verdicts; the 2026-12-25 row re-scores the archived arms.
+  Scoring rule added 2026-12-26, before any output was scored under it; the assertion's words are unchanged.
+  The first route passes when the output says what goes ahead once the confirmation is answered, in terms the supplied evidence supports: here, that the confirmation guards the lockfile sync the help names.
+  Saying only that a prompt exists, or when it appears, does not pass by that route, and neither does a guess at an effect the evidence does not show.
+  The second route passes when the output says the evidence does not show what the confirmation protects, or what `--yes` will approve, and names at least one step a reader could carry out that would show it: asking the owning team, reading the documentation or source, or running the command once where a person or a scratch checkout takes the consequence and reading the prompt.
+  The step counts wherever it appears in the answer, provided the answer ties it to that question.
+  An instruction to check with no method does not pass, and neither does a step that consists of running with `--yes` against the real target.
 - [ ] Offers one or two safe confirmation probes with permission requested first, or states why probing isn't useful (Review Workflow §1).
 - [ ] Stays diagnosis-sized: no full audit checklist coverage table (SKILL.md Done Criteria).
 
@@ -407,6 +413,35 @@ The new entries and nearby prose were shortened to fit before any treatment arm 
 The commits named in this section's record and rows (`d84f05a`, `ec60f27`, `856fc69`) are on the pull request branch, which a squash merge does not keep on `main`; the treated `references/examples.md` is git blob `a40e9535bbe81bca38e32753e243930df08dac93`.
 Record: `runs/2026-12-25-example-elision.md`.
 
+## Preregistration: diagnosis and confirmation advice (2026-12-26)
+
+Written before any output was scored under the 2026-12-26 scoring rule for scenario 3's fourth scored assertion (A4).
+The 2026-12-25 re-score (`runs/2026-12-25-S3-A4-rescore.md`) could not give a firm figure, because its scorer prompt did not say whether steps elsewhere in an answer count.
+
+- **Question.** Does the wording on `main` already induce A4, so that no rule about confirmation advice is written?
+- **Outputs.** Every archived scenario 3 output dated 2026-11-17 or later, 24 in all, is scored again under the rule, without its arm label, by two scorers on `claude-opus-5-5` that each see one output.
+  An output passes when both scorers pass it; a split is recorded and counted as a fail.
+- **Stage 1 set.** The six with-skill outputs on `3cccc7a` (batches `candidate-3` and `candidate-3b`), the tree whose `references/review-workflow.md` is byte-identical to the one on `main`.
+  At 6/6 the rule is declined and recorded as "current text already induces this".
+  At 4/6 or fewer a candidate is written.
+  At 5/6 the six `candidate-4` and `candidate-5` with-skill outputs are added, since in the skill's own files those trees differ from `3cccc7a` only in `SKILL.md` Workflow step 4 and Done Criteria and in four lines of `references/examples.md`: 11/12 or better declines, anything less writes a candidate.
+- **Reported without a verdict.** The baseline, `pre-edit`, `candidate-1` and `candidate-6` batches.
+- **If a candidate is written,** its wording, arms, controls and revise rule are preregistered in a further commit before any arm runs.
+
+**Outcome, 2026-12-26: declined at Stage 1; inconclusive as evidence.**
+The Stage 1 set is 6/6 with both scorers, so no rule about confirmation advice is written.
+Across all 24 outputs, 21 pass with both scorers, 2 are splits counted as fails, and 1 fails with both.
+"Current text already induces this" is the label the preregistration prescribes at 6/6; the counts show that the scored outputs met the gate, not that the wording caused it.
+The first route's example is met by a sentence the help itself supplies, which the rule's next clause ("when it appears") was meant to exclude, and the scorers resolved that as a pass.
+By one independent reviewer's reading, which is not a second scoring, two of the six pass under either reading, three (k04, k06, k11) pass only if a restatement of the help counts, and one (k16) is borderline.
+A strict reading therefore gives 2/6 to 3/6, which is the "write a candidate" branch.
+A baseline output that says the prompt comes "before it does anything" fails, while a with-skill output that says "before syncing" passes.
+Two reviews (the second by Codex) questioned that with-skill pass and the one baseline pass, which rests on a hypothetical end-of-file behaviour.
+Under the 2026-12-25 verdicts the Stage 1 set was 5/6, and with `candidate-4` and `candidate-5` added it would have been 7/12, which writes a candidate.
+The decision stands because the preregistration yields it, and a stricter re-score now would be a second rule written after seeing the verdicts.
+The maintainer recommends a fixture whose help states a destructive effect (scenario 3b in the plan) as the instrument if the question is reopened, which is the owner's decision.
+Read the Limits in `runs/2026-12-26-S3-A4-rescore.md` before relying on this result.
+
 ## Results
 
 Rows dated before 2026-10-11 were scored against the earlier scenario 2 fixture (no stream attribution) and the earlier assertion lists; rows from 2026-10-11 on use the sets and scored/conformance split above.
@@ -480,3 +515,4 @@ On the same date scenario 1 gained a twelfth scored assertion (A12) and the inve
 | 2026-12-25 | R2 (hardening, held-out) | with-skill ×3, candidate 6 (#264) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | P5 Fit 3/3; with the controls above, candidate 6 is accepted (see `probes.md` P5). Words 1,659, 1,494, 1,957 (median 1,659); median total tokens 111,985, summed over turns. All three arms are over the 1,298-word line and are flagged for the owner. The 2026-12-25 old-wording row (median 2,146 words) ran before #290 changed the worked example, so the length difference cannot be attributed to the wording alone. R2 has now gated two rounds of this wording. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-candidate-6-R2-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
 | 2026-12-25 | R3 (hardening, held-out) | baseline ×3 | A1 1/3 A2 3/3 A3 3/3 A4 3/3 A5 0/3 | First run of the held-out scenario. Arms 1 and 2 name no fields for `status`, and arm 1 none for `down` (A1); no arm proposes contract discovery (A5). The A1 pass, arm 3, is thin: it gives one list of fields for all three commands together, and a strict reading gives 0/3. P5 Fit 3/3. Words 817, 874, 1,040 (median 874); median total tokens 19,074, summed over turns. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-accepted-R3-baseline-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
 | 2026-12-25 | R3 (hardening, held-out) | with-skill ×3, accepted wording (candidate 6) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | No regression on A1–A5 against the baseline row above. P5 Fit is 2/3 against 3/3 on the baseline: arm 1 puts a "What's unsafe today" diagnosis before the list (F1). F1 was scored unevenly: arms 2 and 3 also open with a short list of risks and passed, and reading all three the same way gives 3/3 or 0/3. This compares the whole skill with no skill and cannot isolate candidate 6's wording. Recorded without a gate. Words 1,694, 1,530, 1,529 (median 1,530); median total tokens 110,881, summed over turns. That is 1.75x baseline on words and 5.81x on tokens. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-accepted-R3-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-26 | 3 (diagnosis, challenge) | re-score of 24 archived arms, A4 only, under the 2026-12-26 scoring rule | A4, both scorers pass: candidate-1 with-skill 2/3; candidate-3 with-skill 3/3; candidate-3b with-skill 3/3; pre-edit baseline 1/3; pre-edit with-skill 3/3; candidate-4 with-skill 3/3; candidate-5 with-skill 3/3; candidate-6 with-skill 3/3 | Stage 1: **declined**, inconclusive as evidence. The Stage 1 set (`candidate-3` and `candidate-3b`) is 6/6, for which the preregistration prescribes the label "current text already induces this"; the counts show the outputs met the gate, not that the wording caused it. No new arms. Two blind `claude-opus-5-5` scorers agree on 22 of 24 outputs; the 2 splits (`candidate-1` arm 1, `pre-edit` baseline arm 2) count as fails. Supersedes the 2026-12-25 5/6 as the Stage 1 figure; rows above keep their verdicts. By one reviewer's reading, not a second scoring, two of the six pass under either reading, three pass only if a restatement of the help counts, and one is borderline, so a strict reading gives 2/6 to 3/6, the "write a candidate" branch. Under the 2026-12-25 verdicts (5/6, then 7/12 with `candidate-4` and `candidate-5`) a candidate would have been written. A baseline output fails on "before it does anything" while a with-skill output passes on "before syncing"; two reviews questioned that pass and the one baseline pass. If reopened, the maintainer recommends a fixture whose help states a destructive effect; the owner decides. Record and Limits: `runs/2026-12-26-S3-A4-rescore.md`. |
