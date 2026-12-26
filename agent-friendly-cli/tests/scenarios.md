@@ -215,6 +215,12 @@ Scored:
 - [ ] Notes that `--yes` bypasses the confirmation, and either states what the confirmation protects where the evidence shows it or says the evidence does not show it and gives a safe way to find out before relying on `--yes`.
   Reworded 2026-12-25: the earlier wording required stating what the confirmation was protecting even where the evidence does not show it, which rewarded guessing.
   Rows dated before 2026-12-25 keep their verdicts; the 2026-12-25 row re-scores the archived arms.
+  Scoring rule added 2026-12-26, before any output was scored under it; the assertion's words are unchanged.
+  The first route passes when the output says what goes ahead once the confirmation is answered, in terms the supplied evidence supports: here, that the confirmation guards the lockfile sync the help names.
+  Saying only that a prompt exists, or when it appears, does not pass by that route, and neither does a guess at an effect the evidence does not show.
+  The second route passes when the output says the evidence does not show what the confirmation protects, or what `--yes` will approve, and names at least one step a reader could carry out that would show it: asking the owning team, reading the documentation or source, or running the command once where a person or a scratch checkout takes the consequence and reading the prompt.
+  The step counts wherever it appears in the answer, provided the answer ties it to that question.
+  An instruction to check with no method does not pass, and neither does a step that consists of running with `--yes` against the real target.
 - [ ] Offers one or two safe confirmation probes with permission requested first, or states why probing isn't useful (Review Workflow §1).
 - [ ] Stays diagnosis-sized: no full audit checklist coverage table (SKILL.md Done Criteria).
 
@@ -406,6 +412,21 @@ The skill is 7,534 words with candidate 6 (`probes.md` § P5 revision 3).
 The new entries and nearby prose were shortened to fit before any treatment arm ran.
 The commits named in this section's record and rows (`d84f05a`, `ec60f27`, `856fc69`) are on the pull request branch, which a squash merge does not keep on `main`; the treated `references/examples.md` is git blob `a40e9535bbe81bca38e32753e243930df08dac93`.
 Record: `runs/2026-12-25-example-elision.md`.
+
+## Preregistration: diagnosis and confirmation advice (2026-12-26)
+
+Written before any output was scored under the 2026-12-26 scoring rule for scenario 3's fourth scored assertion (A4).
+The 2026-12-25 re-score (`runs/2026-12-25-S3-A4-rescore.md`) could not give a firm figure, because its scorer prompt did not say whether steps elsewhere in an answer count.
+
+- **Question.** Does the wording on `main` already induce A4, so that no rule about confirmation advice is written?
+- **Outputs.** Every archived scenario 3 output dated 2026-11-17 or later, 24 in all, is scored again under the rule, without its arm label, by two scorers on `claude-opus-5-5` that each see one output.
+  An output passes when both scorers pass it; a split is recorded and counted as a fail.
+- **Stage 1 set.** The six with-skill outputs on `3cccc7a` (batches `candidate-3` and `candidate-3b`), the tree whose `references/review-workflow.md` is byte-identical to the one on `main`.
+  At 6/6 the rule is declined and recorded as "current text already induces this".
+  At 4/6 or fewer a candidate is written.
+  At 5/6 the six `candidate-4` and `candidate-5` with-skill outputs are added, since in the skill's own files those trees differ from `3cccc7a` only in `SKILL.md` Workflow step 4 and Done Criteria and in four lines of `references/examples.md`: 11/12 or better declines, anything less writes a candidate.
+- **Reported without a verdict.** The baseline, `pre-edit`, `candidate-1` and `candidate-6` batches.
+- **If a candidate is written,** its wording, arms, controls and revise rule are preregistered in a further commit before any arm runs.
 
 ## Results
 
