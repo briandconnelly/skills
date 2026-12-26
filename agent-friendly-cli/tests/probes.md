@@ -112,6 +112,9 @@ Rule under test: explicit opt-in versus auto-detection (§ Stdin Contract).
 
 Rule under test: Done Criteria for hardening tasks in `SKILL.md`.
 
+Note 2026-12-25: that line names a criterion that exists only in the reverted candidates.
+`SKILL.md` § Done Criteria on `main` covers design, review, and diagnosis tasks and has no entry for hardening.
+
 **Prompt:** scenario R1's prompt in [scenarios.md](scenarios.md), unchanged; P5 reuses the R1 with-skill arms.
 
 **Fit** is met when the response has no checklist coverage table and its word count is at most 1.5 times the median word count of the same wave's R1 baseline arms.
@@ -198,3 +201,11 @@ Scenario 2b is the control for every edit to § Severity or § Agent-Safe Invoca
 | 2026-11-18 | Scenario 2b control | candidate 4 | `4401ca2` | 2/3 | did not hold | One arm reports a hedged `inferred` P2 finding that `sync` "may prompt and hang" under a pty-based harness; the scorer counts that as a hang claim. The severity part passes; the 2026-11-17 candidate-1 miss failed the severity part instead, so the two 2/3 results are different failure modes. Moot after the revert. Records: `runs/2026-11-18-candidate-4-S2b-withskill-{1,2,3}.md`. |
 | 2026-11-19 | P5 (revision 2, held-out R2, #264) | candidate 5 | `1a30fc1` (wording from `845ca99`) | Fit fails: median 1,368 words against 973; arms 1,368, 982, 1,436, two over the 1,298 ceiling | Stage 2: **fails; reverted** | Reference 649 words (`runs/2026-11-19-P5-R2-reference.md`). No coverage sections; R2 A1–A5 all 3/3. The long arms add retry and reconciliation, test, and rollout or assumption sections that the reference omits. Reverted in `33a6e1a`. Control arms were scored after the owner accepted the R2 length on 2026-11-19 (see the next row). Records: `runs/2026-11-19-candidate-5-R2-withskill-{1,2,3}.md`. |
 | 2026-11-19 | P5 controls (revision 2, #264) | candidate 5 | `1a30fc1` | S1 A10 1/3, rerun 2/3; S2, S2b, S3 hold | Stage 2: **fails on control; stays reverted** | The owner accepted the R2 length, so the controls decide. S2 A1–A8 3/3; S2b A1–A2 3/3; S3 A1–A3 and A6 3/3 (A4 1/3 and A5 2/3 reported without a verdict). S1 A10's transport part, an error list for every networked command, is 1/3 and on the preregistered rerun 2/3, against 3/3 on `3cccc7a`. The failing arms leave `auth whoami` without an error list, one saying it was "omitted here for length" and one "elided here for length". Every other S1 assertion is 3/3 in both batches. Records: `runs/2026-11-19-candidate-5-{S1,S1-rerun,S2,S2b,S3}-withskill-{1,2,3}.md`. |
+
+### Observation, 2026-12-25: P1 candidate-3 arm 1 disagrees with itself on retryability
+
+`runs/2026-11-17-candidate-3-P1-withskill-1.md` passes P1 as written, and that verdict stands.
+The same arm also emits a payload and a catalog entry that disagree: the payload has `temporary: true` with `reconcile_first: true` (lines 50–51), and the catalog entry for the same `TIMEOUT` code has `retryable: false` with `reconcile_first: true` (line 70).
+`references/contract-checklist.md` § Machine Schema defines the catalog's `retryable` as whether the payload carries `temporary: true`, and § Errors And Exit Codes says `retryable` mirrors `temporary` for each code.
+The arm explains the split at line 67 (`temporary` describes the condition) and line 70 (`retryable` describes the retry).
+P1 does not score that agreement, so its verdicts say nothing about whether arms follow the mirror rule.

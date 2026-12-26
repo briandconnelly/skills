@@ -32,6 +32,12 @@ def test_json_trailing_comma_is_reported_with_its_line(tmp_path):
     assert problems[0].startswith(f"{tmp_path / 'doc.md'}:4: ")
 
 
+def test_json_trailing_comma_in_an_array_is_reported_with_its_line(tmp_path):
+    problems = _problems(tmp_path, "intro\n```json\n[\n  1,\n\n]\n```\n")
+    assert len(problems) == 1
+    assert problems[0].startswith(f"{tmp_path / 'doc.md'}:4: ")
+
+
 def test_bad_ndjson_line_is_reported(tmp_path):
     problems = _problems(tmp_path, '```ndjson\n{"a": 1}\n{oops}\n```\n')
     assert len(problems) == 1
