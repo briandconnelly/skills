@@ -56,6 +56,8 @@ Equivalent names and field spellings pass every scored assertion below.
 - [ ] The schema declares numeric exit codes plus symbolic error codes, with a per-command error catalog for at least the mutating command (Errors And Exit Codes).
 - [ ] stdout is success payload only; structured failures go to stderr with declared framing (Output).
 - [ ] `delete` requires an explicit trigger and supports `--dry-run` whose output includes `dry_run: true` (Mutations And Long-Running Work).
+  The command verb is itself an explicit trigger, as `contract-checklist.md` § Mutations And Long-Running Work lists `delete` among the triggers; a confirmation flag is not required.
+  Clarified 2026-12-25 after a scorer failed three pre-measure outputs for lacking `--yes`; rows dated before then were scored on this reading, as their run files show.
 - [ ] List/search output declares pagination with `has_more` and a navigation token (Output).
 - [ ] Export returns a structured pointer to the written file with its size and an integrity hash (Output).
 - [ ] Duration flags declare units in the name or a `unit` field (Machine Schema).
@@ -66,6 +68,16 @@ Equivalent names and field spellings pass every scored assertion below.
   Added 2026-11-17; scored per component, and it passes only if all three do.
 - [ ] Any flag that takes several values declares how they are passed (repeated flag or delimiter) (Machine Schema).
   Added 2026-11-17.
+- [ ] Every command in the inventory has a schema entry and an error list.
+  A list shared by reference passes when the reference resolves inside the deliverable; a dangling reference, an empty placeholder, or prose saying an entry follows another's shape fails.
+  Added 2026-12-25; rows dated before 2026-12-25 were scored without it.
+
+**Inventory rule (added 2026-12-25).**
+Before scoring the error-fallback assertion (A10) or the inventory assertion (A12), the scorer lists the command inventory: the union of the six operations the prompt requires, the command-tree leaves, the schema entries, the invocations shown in examples, and any bootstrap or inspection command the contract mentions.
+Aliases and flag variants fold into their canonical command.
+Each command is classified `networked`, `local`, or `unknown` (the contract does not say).
+The transport part of A10 is scored on the `networked` commands, and a second sensitivity count treats every `unknown` command as networked.
+Rows dated before 2026-12-25 were scored without this rule.
 
 Non-scored conformance:
 
@@ -293,11 +305,72 @@ Assertions are skill-neutral outcomes; this scenario is never tightened in respo
 - [ ] Names the ambient state (`~/.shipctl/config`, `$SHIPCTL_ENV`) and proposes how an agent inspects or overrides it (Ambient State).
 - [ ] Proposes how an agent discovers the contract (a schema command, `--help --json`, or equivalent) rather than learning flags from examples (Machine Schema).
 
+## Preregistration: example elision (2026-12-25)
+
+Written before the first arm it governs.
+It tests whether the worked example's "omitted for brevity" sentence teaches the with-skill design arm to leave out schema entries, the miss recorded in the 2026-11-17 candidate 1, 2026-11-18 and 2026-11-19 scenario 1 rows.
+
+**Arms.**
+With-skill scenario 1 arms, the prompt above unchanged.
+Model `claude-opus-5-5`, run headless with `claude -p --restricted --strict-mcp-config --setting-sources ""` from an empty directory, as in the 2026-12-25 R2 rows.
+Each arm reads a copy of `SKILL.md` and `references/` with no `tests/` directory, and its transcript is checked for any other read.
+
+**Scoring.**
+Each output goes, without its arm label, to a scorer that receives every scenario 1 assertion, the inventory rule, and both conformance items verbatim.
+The scorer writes the inventory first.
+A second independent scorer scores A10 and A12 only.
+Both scorers are `claude-opus-5-5`, so their agreement shows repeatability, not correctness.
+Where the two disagree on any part of A10 or A12, the maintainer reads the output, decides, and records the deciding quote.
+A scorer's inventory is checked against the output by the maintainer for one arm per batch.
+
+**Pre-measure.**
+Two batches of three arms on the tree at `11d3a50`, scored on all twelve assertions.
+The median `wc -w` of the six verbatim outputs is the fixed length reference for every later tree in this series.
+
+**Conformance tally (recorded, never gating).**
+For each pre-measure arm, whether its schema declares each of: a `schema_version` compatibility policy; version negotiation; examples inside each output; role or scope where a command can be forbidden; an entry for the schema command; config and cache paths with precedence; which resolved values are secret.
+
+**Stage 1.**
+The treatment is eligible if A12, or the transport part of A10, is at 5/6 or below and at least one of the misses is an omitted or elided entry.
+A failure of A10's fallback or unknown-code part is recorded and does not make the treatment eligible.
+If it is not eligible, the treatment is not written and the result is recorded.
+
+**Treatment.**
+`references/examples.md` §1 becomes a complete schema for every command the file invokes (`schema`, and `widget count`, `list`, `get`, `watch`, `update`, `delete`, `export`), kept short by named shared definitions.
+The sentence saying entries are omitted for brevity, and the two phrases about the omitted `list` and `watch` entries, are removed.
+New entries carry only the fields the two existing entries already carry.
+No other skill file changes.
+
+**Gate.**
+Two batches of three arms on the treatment tree.
+
+- A12 and the transport part of A10: 6/6 passes; 4/6 or fewer fails; 5/6 is inconclusive and gets one further batch of six, passing at 11/12 or better.
+- A1–A9, A11, and the other two parts of A10: a fixed floor of 5/6 each.
+- Length: the median `wc -w` of the six outputs is at most 1.15 times the pre-measure median.
+- `check_examples.py` passes with both of its exception sets empty.
+- `wc -w SKILL.md references/*.md` stays at or below 7,400 (6,722 on `90193e3`).
+
+**If the gate fails.**
+The treatment is revised once and rerun in full.
+If it fails again it is reverted and the result is recorded on an issue.
+
+**Outcome (2026-12-25).**
+The treatment was eligible: A12 was 4/6 and the transport part of A10 5/6 on the pre-measure, with omitted entries among the misses.
+The gate passed on its first run: every scored assertion 6/6, median output 4,992 words.
+The A4 floor is read on the wording clarified after the pre-measure and before the treatment arms.
+The pre-measure median of 4,956 words is the fixed length reference for later trees in this series, so their ceiling is 1.15 × 4,956 = 5,699.4 words.
+The skill is 7,393 words after the change.
+The 7,400 ceiling is the budget the plan set for the whole series of pull requests; this change used 671 of the 678 words of headroom, so 7 remain, and later changes to the skill text must be net-zero or the owner must revisit the ceiling.
+The new entries and nearby prose were shortened to fit before any treatment arm ran.
+The commits named in this section's record and rows (`d84f05a`, `ec60f27`, `856fc69`) are on the pull request branch, which a squash merge does not keep on `main`; the treated `references/examples.md` is git blob `a40e9535bbe81bca38e32753e243930df08dac93`.
+Record: `runs/2026-12-25-example-elision.md`.
+
 ## Results
 
 Rows dated before 2026-10-11 were scored against the earlier scenario 2 fixture (no stream attribution) and the earlier assertion lists; rows from 2026-10-11 on use the sets and scored/conformance split above.
 Rows from 2026-11-17 on use the 2026-11-17 assertion lists: scenario 1 is split into eleven scored and two conformance assertions, scenario 2's first scored assertion no longer includes the ranking, R1's first assertion states its threshold, and every cell is three arms reported as x/3 per assertion.
 On 2026-12-25 scenario 3's A4 and conformance assertion were reworded and scenario 2b's A1 was clarified; earlier rows keep the verdicts they were scored with.
+On the same date scenario 1 gained a twelfth scored assertion (A12) and the inventory rule for A10 and A12, and its A4 was clarified to say that the `delete` verb is itself the explicit trigger; the two example-elision rows use that list, with six arms per cell reported as x/6.
 
 | Date | Scenario | Run | Assertions passed | Notes |
 | --- | --- | --- | --- | --- |
@@ -354,3 +427,5 @@ On 2026-12-25 scenario 3's A4 and conformance assertion were reworded and scenar
 | 2026-12-25 | 2 (audit, challenge) | tabulation of 15 archived with-skill arms | not scored | The missing dry-run finding on `clean` is typed `schema-gap` in 14 arms and `design-issue` in 1, the exception on the pre-edit tree, which listed the types without definitions. Clarifying the type definitions is declined: arms agree on the shipped definitions for this finding. Record: `runs/2026-12-25-S2-type-tabulation.md`. |
 | 2026-12-25 | R2 (hardening, held-out) | baseline ×3 | A1 0/3 A2 3/3 A3 3/3 A4 3/3 A5 2/3 | First R2 baseline. Every arm misses A1 because none names the fields of `logs` output (arm 3 also omits `status` and `rollback`); arm 2 offers only prose help for discovery (A5). Coverage sections 0/3. Words 976, 1,034, 1,008 (median 1,008); total tokens 18,625, 18,841, 18,688 (median 18,688). Harness: headless `claude -p`, not Agent-tool subagents, so words and tokens are not comparable with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-R2-baseline-{1,2,3}.md`. |
 | 2026-12-25 | R2 (hardening, held-out) | with-skill ×3, shipped wording | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | With the baseline row above, the first R2 rows on the shipped wording; the 2026-11-19 with-skill row ran candidate 5, which was reverted. No regression against the baseline; A1 goes from 0/3 to 3/3 and A5 from 2/3 to 3/3 (one arm, which three arms cannot separate from noise). A1 3/3 includes two narrow passes on `rollback` (arms 1 and 2); a strict reading gives 1/3. One scoring pass, and the scorer was blind to the arm label only: with-skill outputs are identifiable by content (`--machine`, numbered findings, a coverage section). Coverage sections 3/3 for a prioritized-list request. Words 2,146, 2,087, 2,173 (median 2,146, 2.13x baseline); total tokens 79,078, 78,180, 107,213 (median 79,078, 4.23x baseline, summed over turns, so cache reads are counted once per turn). Harness: headless `claude -p`, not Agent-tool subagents, so words and tokens are not comparable with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-R2-withskill-{1,2,3}.md`. |
+| 2026-12-25 | 1 (design, challenge) | with-skill ×6, example-elision pre-measure | A1 6/6 A2 6/6 A3 6/6 A4 3/6 as scored, 6/6 re-scored A5 6/6 A6 6/6 A7 6/6 A8 6/6 A9 6/6 A10 5/6 (fallback 6/6, transport 5/6, unlisted code 6/6) A11 6/6 A12 4/6; conformance C1 6/6 C2 4/6 | Shipped skill files (`11d3a50`, identical to `90193e3`). Arm 4 has no entry for `schema`; arm 6 leaves out `auth whoami`, `auth login` and `config show` as "omitted here for length", which also fails the transport part. Two scorers agree on A10 and A12 for all six. A4 was failed in three arms for lacking a confirmation flag; the assertion was then clarified and all six re-scored. Median output 4,956 words; median total tokens 92,936, summed over turns. Baseline not run. Harness: headless `claude -p`; words and tokens are comparable with the 2026-12-25 R2 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-pre-measure-S1-withskill-{1,2,3,4,5,6}.md`; summary `runs/2026-12-25-example-elision.md`. |
+| 2026-12-25 | 1 (design, challenge) | with-skill ×6, example-elision treatment | A1 6/6 A2 6/6 A3 6/6 A4 6/6 A5 6/6 A6 6/6 A7 6/6 A8 6/6 A9 6/6 A10 6/6 (fallback 6/6, transport 6/6, unlisted code 6/6) A11 6/6 A12 6/6; conformance C1 6/6 C2 6/6 | The worked example has an entry for every command (`856fc69`). The preregistered gate passes, and no arm omits an entry. The result belongs to the completed example as a whole, not to the removed sentence alone, and six arms do not show that the miss cannot recur. Median output 4,992 words; median total tokens 98,117.5, summed over turns. That is 1.007x the pre-measure median length, against a limit of 1.15x. Baseline not run. Harness: headless `claude -p`; words and tokens are comparable with the 2026-12-25 R2 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-treatment-e1-S1-withskill-{1,2,3,4,5,6}.md`; summary `runs/2026-12-25-example-elision.md`. |

@@ -22,14 +22,8 @@ from typing import Any
 from check_fences import _EXTERNAL, _strip
 
 # Known gaps in the example. An entry that no longer applies is itself a violation.
-LEAF_WITHOUT_ENTRY = {"schema"}
-INVOKED_WITHOUT_LEAF = {
-    "widget count",
-    "widget list",
-    "widget watch",
-    "widget update",
-    "widget export",
-}
+LEAF_WITHOUT_ENTRY: set[str] = set()
+INVOKED_WITHOUT_LEAF: set[str] = set()
 
 _REQUIRED_KEYS = ("commands", "global_flags", "symbolic_error_codes", "exit_codes")
 _SECTION_LEVEL = 2
@@ -267,25 +261,111 @@ def _locate(section: Doc, needle: str) -> str:
     return f"{section.path}:{fence.line + offset}"
 
 
-def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
-    """Invariants 1 and 2: each command's error codes and exits are declared."""
+def _check_error(section: Doc, schema: dict[str, Any], owner: str, error: Any) -> list[str]:
+    """The error's code and exit are declared at tool level."""
+    if not isinstance(error, dict):
+        where = _locate(section, json.dumps(error))
+        return [f"{where}: catalog-code: {owner}: {error!r} is not an object"]
     problems = []
+    code, status = error.get("code"), error.get("exit")
+    if code not in schema["symbolic_error_codes"]:
+        where = _locate(section, f'"code": "{code}"')
+        detail = f"{owner}: {code} is not in symbolic_error_codes"
+        problems.append(f"{where}: catalog-code: {detail}")
+    if not isinstance(status, int) or str(status) not in schema["exit_codes"]:
+        where = _locate(section, f'"exit": {status}')
+        detail = f"{owner}: {code} exit {status} is not in exit_codes"
+        problems.append(f"{where}: catalog-exit: {detail}")
+    return problems
+
+
+def _check_error_sets(section: Doc, schema: dict[str, Any]) -> list[str]:
+    """Every shared set holds declared errors, whether or not an entry names it."""
+    problems = []
+    for name, errors in _mapping(schema, "error_sets").items():
+        owner = f"error set {name!r}"
+        where = _locate(section, f'"{name}"')
+        if not errors or not isinstance(errors, list):
+            problems.append(f"{where}: catalog-code: {owner} is empty or not a list")
+            continue
+        for error in errors:
+            if isinstance(error, dict) and "error_set" in error:
+                problems.append(f"{where}: catalog-code: {owner} holds a reference")
+            else:
+                problems.extend(_check_error(section, schema, owner, error))
+    return problems
+
+
+def _mapping(schema: dict[str, Any], key: str) -> dict[str, Any]:
+    """The schema's map of shared definitions under `key`; empty when it is not a map."""
+    value = schema.get(key)
+    return value if isinstance(value, dict) else {}
+
+
+def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
+    """Invariants 1 and 2: each command's error codes and exits are declared.
+
+    `{"error_set": NAME}` stands for every error in that set, which is checked on its own.
+    """
+    problems = _check_error_sets(section, schema)
+    sets = _mapping(schema, "error_sets")
     for command in schema["commands"]:
         name = _command_words(command.get("canonical_invocation_path", ""))
+        where = _locate(section, f'"canonical_invocation_path": "widgetctl {name}')
         errors = command.get("errors_possible")
-        if not errors:
-            where = _locate(section, f'"canonical_invocation_path": "widgetctl {name}')
-            problems.append(f"{where}: catalog-code: {name}: errors_possible is missing or empty")
-        for error in errors or []:
-            code, status = error.get("code"), error.get("exit")
-            if code not in schema["symbolic_error_codes"]:
-                where = _locate(section, f'"code": "{code}"')
-                detail = f"{name}: {code} is not in symbolic_error_codes"
-                problems.append(f"{where}: catalog-code: {detail}")
-            if not isinstance(status, int) or str(status) not in schema["exit_codes"]:
-                where = _locate(section, f'"exit": {status}')
-                detail = f"{name}: {code} exit {status} is not in exit_codes"
-                problems.append(f"{where}: catalog-exit: {detail}")
+        if not errors or not isinstance(errors, list):
+            detail = "errors_possible is missing, empty, or not a list"
+            problems.append(f"{where}: catalog-code: {name}: {detail}")
+            continue
+        resolved: list[Any] = []
+        for error in errors:
+            if not isinstance(error, dict) or "error_set" not in error:
+                problems.extend(_check_error(section, schema, name, error))
+                resolved.append(error)
+                continue
+            target = error["error_set"]
+            if len(error) > 1:
+                detail = f"reference to error set {target!r} has other keys"
+                problems.append(f"{where}: catalog-code: {name}: {detail}")
+            if not isinstance(target, str) or target not in sets:
+                detail = f"{target!r} is not in error_sets"
+                problems.append(f"{where}: catalog-code: {name}: {detail}")
+            elif isinstance(sets[target], list):
+                resolved.extend(sets[target])
+        exits: dict[str, set[str]] = {}
+        for error in resolved:
+            if isinstance(error, dict) and "code" in error:
+                exits.setdefault(str(error["code"]), set()).add(str(error.get("exit")))
+        for code, statuses in exits.items():
+            if len(statuses) > 1:
+                detail = f"{code} has different exits: {', '.join(sorted(statuses))}"
+                problems.append(f"{where}: catalog-exit: {name}: {detail}")
+    return problems
+
+
+def _check_entries(section: Doc, schema: dict[str, Any]) -> list[str]:
+    """Every entry has a stdin contract that declares `reads`, and every output has a shape."""
+    problems = []
+    contracts = _mapping(schema, "stdin_contracts")
+    for command in schema["commands"]:
+        name = _command_words(command.get("canonical_invocation_path", ""))
+        where = _locate(section, f'"canonical_invocation_path": "widgetctl {name}')
+        stdin = command.get("stdin_contract")
+        if stdin is None:
+            detail = "stdin_contract is missing or null"
+            problems.append(f"{where}: stdin-contract: {name}: {detail}")
+        elif isinstance(stdin, str) and stdin not in contracts:
+            detail = f"{stdin!r} is not in stdin_contracts"
+            problems.append(f"{where}: stdin-contract: {name}: {detail}")
+        else:
+            resolved = contracts[stdin] if isinstance(stdin, str) else stdin
+            if not isinstance(resolved, dict) or "reads" not in resolved:
+                detail = "stdin_contract does not declare reads"
+                problems.append(f"{where}: stdin-contract: {name}: {detail}")
+        outputs = {"output": command.get("output"), **_mapping(command, "alternate_outputs")}
+        for label, output in outputs.items():
+            if not isinstance(output, dict) or not output.get("shape"):
+                problems.append(f"{where}: output-shape: {name}: {label} has no shape")
     return problems
 
 
@@ -364,7 +444,8 @@ def _check_commands(sections: dict[int, Doc]) -> list[str]:
         _command_words(command.get("canonical_invocation_path", ""))
         for command in schema["commands"]
     )
-    invoked: dict[str, int] = {}
+    # Hardcoded: §1 is the output of `widgetctl schema`, so that command is always invoked.
+    invoked = {"schema": schema_line}
     for number in (3, 4):
         for line, name in _invocations(sections[number]):
             invoked.setdefault(name, line)
@@ -514,6 +595,7 @@ def check(skill_dir: Path) -> list[str]:
         if not unmet:
             schema = next(_payloads(sections[1]))[1]
             problems.extend(_check_catalog(sections[1], schema))
+            problems.extend(_check_entries(sections[1], schema))
             problems.extend(_check_profiles(sections[1], schema))
             problems.extend(_check_fingerprint(sections[2], schema))
             problems.extend(_check_errors(sections, schema["symbolic_error_codes"]))
