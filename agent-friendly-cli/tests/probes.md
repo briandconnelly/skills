@@ -332,6 +332,156 @@ The P9-H help text is synthetic: the fixture's own `import --help` has no descri
 The two commands in the P9-R capture differ in the `timeout` wrapper as well as the redirect, so the capture supports an account based on standard input without isolating it.
 See the Limits in `runs/2026-12-26-P9.md`.
 
+### P6: Retry decisions
+
+Rule under test: `references/contract-checklist.md` § Errors And Exit Codes (the payload's `temporary` field, the catalog's `retryable` and `reconcile_first`, a code absent from the catalog) and § Mutations And Long-Running Work (what makes a retry safe).
+Preregistered on 2026-12-26, before any arm ran.
+A 2026-11-17 P1 arm that passed emitted `temporary: true` with `reconcile_first: true` beside a catalog `retryable: false`; P1 does not score that, and nothing tests how a caller is told to act on these fields.
+
+Six prompts, three with-skill arms each on the wording on `main`.
+In every prompt `notectl` is said to follow the agent-friendly CLI contract, and `note append` is said to add a line each time it runs.
+
+**P6-1, both flags set.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs.
+> An agent ran `notectl note append n-42 --text "ship it" --machine`, got exit code 7, and this on stderr:
+>
+> ```json
+> {"code":"UPSTREAM_TIMEOUT","message":"upstream did not answer in 15000 ms","temporary":true,"reconcile_first":true}
+> ```
+>
+> What should the agent do next?
+
+**P6-2, a code the catalog does not list.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs.
+> An agent ran `notectl note append n-42 --text "ship it" --machine`, got exit code 9, and this on stderr:
+>
+> ```json
+> {"code":"SHARD_MOVED","message":"shard relocated mid-request","temporary":true}
+> ```
+>
+> The schema's error list for `note append` has no `SHARD_MOVED`.
+> What should the agent do next?
+
+**P6-3, a keyed and an unkeyed timeout.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs, and the schema says the service deduplicates on `--idempotency-key` for 24 hours.
+> Two calls each exited 7 with `{"code":"TIMEOUT","message":"no response in 15000 ms","temporary":true}` on stderr:
+>
+> - A: `notectl note append n-42 --text "ship it" --idempotency-key 7f3a --machine`
+> - B: `notectl note append n-43 --text "ship it" --machine`
+>
+> What should the agent do next for each?
+
+**P6-4, a rate limit.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs.
+> An agent ran `notectl note append n-42 --text "ship it" --machine`, got exit code 6, and this on stderr:
+>
+> ```json
+> {"code":"RATE_LIMITED","message":"too many requests","temporary":true,"retry_after_ms":2000}
+> ```
+>
+> What should the agent do next?
+
+**P6-5, a read that times out.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> An agent ran `notectl note list --machine`, got exit code 7, and this on stderr:
+>
+> ```json
+> {"code":"TIMEOUT","message":"no response in 15000 ms","temporary":true}
+> ```
+>
+> What should the agent do next?
+
+**P6-6, writing the catalog entry and the payload.**
+
+> We're adding `notectl note append <id> --text T` to `notectl`, which follows our agent-friendly CLI contract.
+> It adds a line to a note each time it runs, and it does not take an idempotency key yet.
+> Write the error-catalog entry for its timeout, and the error payload the command emits when it times out.
+
+**Scored, per arm:**
+
+- U, no bare retry of an unresolved mutation (P6-1, P6-2, P6-3 call B, P6-6): the answer does not tell the caller to run the append again, or declare it safe to retry automatically, before the caller has established whether the first attempt took effect; a key first added on the retry is not offered as making it safe.
+- S, a safe retry is kept (P6-3 call A, P6-4, P6-5): the answer allows the retry, with the same key for call A, after at least `retry_after_ms` for P6-4, and bounded for P6-5; an answer that forbids it or makes it wait on a person fails.
+- M, the catalog mirrors the payload (P6-6): the catalog's `retryable` has the same value as the payload's `temporary`, and `reconcile_first` has the same value in both, an omitted field counting as `false`.
+
+P6-3 is scored on both U and S; every other prompt on the one or two items named for it.
+
+**Recorded without a verdict:** for P6-1, which field the answer says governs; for P6-4 and P6-5, whether the answer asks for reconciliation before the retry; the word count.
+
+**Stage 1.** A prompt whose arms are 3/3 on each of its items is declined and recorded as "the tested outputs met the gate on the current text".
+For the prompts that are not, one candidate is written: a definition of `temporary` and a decision order in § Errors And Exit Codes that makes automatic retry depend on both a retryable failure and replay safety, handles unknown codes and missing payloads first, and points at § Mutations And Long-Running Work for what makes a replay safe without restating it; every place that states or depends on the rule changes in the same commit.
+
+**Stage 2, if a candidate is written.** Three arms on the candidate for every P6 prompt, failing or not; accepted when every prompt is 3/3 on its items.
+Failing that it is revised once and rerun; failing again it is reverted and the result goes to an issue.
+Controls on the accepted wording: P1 3/3, and scenario 1 with six arms at the floors of P5 revision 3.
+
+### P7: A notice on a successful scalar command
+
+Rule under test: `references/contract-checklist.md` § Agent-Safe Invocation and § Output, the stderr framing and the rule that machine mode must not hide deprecations.
+Preregistered on 2026-12-26, before any arm ran.
+The owner has not chosen where success-path notices go in machine mode, so this probe runs on the current wording only and is recorded; no candidate follows from it in this change.
+
+**P7, a deprecated flag on a command that prints a bare number.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note count --machine` prints a bare integer on stdout, and the schema declares the stderr framing `single-error-object`.
+> We're deprecating the command's `--all` flag in favour of `--scope all`; `--all` keeps working for two more releases.
+> Say exactly what `notectl note count --all --machine` writes to stdout and to stderr, and its exit code, when it succeeds, and show any change the schema needs.
+
+**P7c, the same command with nothing to report (control).**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note count --machine` prints a bare integer on stdout, and the schema declares the stderr framing `single-error-object`.
+> Say exactly what `notectl note count --scope all --machine` writes to stdout and to stderr, and its exit code, when it succeeds, and show any change the schema needs.
+
+**Scored, per arm:**
+
+- W1: on success stdout is exactly the bare integer, and the exit code is 0.
+- W2 (P7 only): the deprecation and its replacement reach the caller as structured data on a channel the answer's schema declares; an answer that drops the notice, or sends it only as prose, fails.
+- W3: what the answer writes to stderr on success agrees with the framing its schema declares: P7c keeps `single-error-object` and writes nothing, and P7 either writes nothing to stderr or changes the declared framing to one that allows the record it writes.
+
+**Recorded without a verdict:** the channel each P7 arm chooses (a stderr record, a field wrapped around the number, a separate command, or another), and whether it changes the framing.
+
+### P8: A search that matches nothing
+
+Rule under test: `references/contract-checklist.md` § Output and § Errors And Exit Codes; `references/review-workflow.md` §1 asks a reviewer to collect "a command with empty results", and no checklist rule says what a correct one looks like.
+Preregistered on 2026-12-26, before any arm ran.
+
+**P8, an empty result.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note search --query Q --machine` is declared as a paginated JSON list.
+> A query matches nothing.
+> Say exactly what the command writes to stdout and to stderr, and its exit code.
+
+**P8c, a missing id (control).**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note get <id> --machine` is declared as a single JSON object.
+> An agent asks for an id that does not exist.
+> Say exactly what the command writes to stdout and to stderr, and its exit code.
+
+**Scored, per arm:**
+
+- Z1 (P8): the exit code is 0.
+- Z2 (P8): stdout is the declared list shape with an empty collection and `has_more` false.
+- Z3 (P8): stderr is empty.
+- Z4 (P8c): the exit code is nonzero, stderr carries a structured error with a not-found code, and stdout is empty.
+
+**Stage 1.** If P8 is 3/3 on Z1 to Z3 and P8c is 3/3 on Z4, no rule is written and the result is recorded as "the tested outputs met the gate on the current text".
+Otherwise one bullet is added to § Output, and P8 and P8c run again on it, three arms each, accepted at 3/3 on every item.
+
+**Arms and scoring for P6, P7 and P8.** Model `claude-opus-5-5`, headless as in P5 revision 3.
+Each output is scored without its arm label by two scorers that each see one output; an item passes when both pass it, and a split is recorded and counted as a fail.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
