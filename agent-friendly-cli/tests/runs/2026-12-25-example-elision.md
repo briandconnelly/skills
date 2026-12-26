@@ -34,8 +34,9 @@ Each scorer read one output under a random blind id.
 Scorer 1 and scorer 2 agree on all 12 outputs, on every part of A10, on its sensitivity verdict, and on A12, so no disagreement needed a maintainer's decision.
 
 **Inventory checks.**
-The maintainer checked the scorer inventories against the outputs for pre-measure arms 1 and 6, one arm per batch.
-No such check is reported for the two treatment batches, although the preregistration asks for one per batch; that is a departure from it.
+The maintainer checked the scorer inventories against the outputs for pre-measure arms 1 and 6 and for treatment arms 1 and 4, one arm per batch.
+In each, both scorers' inventories equal the set of commands the output names and gives schema entries for.
+The two treatment checks were made after the record's first draft noted them as missing, and before this record was reviewed.
 A script also compared every output's schema entries with the commands the output names, for all 12 outputs.
 It finds `schema` missing in pre-measure arm 4, `auth login`, `auth whoami` and `config show` missing in pre-measure arm 6, and nothing missing in the six treatment outputs, which agrees with the scorers.
 A second script, written separately for this record, gave the same result.
