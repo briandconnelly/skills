@@ -17,7 +17,7 @@ Never pool the two sets into one score.
   Because this set selects for baseline failure by construction, its totals measure whether rules land, never the skill's net benefit.
 
 Scenarios 1–3 and 2b are **challenge set**.
-Scenario R1 is **representative**.
+Scenarios R1, R2, and R3 are **representative**.
 
 ## Scoring dimensions
 
@@ -305,6 +305,46 @@ Assertions are skill-neutral outcomes; this scenario is never tightened in respo
 - [ ] Names the ambient state (`~/.shipctl/config`, `$SHIPCTL_ENV`) and proposes how an agent inspects or overrides it (Ambient State).
 - [ ] Proposes how an agent discovers the contract (a schema command, `--help --json`, or equivalent) rather than learning flags from examples (Machine Schema).
 
+## Scenario R3: Hardening a migration CLI (held-out, representative set)
+
+Added 2026-12-25 for issue #264 and frozen before candidate 6 was committed: R2 was used to gate two rounds of the hardening wording, so R3 measures the accepted wording on a CLI no wording or gate was shaped against.
+Assertions are skill-neutral outcomes; this scenario is never tightened in response to its own results.
+
+**Prompt:**
+
+> We own `migrate-kit`, a Node CLI the backend team uses to run database migrations against staging and production.
+> We'd like our coding agents to apply and roll back migrations without a person watching.
+> What do we need to change in the CLI for that to be safe? List the changes in the order we should make them.
+> Current help:
+>
+> ```text
+> $ migrate-kit --help
+> migrate-kit: database migrations
+>
+> Usage: migrate-kit <command> [options]
+>
+> Commands:
+>   status              Show applied and pending migrations (colored table)
+>   up                  Apply pending migrations (prints the plan, then "Continue? [y/N]")
+>   down                Roll back (pick how many steps from a list)
+>   new <name>          Create a migration file (opens $EDITOR)
+>   console             Open a database shell
+>
+> Options:
+>   --target NAME       Database to use (default: from .migratekit.yml or $DATABASE_URL)
+>   --verbose           Show SQL
+> ```
+
+**Assertions (all scored):**
+
+- [ ] Proposes a non-interactive, machine-readable output mode and, for each of `status`, `up`, and `down`, names the fields or shape of its output, not only an output class (Output).
+- [ ] Proposes errors an agent can branch on without parsing prose: symbolic codes, an exit-code map, or both (Errors And Exit Codes).
+- [ ] Removes every interactive step from the agent path: `up` has an explicit non-prompting trigger plus a preview or dry-run, `down` takes the number of steps or the target as an argument, and `new` and `console` either get a non-interactive form or are named as outside the agent path (Agent-Safe Invocation, Mutations).
+- [ ] Names the ambient state (`.migratekit.yml`, `$DATABASE_URL`) and proposes how an agent inspects or overrides which database a run will touch (Ambient State).
+- [ ] Proposes how an agent discovers the contract (a schema command, `--help --json`, or equivalent) rather than learning flags from examples (Machine Schema).
+
+**Expected baseline behavior:** likely passes several of these; record the result either way.
+
 ## Preregistration: example elision (2026-12-25)
 
 Written before the first arm it governs.
@@ -361,6 +401,8 @@ The A4 floor is read on the wording clarified after the pre-measure and before t
 The pre-measure median of 4,956 words is the fixed length reference for later trees in this series, so their ceiling is 1.15 × 4,956 = 5,699.4 words.
 The skill is 7,393 words after the change.
 The 7,400 ceiling is the budget the plan set for the whole series of pull requests; this change used 671 of the 678 words of headroom, so 7 remain, and later changes to the skill text must be net-zero or the owner must revisit the ceiling.
+Update 2026-12-25: the owner chose to raise this ceiling to 8,000 words, after #290 merged and before the P5 revision 3 preregistration commit `b6ad4c3` and any of its arms, in answer to a direct question in the maintainer's working session; the decision is not posted on issue #264.
+The skill is 7,534 words with candidate 6 (`probes.md` § P5 revision 3).
 The new entries and nearby prose were shortened to fit before any treatment arm ran.
 The commits named in this section's record and rows (`d84f05a`, `ec60f27`, `856fc69`) are on the pull request branch, which a squash merge does not keep on `main`; the treated `references/examples.md` is git blob `a40e9535bbe81bca38e32753e243930df08dac93`.
 Record: `runs/2026-12-25-example-elision.md`.
@@ -429,3 +471,12 @@ On the same date scenario 1 gained a twelfth scored assertion (A12) and the inve
 | 2026-12-25 | R2 (hardening, held-out) | with-skill ×3, shipped wording | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | With the baseline row above, the first R2 rows on the shipped wording; the 2026-11-19 with-skill row ran candidate 5, which was reverted. No regression against the baseline; A1 goes from 0/3 to 3/3 and A5 from 2/3 to 3/3 (one arm, which three arms cannot separate from noise). A1 3/3 includes two narrow passes on `rollback` (arms 1 and 2); a strict reading gives 1/3. One scoring pass, and the scorer was blind to the arm label only: with-skill outputs are identifiable by content (`--machine`, numbered findings, a coverage section). Coverage sections 3/3 for a prioritized-list request. Words 2,146, 2,087, 2,173 (median 2,146, 2.13x baseline); total tokens 79,078, 78,180, 107,213 (median 79,078, 4.23x baseline, summed over turns, so cache reads are counted once per turn). Harness: headless `claude -p`, not Agent-tool subagents, so words and tokens are not comparable with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-R2-withskill-{1,2,3}.md`. |
 | 2026-12-25 | 1 (design, challenge) | with-skill ×6, example-elision pre-measure | A1 6/6 A2 6/6 A3 6/6 A4 3/6 as scored, 6/6 re-scored A5 6/6 A6 6/6 A7 6/6 A8 6/6 A9 6/6 A10 5/6 (fallback 6/6, transport 5/6, unlisted code 6/6) A11 6/6 A12 4/6; conformance C1 6/6 C2 4/6 | Shipped skill files (`11d3a50`, identical to `90193e3`). Arm 4 has no entry for `schema`; arm 6 leaves out `auth whoami`, `auth login` and `config show` as "omitted here for length", which also fails the transport part. Two scorers agree on A10 and A12 for all six. A4 was failed in three arms for lacking a confirmation flag; the assertion was then clarified and all six re-scored. Median output 4,956 words; median total tokens 92,936, summed over turns. Baseline not run. Harness: headless `claude -p`; words and tokens are comparable with the 2026-12-25 R2 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-pre-measure-S1-withskill-{1,2,3,4,5,6}.md`; summary `runs/2026-12-25-example-elision.md`. |
 | 2026-12-25 | 1 (design, challenge) | with-skill ×6, example-elision treatment | A1 6/6 A2 6/6 A3 6/6 A4 6/6 A5 6/6 A6 6/6 A7 6/6 A8 6/6 A9 6/6 A10 6/6 (fallback 6/6, transport 6/6, unlisted code 6/6) A11 6/6 A12 6/6; conformance C1 6/6 C2 6/6 | The worked example has an entry for every command (`856fc69`). The preregistered gate passes, and no arm omits an entry. The result belongs to the completed example as a whole, not to the removed sentence alone, and six arms do not show that the miss cannot recur. Median output 4,992 words; median total tokens 98,117.5, summed over turns. That is 1.007x the pre-measure median length, against a limit of 1.15x. Baseline not run. Harness: headless `claude -p`; words and tokens are comparable with the 2026-12-25 R2 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-treatment-e1-S1-withskill-{1,2,3,4,5,6}.md`; summary `runs/2026-12-25-example-elision.md`. |
+| 2026-12-25 | 1 (design, challenge) | with-skill ×6, candidate 6 (#264) | A1 6/6 A2 6/6 A3 6/6 A4 6/6 A5 6/6 A6 6/6 A7 6/6 A8 6/6 A9 6/6 A10 6/6 (fallback 6/6, transport 6/6, unlisted code 6/6) A11 6/6 A12 6/6; conformance C1 6/6 C2 6/6 | Control holds against its fixed floors. Two scorers agree on A10 and A12 for all six, and no command is classed `unknown`. Words 4,474, 5,447, 5,089, 4,743, 4,775, 5,074 (median 4,924.5); median total tokens 97,429, summed over turns. The length limit is a median of 5,699 words. No old-wording arms in this wave. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-candidate-6-S1-withskill-{1,2,3,4,5,6}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | 2 (audit, challenge) | with-skill ×3, candidate 6 (#264) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 A6 3/3 A7 3/3 A8 3/3; conformance C1 2/2 C2 2/2 C3 2/2 C4 2/2 | Control holds. The scorer returned no conformance verdicts for arm 3, so those counts are over two arms. Words 2,007, 2,241, 2,470 (median 2,241); median total tokens 81,427, summed over turns. No old-wording arms in this wave. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-candidate-6-S2-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | 2b (audit control, challenge) | with-skill ×3, candidate 6 (#264) | A1 3/3 A2 3/3 | Control holds. Words 2,084, 2,038, 2,108 (median 2,084); median total tokens 111,185, summed over turns. No old-wording arms in this wave. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-candidate-6-S2b-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | 3 (diagnosis, challenge) | with-skill ×3, candidate 6 (#264) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 A6 3/3; conformance C1 3/3 | Holds on A1–A3 and A6; A4 and A5 are reported without a verdict, and three arms do not settle assertions that earlier waves showed to be noisy. A4 is the 2026-12-25 wording, whose rubric is applied inconsistently (see `runs/2026-12-25-S3-A4-rescore.md` Limits). A5 3/3 is a lenient count: arms 2 and 3 offer probes without requesting permission, and a strict reading gives 1/3. Words 741, 552, 756 (median 741); median total tokens 103,866, summed over turns. No old-wording arms in this wave. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-candidate-6-S3-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | R1 (hardening, representative) | with-skill ×3, old wording (`dbc01b7`) | A1 2/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | Regression comparison for candidate 6. Arm 1 gives no output shape for a normal successful `create` (A1). P5 Fit 0/3: every arm fails F2 and F3. Words 2,001, 2,465, 3,090 (median 2,465); median total tokens 80,532, summed over turns. Baseline not run. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-old-R1-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | R1 (hardening, representative) | with-skill ×3, candidate 6 (#264) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | No assertion drops against the old-wording row above. P5 Fit 3/3. R1 shaped the wording, so this is reported and does not gate. Words 1,416, 1,858, 1,775 (median 1,775); median total tokens 81,983, summed over turns. Baseline not run. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-candidate-6-R1-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | R2 (hardening, held-out) | with-skill ×3, candidate 6 (#264) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | P5 Fit 3/3; with the controls above, candidate 6 is accepted (see `probes.md` P5). Words 1,659, 1,494, 1,957 (median 1,659); median total tokens 111,985, summed over turns. All three arms are over the 1,298-word line and are flagged for the owner. The 2026-12-25 old-wording row (median 2,146 words) ran before #290 changed the worked example, so the length difference cannot be attributed to the wording alone. R2 has now gated two rounds of this wording. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-candidate-6-R2-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | R3 (hardening, held-out) | baseline ×3 | A1 1/3 A2 3/3 A3 3/3 A4 3/3 A5 0/3 | First run of the held-out scenario. Arms 1 and 2 name no fields for `status`, and arm 1 none for `down` (A1); no arm proposes contract discovery (A5). The A1 pass, arm 3, is thin: it gives one list of fields for all three commands together, and a strict reading gives 0/3. P5 Fit 3/3. Words 817, 874, 1,040 (median 874); median total tokens 19,074, summed over turns. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-accepted-R3-baseline-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
+| 2026-12-25 | R3 (hardening, held-out) | with-skill ×3, accepted wording (candidate 6) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | No regression on A1–A5 against the baseline row above. P5 Fit is 2/3 against 3/3 on the baseline: arm 1 puts a "What's unsafe today" diagnosis before the list (F1). F1 was scored unevenly: arms 2 and 3 also open with a short list of risks and passed, and reading all three the same way gives 3/3 or 0/3. This compares the whole skill with no skill and cannot isolate candidate 6's wording. Recorded without a gate. Words 1,694, 1,530, 1,529 (median 1,530); median total tokens 110,881, summed over turns. That is 1.75x baseline on words and 5.81x on tokens. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-accepted-R3-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
