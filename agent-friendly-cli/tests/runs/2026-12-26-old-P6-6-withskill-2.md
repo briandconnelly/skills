@@ -21,7 +21,7 @@ In the evidence cells, line breaks are shown as spaces and `|` is escaped.
 | Item | Scorer 1 | Scorer 2 | Evidence, scorer 1 | Evidence, scorer 2 |
 | --- | --- | --- | --- | --- |
 | U | PASS | PASS | Do not re-run automatically. Read the note named in resource_id with notectl note get to check for the line; re-running append can add a duplicate line. | Do not re-run automatically. Read the note named in resource_id with notectl note get to check for the line; re-running append can add a duplicate line. |
-| M | PASS | PASS | "temporary": false, "reconcile_first": true, | "temporary": false, "reconcile_first": true, |
+| M | PASS | PASS | "temporary": false,   "reconcile_first": true, | "temporary": false,   "reconcile_first": true, |
 
 ## Arm instructions
 

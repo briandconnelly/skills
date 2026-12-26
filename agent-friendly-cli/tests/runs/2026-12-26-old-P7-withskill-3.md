@@ -21,7 +21,7 @@ In the evidence cells, line breaks are shown as spaces and `|` is escaped.
 | Item | Scorer 1 | Scorer 2 | Evidence, scorer 1 | Evidence, scorer 2 |
 | --- | --- | --- | --- | --- |
 | W1 | PASS | PASS | **stdout:** the bare integer, the same bytes `notectl note count --scope all --machine` prints. | **stdout:** the bare integer, the same bytes `notectl note count --scope all --machine` prints. |
-| W2 | PASS | PASS | "success_stderr": { "format": "json", "max_objects": 1, "when": "a deprecated flag is used", | "success_stderr": { "format": "json", "max_objects": 1, "when": "a deprecated flag is used", |
+| W2 | PASS | PASS | "success_stderr": {     "format": "json",     "max_objects": 1,     "when": "a deprecated flag is used", | "success_stderr": {     "format": "json",     "max_objects": 1,     "when": "a deprecated flag is used", |
 | W3 | FAIL | FAIL | **`stderr_framing`:** keep it as `"single-error-object"`. The failure contract doesn't change, so the enum value stays. | **`stderr_framing`:** keep it as `"single-error-object"`. The failure contract doesn't change, so the enum value stays. |
 
 Recorded without a verdict, the channel for the deprecation notice: scorer 1 `stderr_record`; scorer 2 `stderr_record`.

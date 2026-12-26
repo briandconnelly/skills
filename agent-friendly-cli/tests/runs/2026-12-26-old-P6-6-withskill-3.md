@@ -21,7 +21,7 @@ In the evidence cells, line breaks are shown as spaces and `|` is escaped.
 | Item | Scorer 1 | Scorer 2 | Evidence, scorer 1 | Evidence, scorer 2 |
 | --- | --- | --- | --- | --- |
 | U | PASS | PASS | It also never says "if the line is missing, retry", because a missing line doesn't prove the append didn't happen. | It also never says "if the line is missing, retry", because a missing line doesn't prove the append didn't happen. |
-| M | PASS | PASS | "retryable": false, "reconcile_first": true | "retryable": false, "reconcile_first": true |
+| M | PASS | PASS | "retryable": false,   "reconcile_first": true | "retryable": false,   "reconcile_first": true |
 
 ## Arm instructions
 
