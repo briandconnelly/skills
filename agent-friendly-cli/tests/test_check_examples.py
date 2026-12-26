@@ -242,7 +242,11 @@ def test_stale_exception(tmp_path, edits, name):
 
 
 def test_shipped_citation_count():
-    assert len(_module().citations(SKILL)) == SHIPPED_CITATIONS
+    count = len(_module().citations(SKILL))
+    assert count == SHIPPED_CITATIONS, (
+        f"found {count} § citations, expected {SHIPPED_CITATIONS}: confirm that the new or removed "
+        "citation is one the checker counts and resolves, then update SHIPPED_CITATIONS"
+    )
 
 
 @pytest.mark.parametrize("heading", ["Command Model", "Shell Safety"], ids=["first", "later"])
@@ -361,6 +365,19 @@ def test_section_4_fence_not_tagged_json(tmp_path, info):
     old = '```json\n{\n  "code": "VALIDATION_ERROR"'
     problems = _mutate(tmp_path, (old, f'```{info}\n{{\n  "code": "NOPE"'))
     _assert_only(problems, "precondition", "§4", repr(info), "expected 'json'")
+    assert len(problems) == 1
+
+
+@pytest.mark.parametrize("info", ["jsonc", "", "text"])
+@pytest.mark.parametrize(
+    "body",
+    ['{"error":{"code":"NOPE","message":"x"}}', '[\n  {"error": {"code": "NOPE"}}\n]'],
+    ids=["object", "array"],
+)
+def test_section_3_payload_not_tagged_json(tmp_path, info, body):
+    """Such a fence would be skipped, and so hide an unknown code."""
+    problems = _mutate(tmp_path, ("## 4. ", f"```{info}\n{body}\n```\n\n## 4. "))
+    _assert_only(problems, "precondition", "§3", repr(info), "expected 'json' or 'ndjson'")
     assert len(problems) == 1
 
 

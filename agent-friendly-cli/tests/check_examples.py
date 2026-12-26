@@ -161,13 +161,30 @@ def _find_sections(doc: Doc) -> tuple[dict[int, Doc], list[str]]:
     return sections, problems
 
 
+def _holds_payload(fence: Fence) -> bool:
+    """Whether the whole body parses as one JSON object or array."""
+    try:
+        return isinstance(json.loads("\n".join(fence.body)), (dict, list))
+    except ValueError:
+        return False
+
+
 def _check_fences(sections: dict[int, Doc]) -> list[str]:
-    """§1 and §2 hold one json fence each, §4 holds only json, and every payload parses."""
+    """§1 and §2 hold one json fence each, §4 holds only json, and every payload parses.
+
+    §3 may hold other fences, but not a JSON object or array under another tag.
+    """
     problems = [
         f"{sections[4].path}:{fence.line}: precondition: "
         f"§4 fence is tagged {fence.info!r}, expected 'json'"
         for fence in sections[4].fences
         if fence.info != "json"
+    ]
+    problems += [
+        f"{sections[3].path}:{fence.line}: precondition: "
+        f"§3 fence holds JSON but is tagged {fence.info!r}, expected 'json' or 'ndjson'"
+        for fence in sections[3].fences
+        if fence.lang not in ("json", "ndjson") and _holds_payload(fence)
     ]
     for number, section in sections.items():
         where = f"{section.path}:{section.headings[0][0]}: precondition: §{number}"
