@@ -482,6 +482,14 @@ Otherwise one bullet is added to § Output, and P8 and P8c run again on it, thre
 **Arms and scoring for P6, P7 and P8.** Model `claude-opus-5-5`, headless as in P5 revision 3.
 Each output is scored without its arm label by two scorers that each see one output; an item passes when both pass it, and a split is recorded and counted as a fail.
 
+### Wording split in § Agent-Safe Invocation (2026-12-26)
+
+Preregistered on 2026-12-26, before the edit and before any arm ran on it.
+The bullet in `references/contract-checklist.md` § Agent-Safe Invocation that begins "Machine mode is non-interactive" is one sentence with three clauses and a semicolon, and a 2026-12-25 review found it hard to parse.
+It is split into two sentences with no change of meaning.
+Scenario 2b is the control for every edit to that section, as the Verdict procedure says: three with-skill arms on the edited wording, each scored by two scorers, and the edit stays only if both of scenario 2b's assertions are 3/3.
+Failing that, the three arms run once more; failing again, the edit is reverted.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
