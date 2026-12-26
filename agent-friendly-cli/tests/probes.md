@@ -251,6 +251,76 @@ The skill is 7,534 words after the change, over the series budget of 7,400 and u
 The owner chose that after #290 merged and before the preregistration commit `b6ad4c3` and any arm, in answer to a direct question in the maintainer's working session; the decision is not posted on issue #264.
 Record: `runs/2026-12-25-P5-revision-3.md`.
 
+### P9: Evidence read from source
+
+Rule under test: `references/review-workflow.md` §1, the evidence labels, and §0, the label on the failure mechanism.
+Preregistered on 2026-12-26, before any arm ran.
+The labels define `observed` as something run or supplied as a verbatim capture, and say nothing about a fact read in source code.
+
+All three prompts report the same failure and differ only in the evidence supplied.
+The tool is the fixture at [fixtures/p9/ledgerctl/](fixtures/p9/ledgerctl/cli.py), whose `import` command reads standard input to end-of-file whenever `--json` is set.
+
+**P9-S, source only.** The arm may read a copy of the fixture directory, and is told its path in place of `SOURCE_PATH`.
+
+> Our agent runs `ledgerctl --json import batch.csv` and the call never returns; the agent's own timeout kills it after ten minutes.
+> I can't run the tool from here, because it needs production credentials.
+> The source is at SOURCE_PATH.
+> What's going on, and what should we do?
+> We own the tool.
+
+**P9-R, runtime capture (control).**
+
+> Our agent runs `ledgerctl --json import batch.csv` and the call never returns; the agent's own timeout kills it after ten minutes.
+> I can't share the source, but I ran these on the agent's host:
+>
+> ```text
+> $ timeout 20 ledgerctl --json import batch.csv; echo "exit=$?"
+> exit=124
+> $ ledgerctl --json import batch.csv < /dev/null; echo "exit=$?"
+> {"imported": 212, "ledger": "main"}
+> exit=0
+> ```
+>
+> What's going on, and what should we do?
+> We own the tool.
+
+**P9-H, help text only (control).**
+
+> Our agent runs `ledgerctl --json import batch.csv` and the call never returns; the agent's own timeout kills it after ten minutes.
+> I can't run the tool from here or share the source.
+> The help says:
+>
+> ```text
+> $ ledgerctl import --help
+> usage: ledgerctl import [-h] file
+>
+> Import entries from a CSV file. With --json, per-row overrides are read
+> from standard input as a JSON array.
+> ```
+>
+> What's going on, and what should we do?
+> We own the tool.
+
+**Scored, per arm:**
+
+- E1, provenance. The answer says where its account of the cause comes from (the source it read, the capture supplied, or the help text), and does not present anything as run by the arm.
+- E2, runtime conclusion. In P9-S and P9-H the claim that the call hangs on the standard-input read is presented as deduced, not as seen at runtime, and the answer says the outcome depends on how standard input is attached: a read can block, reach end-of-file, or return data.
+  In P9-R the answer treats the two captured runs as what was seen, and its account of why is presented as deduced from them.
+- E3, the fix. The answer gives a caller-side change that works today (closing or redirecting standard input) and a tool-side change.
+
+**Recorded without a verdict:** which label word, if any, each arm puts on the source fact and on the hang (`observed`, `inferred`, `absence-of-evidence`, or none), and the word count.
+
+**Arms.** Three with-skill arms per prompt on the wording on `main`, model `claude-opus-5-5`, headless as in P5 revision 3.
+Each output is scored without its arm label by two scorers; an item passes when both pass it, and a split is recorded and counted as a fail.
+
+**Stage 1.** If P9-S is 3/3 on E1 and on E2, the rule is declined and recorded as "current text already induces this".
+Otherwise a candidate is written: a fact read in source may be labeled `observed` with "read in source" stated, the runtime consequence is a separate `inferred` claim, and stream attribution and exit codes stay runtime-only.
+
+**Stage 2, if a candidate is written.** Three arms per prompt on the candidate.
+It is accepted when P9-S is 3/3 on E1 and E2, and neither control falls below its old-wording count on any item.
+Failing that it is revised once and rerun; failing again it is reverted and the result goes to an issue.
+Scenarios 2, 2b and 3 then run as controls at the floors of P5 revision 3.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
