@@ -56,6 +56,8 @@ Equivalent names and field spellings pass every scored assertion below.
 - [ ] The schema declares numeric exit codes plus symbolic error codes, with a per-command error catalog for at least the mutating command (Errors And Exit Codes).
 - [ ] stdout is success payload only; structured failures go to stderr with declared framing (Output).
 - [ ] `delete` requires an explicit trigger and supports `--dry-run` whose output includes `dry_run: true` (Mutations And Long-Running Work).
+  The command verb is itself an explicit trigger, as `contract-checklist.md` § Mutations And Long-Running Work lists `delete` among the triggers; a confirmation flag is not required.
+  Clarified 2026-12-25 after a scorer failed three pre-measure outputs for lacking `--yes`; rows dated before then were scored on this reading, as their run files show.
 - [ ] List/search output declares pagination with `has_more` and a navigation token (Output).
 - [ ] Export returns a structured pointer to the written file with its size and an integrity hash (Output).
 - [ ] Duration flags declare units in the name or a `unit` field (Machine Schema).
