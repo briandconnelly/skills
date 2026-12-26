@@ -344,7 +344,7 @@ def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
 
 
 def _check_entries(section: Doc, schema: dict[str, Any]) -> list[str]:
-    """Every entry has a stdin contract that resolves, and every output declares its shape."""
+    """Every entry has a stdin contract that declares `reads`, and every output has a shape."""
     problems = []
     contracts = _mapping(schema, "stdin_contracts")
     for command in schema["commands"]:
@@ -357,6 +357,11 @@ def _check_entries(section: Doc, schema: dict[str, Any]) -> list[str]:
         elif isinstance(stdin, str) and stdin not in contracts:
             detail = f"{stdin!r} is not in stdin_contracts"
             problems.append(f"{where}: stdin-contract: {name}: {detail}")
+        else:
+            resolved = contracts[stdin] if isinstance(stdin, str) else stdin
+            if not isinstance(resolved, dict) or "reads" not in resolved:
+                detail = "stdin_contract does not declare reads"
+                problems.append(f"{where}: stdin-contract: {name}: {detail}")
         outputs = {"output": command.get("output"), **_mapping(command, "alternate_outputs")}
         for label, output in outputs.items():
             if not isinstance(output, dict) or not output.get("shape"):

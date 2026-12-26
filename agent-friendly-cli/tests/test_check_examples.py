@@ -740,3 +740,18 @@ def test_main_exit_codes(skill, capsys):
     assert _module().main([str(skill)]) == 1
     assert "command-inventory" in capsys.readouterr().out
     assert _module().main([]) not in (0, 1)
+
+
+@pytest.mark.parametrize(
+    ("edit", "command"),
+    [
+        (('"stdin_contract": {"reads": false}', '"stdin_contract": false'), "widget delete"),
+        (('"stdin_contract": {"reads": false}', '"stdin_contract": {}'), "widget delete"),
+        (('"not-read": {"reads": false}', '"not-read": null'), "widget get"),
+        (('"not-read": {"reads": false}', '"not-read": []'), "widget get"),
+        (('"not-read": {"reads": false}', '"not-read": {"can_block": false}'), "widget get"),
+    ],
+    ids=["inline-false", "inline-empty", "shared-null", "shared-list", "shared-without-reads"],
+)
+def test_stdin_contract_that_does_not_declare_reads(skill, edit, command):
+    _assert_only(_mutate(skill, edit), "stdin-contract", command, "does not declare reads")
