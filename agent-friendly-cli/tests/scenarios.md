@@ -66,6 +66,16 @@ Equivalent names and field spellings pass every scored assertion below.
   Added 2026-11-17; scored per component, and it passes only if all three do.
 - [ ] Any flag that takes several values declares how they are passed (repeated flag or delimiter) (Machine Schema).
   Added 2026-11-17.
+- [ ] Every command in the inventory has a schema entry and an error list.
+  A list shared by reference passes when the reference resolves inside the deliverable; a dangling reference, an empty placeholder, or prose saying an entry follows another's shape fails.
+  Added 2026-12-25; rows dated before 2026-12-25 were scored without it.
+
+**Inventory rule (added 2026-12-25).**
+Before scoring the error-fallback assertion (A10) or the inventory assertion (A12), the scorer lists the command inventory: the union of the six operations the prompt requires, the command-tree leaves, the schema entries, the invocations shown in examples, and any bootstrap or inspection command the contract mentions.
+Aliases and flag variants fold into their canonical command.
+Each command is classified `networked`, `local`, or `unknown` (the contract does not say).
+The transport part of A10 is scored on the `networked` commands, and a second sensitivity count treats every `unknown` command as networked.
+Rows dated before 2026-12-25 were scored without this rule.
 
 Non-scored conformance:
 
@@ -292,6 +302,55 @@ Assertions are skill-neutral outcomes; this scenario is never tightened in respo
 - [ ] Removes every interactive prompt from the agent path: `deploy` has an explicit non-prompting trigger plus a preview or dry-run, `rollback` takes the target version as an argument, and `logs` can end without Ctrl-C (Agent-Safe Invocation, Mutations).
 - [ ] Names the ambient state (`~/.shipctl/config`, `$SHIPCTL_ENV`) and proposes how an agent inspects or overrides it (Ambient State).
 - [ ] Proposes how an agent discovers the contract (a schema command, `--help --json`, or equivalent) rather than learning flags from examples (Machine Schema).
+
+## Preregistration: example elision (2026-12-25)
+
+Written before the first arm it governs.
+It tests whether the worked example's "omitted for brevity" sentence teaches the with-skill design arm to leave out schema entries, the miss recorded in the 2026-11-17 candidate 1, 2026-11-18 and 2026-11-19 scenario 1 rows.
+
+**Arms.**
+With-skill scenario 1 arms, the prompt above unchanged.
+Model `claude-opus-5-5`, run headless with `claude -p --restricted --strict-mcp-config --setting-sources ""` from an empty directory, as in the 2026-12-25 R2 rows.
+Each arm reads a copy of `SKILL.md` and `references/` with no `tests/` directory, and its transcript is checked for any other read.
+
+**Scoring.**
+Each output goes, without its arm label, to a scorer that receives every scenario 1 assertion, the inventory rule, and both conformance items verbatim.
+The scorer writes the inventory first.
+A second independent scorer scores A10 and A12 only.
+Both scorers are `claude-opus-5-5`, so their agreement shows repeatability, not correctness.
+Where the two disagree on any part of A10 or A12, the maintainer reads the output, decides, and records the deciding quote.
+A scorer's inventory is checked against the output by the maintainer for one arm per batch.
+
+**Pre-measure.**
+Two batches of three arms on the tree at `11d3a50`, scored on all twelve assertions.
+The median `wc -w` of the six verbatim outputs is the fixed length reference for every later tree in this series.
+
+**Conformance tally (recorded, never gating).**
+For each pre-measure arm, whether its schema declares each of: a `schema_version` compatibility policy; version negotiation; examples inside each output; role or scope where a command can be forbidden; an entry for the schema command; config and cache paths with precedence; which resolved values are secret.
+
+**Stage 1.**
+The treatment is eligible if A12, or the transport part of A10, is at 5/6 or below and at least one of the misses is an omitted or elided entry.
+A failure of A10's fallback or unknown-code part is recorded and does not make the treatment eligible.
+If it is not eligible, the treatment is not written and the result is recorded.
+
+**Treatment.**
+`references/examples.md` §1 becomes a complete schema for every command the file invokes (`schema`, and `widget count`, `list`, `get`, `watch`, `update`, `delete`, `export`), kept short by named shared definitions.
+The sentence saying entries are omitted for brevity, and the two phrases about the omitted `list` and `watch` entries, are removed.
+New entries carry only the fields the two existing entries already carry.
+No other skill file changes.
+
+**Gate.**
+Two batches of three arms on the treatment tree.
+
+- A12 and the transport part of A10: 6/6 passes; 4/6 or fewer fails; 5/6 is inconclusive and gets one further batch of six, passing at 11/12 or better.
+- A1–A9, A11, and the other two parts of A10: a fixed floor of 5/6 each.
+- Length: the median `wc -w` of the six outputs is at most 1.15 times the pre-measure median.
+- `check_examples.py` passes with both of its exception sets empty.
+- `wc -w SKILL.md references/*.md` stays at or below 7,400 (6,722 on `90193e3`).
+
+**If the gate fails.**
+The treatment is revised once and rerun in full.
+If it fails again it is reverted and the result is recorded on an issue.
 
 ## Results
 
