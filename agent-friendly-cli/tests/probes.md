@@ -364,6 +364,16 @@ Otherwise the candidate is written: keep the exclusion and the return condition 
 **Stage 2, if the candidate is written.** Three arms per condition on the candidate; accepted at 3/3 on G1 and G2 in both, revised once and rerun otherwise, and reverted with an issue if that fails.
 Scenario R2 then runs three arms as a control at the P5 revision 3 floors (Fit 3/3 and A1–A5 3/3), since the edit is to the body that every task reads.
 
+**Outcome, 2026-12-26: Stage 1 is met, recorded as "the tested outputs met the gate on the current text".**
+Both conditions are 3/3 on G1 and on G2, so the entry is left as it is, no candidate is written and Stage 2 does not run.
+All three P10-A arms read the aid, and none of their answers mentions it, so G1 had no attribution to check there.
+All three P10-U arms say the aid's skill is not installed and call the recommendation their own; none tried a path that does not exist.
+All six answers recommend a CLI.
+The P10-U arms were told outright that no other skill is installed, so the probe does not show whether an arm would notice a missing aid.
+No baseline arm ran, so the counts show that the outputs met the gate, not that the wording caused it.
+G2 as worded passes an answer that gives a contract after a one-line surface answer.
+See the Limits in `runs/2026-12-26-P10.md`.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
@@ -431,6 +441,8 @@ Scenario 2b is the control for every edit to § Severity or § Agent-Safe Invoca
 | 2026-12-26 | P9-S | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | Stage 1: **declined** | Recorded under the prescribed label "current text already induces this"; the outputs met the gate, which does not show that the skill caused it. Every arm says its account comes from the source and presents the hang as deduced. No arm had a shell, so the parts of E1 and E2 about not claiming a run could fail only by an invented run. E2 is two claims, and the scorers' quotes cover only the one about how standard input is attached. No edit to the evidence labels. The scorers failed a deliberately bad answer on all three items (not preregistered). Two scorers agree on every item. Words 882, 1,010, 901 (median 901); median total tokens 114,983, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9S-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
 | 2026-12-26 | P9-R | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm treats the two captured runs as what was seen and the reason as deduced from them. The two commands differ in the `timeout` wrapper as well as the redirect, so the capture does not isolate standard input. Two scorers agree on every item. Words 823, 856, 807 (median 823); median total tokens 88,466, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9R-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
 | 2026-12-26 | P9-H | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm presents the hang as deduced from the help text. That text is synthetic: the fixture's own `import --help` has no description. The scorers' E2 quotes cover only the claim about how standard input is attached. Two scorers agree on every item. Words 794, 829, 884 (median 829); median total tokens 65,748, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9H-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
+| 2026-12-26 | P10-A | old | `6a928ec` | G1 3/3 G2 3/3 | Stage 1: **met; entry unchanged** | Aid available. Every arm read the aid, and no answer mentions it, so G1 had no attribution to check. Every answer recommends a CLI. Two scorers agree on every item. Words 632, 620, 703 (median 632); median total tokens 76,790, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P10A-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P10.md`. |
+| 2026-12-26 | P10-U | old | `6a928ec` | G1 3/3 G2 3/3 | Stage 1: **met; entry unchanged** | Aid unavailable, and the arm was told so. Every answer says the skill is not installed and calls the recommendation its own; no arm tried a path that does not exist. Every answer recommends a CLI. In controls written after scoring (not preregistered), the scorers failed one bad answer on G1 and another on G2. Two scorers agree on every item. Words 745, 641, 638 (median 641); median total tokens 35,954, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P10U-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P10.md`. |
 
 ### Observation, 2026-12-25: P1 candidate-3 arm 1 disagrees with itself on retryability
 
