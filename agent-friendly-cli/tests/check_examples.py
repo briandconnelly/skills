@@ -267,16 +267,47 @@ def _locate(section: Doc, needle: str) -> str:
     return f"{section.path}:{fence.line + offset}"
 
 
+def _resolve_errors(errors: list[Any], sets: Any) -> tuple[list[Any], list[str]]:
+    """The entry's errors with each `{"error_set": NAME}` replaced by that set, and problems.
+
+    A set holds only errors, so following a reference takes one step.
+    """
+    resolved: list[Any] = []
+    problems: list[str] = []
+    for error in errors:
+        if "error_set" not in error:
+            resolved.append(error)
+            continue
+        name = error["error_set"]
+        if len(error) > 1:
+            problems.append(f"reference to error set {name!r} has other keys")
+        if not isinstance(sets, dict) or not isinstance(name, str) or name not in sets:
+            problems.append(f"{name!r} is not in error_sets")
+        elif not sets[name] or not isinstance(sets[name], list):
+            problems.append(f"error set {name!r} is empty or not a list")
+        elif any("error_set" in item for item in sets[name]):
+            problems.append(f"error set {name!r} holds a reference")
+        else:
+            resolved.extend(sets[name])
+    return resolved, problems
+
+
 def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
-    """Invariants 1 and 2: each command's error codes and exits are declared."""
+    """Invariants 1 and 2: each command's error codes and exits are declared.
+
+    A shared error set is followed from each entry that names it.
+    """
     problems = []
     for command in schema["commands"]:
         name = _command_words(command.get("canonical_invocation_path", ""))
         errors = command.get("errors_possible")
-        if not errors:
-            where = _locate(section, f'"canonical_invocation_path": "widgetctl {name}')
-            problems.append(f"{where}: catalog-code: {name}: errors_possible is missing or empty")
-        for error in errors or []:
+        if not errors or not isinstance(errors, list):
+            errors, unresolved = [], ["errors_possible is missing, empty, or not a list"]
+        else:
+            errors, unresolved = _resolve_errors(errors, schema.get("error_sets"))
+        where = _locate(section, f'"canonical_invocation_path": "widgetctl {name}')
+        problems.extend(f"{where}: catalog-code: {name}: {detail}" for detail in unresolved)
+        for error in errors:
             code, status = error.get("code"), error.get("exit")
             if code not in schema["symbolic_error_codes"]:
                 where = _locate(section, f'"code": "{code}"')

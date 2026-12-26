@@ -249,6 +249,75 @@ def test_empty_catalog(skill, last, name):
     _assert_only(problems, "catalog-code", name, "errors_possible")
 
 
+# A shared error set: `errors_possible` names it with {"error_set": NAME}
+
+SHARED_ITEM = '{"code": "WIDGET_NOT_FOUND", "exit": 3}'
+SHARED = (
+    (
+        COMMANDS,
+        '  "error_sets": {\n    "lookup": [\n'
+        f"      {SHARED_ITEM}\n"
+        '    ],\n    "unused": []\n  },\n' + COMMANDS,
+    ),
+    (f"        {SHARED_ITEM}\n      ]", '        {"error_set": "lookup"}\n      ]'),
+)
+
+
+def test_shared_error_set_is_followed(skill):
+    assert _mutate(skill, *SHARED) == []
+
+
+def test_entry_with_only_a_shared_error_set(skill):
+    assert _mutate(skill, *SHARED, ('        {"code": "INTERNAL", "exit": 1},\n', "")) == []
+
+
+@pytest.mark.parametrize(
+    ("item", "invariant", "detail"),
+    [
+        ('{"code": "NOPE", "exit": 3}', "catalog-code", "NOPE"),
+        ('{"code": "WIDGET_NOT_FOUND", "exit": 42}', "catalog-exit", "42"),
+        ('{"error_set": "lookup"}', "catalog-code", "holds a reference"),
+    ],
+    ids=["code", "exit", "nested-reference"],
+)
+def test_bad_item_in_a_shared_error_set(skill, item, invariant, detail):
+    problems = _mutate(skill, *SHARED, (SHARED_ITEM, item))
+    _assert_only(problems, invariant, "widget get", detail)
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        ('{"error_set": "lookup"}', '{"error_set": "gone"}'),
+        ('{"error_set": "lookup"}', '{"error_set": ["lookup"]}'),
+        ('"error_sets"', '"renamed"'),
+        ('"error_sets": {', '"error_sets": ["lookup"], "renamed": {'),
+    ],
+    ids=["unknown-name", "name-not-a-string", "no-sets", "sets-not-an-object"],
+)
+def test_dangling_error_set(skill, edit):
+    problems = _mutate(skill, *SHARED, edit)
+    _assert_only(problems, "catalog-code", "widget get", "is not in error_sets")
+
+
+@pytest.mark.parametrize("value", ["[]", '"WIDGET_NOT_FOUND"'], ids=["empty", "not-a-list"])
+def test_referenced_error_set_holds_no_errors(skill, value):
+    problems = _mutate(skill, *SHARED, ('"lookup": [', f'"lookup": {value}, "renamed": ['))
+    _assert_only(problems, "catalog-code", "widget get", "'lookup'", "empty or not a list")
+
+
+def test_reference_that_also_holds_a_code(skill):
+    """The code beside the reference would otherwise go unchecked."""
+    edit = ('{"error_set": "lookup"}', '{"error_set": "lookup", "code": "NOPE"}')
+    _assert_only(_mutate(skill, *SHARED, edit), "catalog-code", "widget get", "other keys")
+
+
+def test_catalog_that_is_not_a_list(skill):
+    old = '"errors_possible": ['
+    problems = _mutate(skill, (old, '"errors_possible": "lookup", "renamed": ['))
+    _assert_only(problems, "catalog-code", "widget get", "errors_possible")
+
+
 # Invariant 3: profile flags are declared
 
 
