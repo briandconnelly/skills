@@ -65,9 +65,12 @@ Work through [guide.md](references/guide.md) §1-3.
   },
   "exit_codes": {"0": "success", "1": "generic", "2": "usage", "3": "not found"},
   "symbolic_error_codes": ["INTERNAL", "VALIDATION_ERROR", "WIDGET_NOT_FOUND"],
+  "stdin_contracts": {"not-read": {"reads": false}},
   "commands": [
     {
       "canonical_invocation_path": "widgetctl widget get <id>",
+      "stdin_contract": "not-read",
+      "output": {"class": "record", "shape": {"id": "string"}},
       "errors_possible": [
         {"code": "INTERNAL", "exit": 1},
         {"code": "WIDGET_NOT_FOUND", "exit": 3}
@@ -75,6 +78,9 @@ Work through [guide.md](references/guide.md) §1-3.
     },
     {
       "canonical_invocation_path": "widgetctl widget delete <id>",
+      "stdin_contract": {"reads": false},
+      "output": {"class": "record", "shape": {"id": "string"}},
+      "alternate_outputs": {"--dry-run": {"class": "record", "shape": {"dry_run": true}}},
       "errors_possible": [
         {"code": "INTERNAL", "exit": 1}
       ]
@@ -183,8 +189,8 @@ def _assert_only(problems: list[str], invariant: str, *details: str) -> None:
 
 
 def _entry(path: str) -> str:
-    errors = '[{"code": "INTERNAL", "exit": 1}]'
-    return f'    {{"canonical_invocation_path": "{path}", "errors_possible": {errors}}},\n'
+    rest = '"output": {"shape": "integer"}, "errors_possible": [{"code": "INTERNAL", "exit": 1}]'
+    return f'    {{"canonical_invocation_path": "{path}", {rest}}},\n'
 
 
 # The live skill: these two tests are the only ones that read it
@@ -257,7 +263,7 @@ SHARED = (
         COMMANDS,
         '  "error_sets": {\n    "lookup": [\n'
         f"      {SHARED_ITEM}\n"
-        '    ],\n    "unused": []\n  },\n' + COMMANDS,
+        '    ],\n    "unused": [\n      {"code": "INTERNAL", "exit": 1}\n    ]\n  },\n' + COMMANDS,
     ),
     (f"        {SHARED_ITEM}\n      ]", '        {"error_set": "lookup"}\n      ]'),
 )
@@ -275,14 +281,19 @@ def test_entry_with_only_a_shared_error_set(skill):
     ("item", "invariant", "detail"),
     [
         ('{"code": "NOPE", "exit": 3}', "catalog-code", "NOPE"),
-        ('{"code": "WIDGET_NOT_FOUND", "exit": 42}', "catalog-exit", "42"),
+        ('{"code": "VALIDATION_ERROR", "exit": 42}', "catalog-exit", "42"),
         ('{"error_set": "lookup"}', "catalog-code", "holds a reference"),
+        ('"INTERNAL"', "catalog-code", "is not an object"),
     ],
-    ids=["code", "exit", "nested-reference"],
+    ids=["code", "exit", "nested-reference", "not-an-object"],
 )
-def test_bad_item_in_a_shared_error_set(skill, item, invariant, detail):
-    problems = _mutate(skill, *SHARED, (SHARED_ITEM, item))
-    _assert_only(problems, invariant, "widget get", detail)
+@pytest.mark.parametrize("name", ["lookup", "unused"])
+def test_bad_item_in_an_error_set(skill, name, item, invariant, detail):
+    """Checked whether or not an entry names the set."""
+    old = f'"{name}": ['
+    problems = _mutate(skill, *SHARED, (old, f"{old}{item}, "))
+    _assert_only(problems, invariant, f"error set {name!r}", detail)
+    assert len(problems) == 1
 
 
 @pytest.mark.parametrize(
@@ -301,9 +312,18 @@ def test_dangling_error_set(skill, edit):
 
 
 @pytest.mark.parametrize("value", ["[]", '"WIDGET_NOT_FOUND"'], ids=["empty", "not-a-list"])
-def test_referenced_error_set_holds_no_errors(skill, value):
-    problems = _mutate(skill, *SHARED, ('"lookup": [', f'"lookup": {value}, "renamed": ['))
-    _assert_only(problems, "catalog-code", "widget get", "'lookup'", "empty or not a list")
+@pytest.mark.parametrize("name", ["lookup", "unused"])
+def test_error_set_holds_no_errors(skill, name, value):
+    problems = _mutate(skill, *SHARED, (f'"{name}": [', f'"{name}": {value}, "renamed": ['))
+    _assert_only(problems, "catalog-code", f"error set {name!r}", "empty or not a list")
+
+
+def test_same_code_with_different_exits(skill):
+    """The inline error and the shared one disagree, and each exit is declared."""
+    reference = '{"error_set": "lookup"}'
+    edit = (reference, reference + ',\n        {"code": "WIDGET_NOT_FOUND", "exit": 1}')
+    problems = _mutate(skill, *SHARED, edit)
+    _assert_only(problems, "catalog-exit", "widget get", "WIDGET_NOT_FOUND", "different exits")
 
 
 def test_reference_that_also_holds_a_code(skill):
@@ -316,6 +336,37 @@ def test_catalog_that_is_not_a_list(skill):
     old = '"errors_possible": ['
     problems = _mutate(skill, (old, '"errors_possible": "lookup", "renamed": ['))
     _assert_only(problems, "catalog-code", "widget get", "errors_possible")
+
+
+# Every entry's stdin reference resolves, and every output has a shape
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        ('"stdin_contract": "not-read"', '"stdin_contract": "gone"'),
+        ('"stdin_contracts"', '"renamed"'),
+        ('"stdin_contracts": {', '"stdin_contracts": ["not-read"], "renamed": {'),
+    ],
+    ids=["unknown-name", "no-contracts", "contracts-not-an-object"],
+)
+def test_dangling_stdin_contract(skill, edit):
+    problems = _mutate(skill, edit)
+    _assert_only(problems, "stdin-contract", "widget get", "is not in stdin_contracts")
+
+
+@pytest.mark.parametrize(
+    ("edit", "details"),
+    [
+        (('"shape": {"id": "string"}', '"rule": "x"'), ("widget get", "output")),
+        (('"shape": {"id": "string"}', '"shape": {}'), ("widget get", "output")),
+        (('"output": {"class"', '"renamed": {"class"'), ("widget get", "output")),
+        (('"shape": {"dry_run": true}', '"rule": "x"'), ("widget delete", "--dry-run")),
+    ],
+    ids=["missing", "empty", "no-output", "alternate"],
+)
+def test_output_without_a_shape(skill, edit, details):
+    _assert_only(_mutate(skill, edit), "output-shape", *details, "shape")
 
 
 # Invariant 3: profile flags are declared
@@ -422,6 +473,13 @@ def test_leaf_without_entry(skill):
 def test_orphan_entry(skill):
     problems = _mutate(skill, (COMMANDS, COMMANDS + _entry("widgetctl widget purge <id>")))
     _assert_only(problems, "command-inventory", "widget purge", "entry has no command_tree leaf")
+
+
+def test_schema_command_has_neither_leaf_nor_entry(skill, monkeypatch):
+    """§1 is its output, so it is required though §3 and §4 never invoke it."""
+    monkeypatch.setattr(_module(), "LEAF_WITHOUT_ENTRY", set())
+    problems = _mutate(skill, ('    "schema": "widgetctl schema",\n', ""))
+    _assert_only(problems, "command-inventory", "'schema'", "is not a command_tree leaf")
 
 
 @pytest.mark.parametrize("before", ["## 4. ", "## 5. "], ids=["s3", "s4"])
