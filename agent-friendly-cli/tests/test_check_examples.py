@@ -63,7 +63,8 @@ def _assert_only(problems: list[str], invariant: str, *details: str) -> None:
 
 
 def _entry(path: str) -> str:
-    return f'    {{"canonical_invocation_path": "{path}", "errors_possible": []}},\n'
+    errors = '[{"code": "INTERNAL", "exit": 1}]'
+    return f'    {{"canonical_invocation_path": "{path}", "errors_possible": {errors}}},\n'
 
 
 def test_shipped_tree_is_clean():
@@ -93,6 +94,13 @@ def test_missing_catalog(tmp_path):
     _assert_only(problems, "catalog-code", "widget get", "errors_possible")
 
 
+@pytest.mark.parametrize(("last", "name"), [(False, "widget get"), (True, "widget delete")])
+def test_empty_catalog(tmp_path, last, name):
+    old = '"errors_possible": ['
+    problems = _mutate(tmp_path, (old, '"errors_possible": [], "renamed": ['), last=last)
+    _assert_only(problems, "catalog-code", name, "errors_possible")
+
+
 # Invariant 3: profile flags are declared
 
 
@@ -113,6 +121,23 @@ def test_profile_flag_not_declared(tmp_path, flag, source):
 @pytest.mark.parametrize("profile", ["canonical_machine_profile", "isolation_profile"])
 def test_profile_missing(tmp_path, profile):
     _assert_only(_mutate(tmp_path, (f'"{profile}"', '"renamed"')), "profile-flags", profile)
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        ('"implies"', '"implied"'),
+        ('"implies": ["--json", "--no-progress"]', '"implies": []'),
+    ],
+    ids=["renamed", "empty"],
+)
+def test_no_flag_implies_another(tmp_path, edit):
+    _assert_only(_mutate(tmp_path, edit), "profile-flags", "implies")
+
+
+def test_global_flag_without_a_name(tmp_path):
+    problems = _mutate(tmp_path, ('{"name": "--no-config"', '{"renamed": "--no-config"'))
+    _assert_only(problems, "profile-flags", "global_flags[4]", "no name")
 
 
 # Invariant 4: the fingerprint payload matches the schema
@@ -330,12 +355,21 @@ def test_schema_key_empty(tmp_path, key):
     _assert_only(problems, "precondition", key)
 
 
+@pytest.mark.parametrize("info", ["jsonc", "", "json title=x", "JSON"])
+def test_section_4_fence_not_tagged_json(tmp_path, info):
+    """Such a fence could hide an unknown code from the error-object check."""
+    old = '```json\n{\n  "code": "VALIDATION_ERROR"'
+    problems = _mutate(tmp_path, (old, f'```{info}\n{{\n  "code": "NOPE"'))
+    _assert_only(problems, "precondition", "§4", repr(info), "expected 'json'")
+    assert len(problems) == 1
+
+
 def test_no_error_object_in_section_4(tmp_path):
     skill = _copy(tmp_path)
     path = skill / EXAMPLES
     head, heading, tail = path.read_text().partition("\n## 4. ")
     assert heading
-    path.write_text(head + heading + tail.replace("```json", "```text"))
+    path.write_text(head + heading + re.sub(r"(?s)```json\n.*?\n```\n", "", tail))
     _assert_only(_check(skill), "precondition", "§4", "error object")
 
 

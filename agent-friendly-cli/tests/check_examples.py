@@ -5,7 +5,8 @@
 """Check the skill's worked example against itself, and that its § citations resolve.
 
 Usage: uv run check_examples.py SKILL_DIR
-Exits 0 when clean, 1 otherwise, printing `file:line: invariant: detail`.
+Exits 0 when clean, 1 on violations, printing `file:line: invariant: detail`,
+and 2 on a usage error.
 """
 
 import json
@@ -18,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 # Same directory, so this resolves both as a script and under pytest.
-from check_fences import _EXTERNAL, _FENCE, _strip
+from check_fences import _EXTERNAL, _strip
 
 # Known gaps in the example. An entry that no longer applies is itself a violation.
 LEAF_WITHOUT_ENTRY = {"schema"}
@@ -35,6 +36,8 @@ _SECTION_LEVEL = 2
 _PROFILES = ("canonical_machine_profile", "isolation_profile")
 _FINGERPRINT_FIELDS = ("schema_version", "fingerprint", "fingerprint_scope")
 
+# Unlike check_fences, accept any info string, so `json title=x` still opens a fence.
+_FENCE = re.compile(r"^(`{3,}|~{3,})\s*([^`]*?)\s*$")
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 _LIST_ITEM = re.compile(r"^(?:[-*+]|\d+\.)\s")
 _NUMBER = re.compile(r"^\d+\.\s+")
@@ -53,9 +56,14 @@ _WORKFLOW_STEP = re.compile(r"Workflow §\d+(?:\s*[-\u2013]\s*§?\d+)?")
 
 @dataclass(frozen=True)
 class Fence:
-    lang: str
+    info: str
     line: int
     body: list[str]
+
+    @property
+    def lang(self) -> str:
+        """The first word of the info string."""
+        return self.info.partition(" ")[0].lower()
 
 
 @dataclass
@@ -88,7 +96,7 @@ def _parse(path: Path) -> Doc:
             else:
                 fence.body.append(line)
         elif match:
-            fence = Fence(match[2].lower(), number, [])
+            fence = Fence(match[2], number, [])
             doc.fences.append(fence)
             opening = (match[1], fence)
         else:
@@ -154,8 +162,13 @@ def _find_sections(doc: Doc) -> tuple[dict[int, Doc], list[str]]:
 
 
 def _check_fences(sections: dict[int, Doc]) -> list[str]:
-    """§1 and §2 hold one json fence each, and every payload parses."""
-    problems = []
+    """§1 and §2 hold one json fence each, §4 holds only json, and every payload parses."""
+    problems = [
+        f"{sections[4].path}:{fence.line}: precondition: "
+        f"§4 fence is tagged {fence.info!r}, expected 'json'"
+        for fence in sections[4].fences
+        if fence.info != "json"
+    ]
     for number, section in sections.items():
         where = f"{section.path}:{section.headings[0][0]}: precondition: §{number}"
         count = sum(fence.lang == "json" for fence in section.fences)
@@ -220,10 +233,11 @@ def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
     problems = []
     for command in schema["commands"]:
         name = _command_words(command.get("canonical_invocation_path", ""))
-        if "errors_possible" not in command:
+        errors = command.get("errors_possible")
+        if not errors:
             where = _locate(section, f'"canonical_invocation_path": "widgetctl {name}')
-            problems.append(f"{where}: catalog-code: {name}: errors_possible is missing")
-        for error in command.get("errors_possible", []):
+            problems.append(f"{where}: catalog-code: {name}: errors_possible is missing or empty")
+        for error in errors or []:
             code, status = error.get("code"), error.get("exit")
             if code not in schema["symbolic_error_codes"]:
                 where = _locate(section, f'"code": "{code}"')
@@ -239,14 +253,21 @@ def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
 def _check_profiles(section: Doc, schema: dict[str, Any]) -> list[str]:
     """Invariant 3: every flag a profile or an `implies` names is a global flag."""
     problems = []
-    declared = {flag["name"] for flag in schema["global_flags"]}
+    declared = {flag.get("name") for flag in schema["global_flags"]}
     sources = {profile: schema.get(profile) for profile in _PROFILES}
     for profile, flags in sources.items():
         if not flags:
             where = _locate(section, "{")
             problems.append(f"{where}: profile-flags: {profile} is missing or empty")
-    for flag in schema["global_flags"]:
-        sources[f"{flag['name']} implies"] = flag.get("implies")
+    if not any(flag.get("implies") for flag in schema["global_flags"]):
+        where = _locate(section, '"global_flags"')
+        problems.append(f"{where}: profile-flags: no global_flags entry has a non-empty implies")
+    for index, flag in enumerate(schema["global_flags"]):
+        name = flag.get("name")
+        if not name:
+            where = _locate(section, '"global_flags"')
+            problems.append(f"{where}: profile-flags: global_flags[{index}] has no name")
+        sources[f"{name or f'global_flags[{index}]'} implies"] = flag.get("implies")
     for source, flags in sources.items():
         for flag in flags or []:
             if flag not in declared:
