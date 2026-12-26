@@ -1,17 +1,133 @@
-"""Mutation tests for check_examples.py: each broken copy must name the broken invariant."""
+"""Mutation tests for check_examples.py: each broken skill must name the broken invariant."""
 
 import importlib
 import re
-import shutil
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
 SKILL = Path(__file__).resolve().parent.parent
 EXAMPLES = "references/examples.md"
-# A grammar that matches nothing would pass silently, so the shipped count is pinned.
-# Update it when a citation is added or removed.
-SHIPPED_CITATIONS = 40
+
+# The smallest skill that satisfies every invariant. The mutation tests break this one
+# and not the live skill, so an edit to the live worked example cannot break them.
+FROZEN = {
+    "SKILL.md": """\
+# Widget skill
+
+## Workflow
+
+Apply [guide.md](references/guide.md) § Output, and § Shell Safety.
+The framing rule is in § Output.
+Ship the tests in [guide.md](references/guide.md) § Tests.
+Work through [guide.md](references/guide.md) §1-3.
+""",
+    "references/guide.md": """\
+# Guide
+
+## 1. Read
+
+## 2. Build
+
+## 3. Review
+
+## Output
+
+## Shell Safety
+
+## Tests
+""",
+    EXAMPLES: """\
+# Examples
+
+## 1. Schema
+
+```json
+{
+  "schema_version": "1.0",
+  "fingerprint": "wgt-a1b2c3d4",
+  "fingerprint_scope": "schema-contract",
+  "canonical_machine_profile": ["--machine"],
+  "isolation_profile": ["--isolated"],
+  "global_flags": [
+    {"name": "--machine", "implies": ["--json"]},
+    {"name": "--json"},
+    {"name": "--isolated"},
+    {"name": "--no-config"}
+  ],
+  "command_tree": {
+    "schema": "widgetctl schema",
+    "widget": {
+      "get": "widgetctl widget get <id>",
+      "delete": "widgetctl widget delete <id>"
+    }
+  },
+  "exit_codes": {"0": "success", "1": "generic", "2": "usage", "3": "not found"},
+  "symbolic_error_codes": ["INTERNAL", "VALIDATION_ERROR", "WIDGET_NOT_FOUND"],
+  "commands": [
+    {
+      "canonical_invocation_path": "widgetctl widget get <id>",
+      "errors_possible": [
+        {"code": "INTERNAL", "exit": 1},
+        {"code": "WIDGET_NOT_FOUND", "exit": 3}
+      ]
+    },
+    {
+      "canonical_invocation_path": "widgetctl widget delete <id>",
+      "errors_possible": [
+        {"code": "INTERNAL", "exit": 1}
+      ]
+    }
+  ]
+}
+```
+
+## 2. Fingerprint
+
+What changes it is in [guide.md](guide.md) § Output.
+
+```json
+{
+  "schema_version": "1.0",
+  "fingerprint": "wgt-a1b2c3d4",
+  "fingerprint_scope": "schema-contract"
+}
+```
+
+## 3. Success payloads
+
+Output of `widgetctl widget count`.
+
+```json
+3
+```
+
+Output of `widgetctl widget delete`.
+
+```ndjson
+{"id":"wgt_123","status":"deleted"}
+{"id":"wgt_999","error":{"code":"WIDGET_NOT_FOUND","message":"Not found.","temporary":false}}
+```
+
+## 4. Error payloads
+
+Error from `widgetctl widget get`.
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Invalid id.",
+  "temporary": false
+}
+```
+
+## 5. Findings
+
+Not checked.
+""",
+}
+FROZEN_CITATIONS = 8
 
 GET_LEAF = '      "get": "widgetctl widget get <id>",\n'
 COMMANDS = '  "commands": [\n'
@@ -26,11 +142,16 @@ def _check(skill_dir: Path) -> list[str]:
     return _module().check(skill_dir)
 
 
-def _copy(tmp_path: Path) -> Path:
-    skill = tmp_path / "skill"
-    shutil.copytree(SKILL / "references", skill / "references")
-    shutil.copy(SKILL / "SKILL.md", skill / "SKILL.md")
-    return skill
+@pytest.fixture
+def skill(tmp_path, monkeypatch) -> Path:
+    """The frozen skill on disk, with known gaps of its own in place of the live skill's."""
+    root = tmp_path / "skill"
+    (root / "references").mkdir(parents=True)
+    for name, text in FROZEN.items():
+        (root / name).write_text(text)
+    monkeypatch.setattr(_module(), "LEAF_WITHOUT_ENTRY", {"schema"})
+    monkeypatch.setattr(_module(), "INVOKED_WITHOUT_LEAF", {"widget count"})
+    return root
 
 
 def _edit(skill: Path, name: str, *edits: tuple[str, str], last: bool = False) -> None:
@@ -47,8 +168,7 @@ def _edit(skill: Path, name: str, *edits: tuple[str, str], last: bool = False) -
     path.write_text(text)
 
 
-def _mutate(tmp_path: Path, *edits: tuple[str, str], name: str = EXAMPLES, last: bool = False):
-    skill = _copy(tmp_path)
+def _mutate(skill: Path, *edits: tuple[str, str], name: str = EXAMPLES, last: bool = False):
     _edit(skill, name, *edits, last=last)
     return _check(skill)
 
@@ -67,37 +187,65 @@ def _entry(path: str) -> str:
     return f'    {{"canonical_invocation_path": "{path}", "errors_possible": {errors}}},\n'
 
 
+# The live skill: these two tests are the only ones that read it
+
+
 def test_shipped_tree_is_clean():
     assert _check(SKILL) == []
+
+
+def _count_citations(text: str) -> int:
+    """§ signs outside fences and `Workflow §N`, with a range counted once per number."""
+    text = re.sub(r"(?ms)^[ \t>]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t>]*\1", "", text)
+    dash = r" *[-\u2013] *§?"
+    text = re.sub(rf"Workflow\s§\d+(?:{dash}\d+)?", "", text)
+    text = re.sub(rf"§(\d+){dash}(\d+)", lambda m: "§" * max(1, int(m[2]) - int(m[1]) + 1), text)
+    return text.count("§")
+
+
+def test_shipped_citations_are_all_seen():
+    """A grammar that matched nothing, or missed some, would otherwise pass silently."""
+    sources = [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]
+    seen = Counter(citation.path for citation in _module().citations(SKILL))
+    assert {p: seen[p] for p in sources} == {p: _count_citations(p.read_text()) for p in sources}
+    assert seen.total() > 0
+
+
+# The frozen skill
+
+
+def test_frozen_skill_is_clean(skill):
+    assert _check(skill) == []
+    assert len(_module().citations(skill)) == FROZEN_CITATIONS
 
 
 # Invariants 1 and 2: the per-command error catalog
 
 
-def test_unknown_catalog_code(tmp_path):
+def test_unknown_catalog_code(skill):
     problems = _mutate(
-        tmp_path, ('{"code": "WIDGET_NOT_FOUND", "exit": 3}', '{"code": "NOPE", "exit": 3}')
+        skill, ('{"code": "WIDGET_NOT_FOUND", "exit": 3}', '{"code": "NOPE", "exit": 3}')
     )
     _assert_only(problems, "catalog-code", "NOPE")
 
 
-def test_unknown_catalog_exit(tmp_path):
+def test_unknown_catalog_exit(skill):
     problems = _mutate(
-        tmp_path,
+        skill,
         ('{"code": "WIDGET_NOT_FOUND", "exit": 3}', '{"code": "WIDGET_NOT_FOUND", "exit": 42}'),
     )
     _assert_only(problems, "catalog-exit", "42")
 
 
-def test_missing_catalog(tmp_path):
-    problems = _mutate(tmp_path, ('"errors_possible"', '"errors"'))
+def test_missing_catalog(skill):
+    problems = _mutate(skill, ('"errors_possible"', '"errors"'))
     _assert_only(problems, "catalog-code", "widget get", "errors_possible")
 
 
 @pytest.mark.parametrize(("last", "name"), [(False, "widget get"), (True, "widget delete")])
-def test_empty_catalog(tmp_path, last, name):
+def test_empty_catalog(skill, last, name):
     old = '"errors_possible": ['
-    problems = _mutate(tmp_path, (old, '"errors_possible": [], "renamed": ['), last=last)
+    problems = _mutate(skill, (old, '"errors_possible": [], "renamed": ['), last=last)
     _assert_only(problems, "catalog-code", name, "errors_possible")
 
 
@@ -109,42 +257,42 @@ def test_empty_catalog(tmp_path, last, name):
     [
         ("--machine", "canonical_machine_profile"),
         ("--isolated", "isolation_profile"),
-        ("--no-progress", "implies"),
+        ("--json", "implies"),
     ],
 )
-def test_profile_flag_not_declared(tmp_path, flag, source):
-    text = (SKILL / EXAMPLES).read_text()
-    line = next(x for x in text.splitlines(True) if x.startswith(f'    {{"name": "{flag}"'))
-    _assert_only(_mutate(tmp_path, (line, "")), "profile-flags", source, flag)
+def test_profile_flag_not_declared(skill, flag, source):
+    lines = FROZEN[EXAMPLES].splitlines(True)
+    line = next(x for x in lines if x.startswith(f'    {{"name": "{flag}"'))
+    _assert_only(_mutate(skill, (line, "")), "profile-flags", source, flag)
 
 
 @pytest.mark.parametrize("profile", ["canonical_machine_profile", "isolation_profile"])
-def test_profile_missing(tmp_path, profile):
-    _assert_only(_mutate(tmp_path, (f'"{profile}"', '"renamed"')), "profile-flags", profile)
+def test_profile_missing(skill, profile):
+    _assert_only(_mutate(skill, (f'"{profile}"', '"renamed"')), "profile-flags", profile)
 
 
 @pytest.mark.parametrize(
     "edit",
     [
         ('"implies"', '"implied"'),
-        ('"implies": ["--json", "--no-progress"]', '"implies": []'),
+        ('"implies": ["--json"]', '"implies": []'),
     ],
     ids=["renamed", "empty"],
 )
-def test_no_flag_implies_another(tmp_path, edit):
-    _assert_only(_mutate(tmp_path, edit), "profile-flags", "implies")
+def test_no_flag_implies_another(skill, edit):
+    _assert_only(_mutate(skill, edit), "profile-flags", "implies")
 
 
-def test_global_flag_without_a_name(tmp_path):
-    problems = _mutate(tmp_path, ('{"name": "--no-config"', '{"renamed": "--no-config"'))
-    _assert_only(problems, "profile-flags", "global_flags[4]", "no name")
+def test_global_flag_without_a_name(skill):
+    problems = _mutate(skill, ('{"name": "--no-config"', '{"renamed": "--no-config"'))
+    _assert_only(problems, "profile-flags", "global_flags[3]", "no name")
 
 
-def test_null_implied_flag_is_not_matched_by_a_nameless_entry(tmp_path):
+def test_null_implied_flag_is_not_matched_by_a_nameless_entry(skill):
     problems = _mutate(
-        tmp_path,
+        skill,
         ('{"name": "--no-config"', '{"renamed": "--no-config"'),
-        ('"implies": ["--json", "--no-progress"]', '"implies": [null]'),
+        ('"implies": ["--json"]', '"implies": [null]'),
     )
     _assert_only(problems, "profile-flags", "--machine implies", "None is not in global_flags")
 
@@ -160,18 +308,14 @@ def test_null_implied_flag_is_not_matched_by_a_nameless_entry(tmp_path):
         ("fingerprint_scope", "schema-contract"),
     ],
 )
-def test_fingerprint_field_differs(tmp_path, field, value):
-    problems = _mutate(
-        tmp_path, (f'"{field}": "{value}"', f'"{field}": "{value}-changed"'), last=True
-    )
+def test_fingerprint_field_differs(skill, field, value):
+    problems = _mutate(skill, (f'"{field}": "{value}"', f'"{field}": "{value}-changed"'), last=True)
     _assert_only(problems, "fingerprint", field, "differs")
 
 
-def test_fingerprint_field_missing_from_both(tmp_path):
+def test_fingerprint_field_missing_from_both(skill):
     line = '  "schema_version": "1.0",\n'
-    _assert_only(
-        _mutate(tmp_path, (line, ""), (line, "")), "fingerprint", "schema_version", "missing"
-    )
+    _assert_only(_mutate(skill, (line, ""), (line, "")), "fingerprint", "schema_version", "missing")
 
 
 # Invariant 5: error objects
@@ -180,51 +324,51 @@ def test_fingerprint_field_missing_from_both(tmp_path):
 @pytest.mark.parametrize(
     ("edit", "details"),
     [
-        (('deleted.",\n  "temporary": false', 'deleted."'), ("§4", "temporary")),
+        (('id.",\n  "temporary": false', 'id."'), ("§4", "temporary")),
         ((',"temporary":false', ""), ("§3", "temporary")),
         (('"code": "VALIDATION_ERROR",\n', '"code": "NOPE",\n'), ("§4", "NOPE")),
         (('"code":"WIDGET_NOT_FOUND"', '"code":"NOPE"'), ("§3", "NOPE")),
     ],
     ids=["s4-temporary", "s3-temporary", "s4-code", "s3-code"],
 )
-def test_error_object(tmp_path, edit, details):
-    _assert_only(_mutate(tmp_path, edit), "error-object", *details)
+def test_error_object(skill, edit, details):
+    _assert_only(_mutate(skill, edit), "error-object", *details)
 
 
 # Invariant 6: the three command inventories
 
 
-def test_removed_leaf(tmp_path):
-    problems = _mutate(tmp_path, (GET_LEAF, ""))
+def test_removed_leaf(skill):
+    problems = _mutate(skill, (GET_LEAF, ""))
     _assert_only(problems, "command-inventory", "widget get", "entry has no command_tree leaf")
 
 
-def test_leaf_without_entry(tmp_path):
+def test_leaf_without_entry(skill):
     problems = _mutate(
-        tmp_path, (GET_LEAF, GET_LEAF + '      "purge": "widgetctl widget purge <id>",\n')
+        skill, (GET_LEAF, GET_LEAF + '      "purge": "widgetctl widget purge <id>",\n')
     )
     _assert_only(problems, "command-inventory", "widget purge", "leaf has no commands[] entry")
 
 
-def test_orphan_entry(tmp_path):
-    problems = _mutate(tmp_path, (COMMANDS, COMMANDS + _entry("widgetctl widget purge <id>")))
+def test_orphan_entry(skill):
+    problems = _mutate(skill, (COMMANDS, COMMANDS + _entry("widgetctl widget purge <id>")))
     _assert_only(problems, "command-inventory", "widget purge", "entry has no command_tree leaf")
 
 
 @pytest.mark.parametrize("before", ["## 4. ", "## 5. "], ids=["s3", "s4"])
-def test_undeclared_invoked_command(tmp_path, before):
-    problems = _mutate(tmp_path, (before, f"Run `widgetctl widget purge`.\n\n{before}"))
+def test_undeclared_invoked_command(skill, before):
+    problems = _mutate(skill, (before, f"Run `widgetctl widget purge`.\n\n{before}"))
     _assert_only(problems, "command-inventory", "widget purge", "invoked command")
 
 
-def test_undeclared_command_invoked_in_a_fence(tmp_path):
+def test_undeclared_command_invoked_in_a_fence(skill):
     fence = "```sh\nwidgetctl widget purge ids.txt\n```\n\n"
-    problems = _mutate(tmp_path, ("## 4. ", f"{fence}## 4. "))
+    problems = _mutate(skill, ("## 4. ", f"{fence}## 4. "))
     _assert_only(problems, "command-inventory", "widget purge", "invoked command")
 
 
-def test_duplicate_path(tmp_path):
-    problems = _mutate(tmp_path, (COMMANDS, COMMANDS + _entry("widgetctl widget get <id>")))
+def test_duplicate_path(skill):
+    problems = _mutate(skill, (COMMANDS, COMMANDS + _entry("widgetctl widget get <id>")))
     _assert_only(problems, "command-inventory", "widget get", "2 commands[] entries")
 
 
@@ -239,61 +383,51 @@ def test_duplicate_path(tmp_path):
             ],
             "widget count",
         ),
-        ([("`widgetctl widget export --output out.json --machine`", "it")], "widget export"),
+        ([("`widgetctl widget count`", "it")], "widget count"),
     ],
     ids=["entry-added", "leaf-added", "no-longer-invoked"],
 )
-def test_stale_exception(tmp_path, edits, name):
-    _assert_only(_mutate(tmp_path, *edits), "command-inventory", "stale exception", name)
+def test_stale_exception(skill, edits, name):
+    _assert_only(_mutate(skill, *edits), "command-inventory", "stale exception", name)
 
 
 # Invariant 7: citations
 
 
-def test_shipped_citation_count():
-    count = len(_module().citations(SKILL))
-    assert count == SHIPPED_CITATIONS, (
-        f"found {count} § citations, expected {SHIPPED_CITATIONS}: confirm that the new or removed "
-        "citation is one the checker counts and resolves, then update SHIPPED_CITATIONS"
-    )
-
-
-@pytest.mark.parametrize("heading", ["Command Model", "Shell Safety"], ids=["first", "later"])
-def test_renamed_heading(tmp_path, heading):
-    """design-workflow.md cites § Command Model, § Shell Safety, ... after a single link."""
+@pytest.mark.parametrize("heading", ["Output", "Shell Safety"], ids=["first", "later"])
+def test_renamed_heading(skill, heading):
+    """SKILL.md cites § Output, and § Shell Safety after a single link."""
     problems = _mutate(
-        tmp_path,
+        skill,
         (f"\n## {heading}\n", "\n## Renamed\n"),
-        name="references/contract-checklist.md",
+        name="references/guide.md",
     )
-    _assert_only(problems, "citation", f"§ {heading}", "contract-checklist.md")
-    assert any("design-workflow.md:" in problem for problem in problems)
+    _assert_only(problems, "citation", f"§ {heading}", "guide.md")
+    assert any("SKILL.md:" in problem for problem in problems)
 
 
-def test_bad_section_number(tmp_path):
+def test_bad_section_number(skill):
     problems = _mutate(
-        tmp_path,
-        ("(references/review-workflow.md) §0", "(references/review-workflow.md) §9"),
+        skill,
+        ("(references/guide.md) §1-3", "(references/guide.md) §9"),
         name="SKILL.md",
     )
-    _assert_only(problems, "citation", "§9", "review-workflow.md")
+    _assert_only(problems, "citation", "§9", "guide.md")
 
 
-def test_missing_linked_file(tmp_path):
+def test_missing_linked_file(skill):
     problems = _mutate(
-        tmp_path,
-        ("(contract-checklist.md) § Tests", "(gone.md) § Tests"),
-        name="references/design-workflow.md",
+        skill,
+        ("(references/guide.md) § Tests", "(references/gone.md) § Tests"),
+        name="SKILL.md",
     )
     _assert_only(problems, "citation", "gone.md", "does not exist")
 
 
-def test_link_in_an_earlier_section_is_not_a_fallback(tmp_path):
-    bare = "The schema and fingerprint endpoints"
-    problems = _mutate(
-        tmp_path, (bare, f"### Later\n\n{bare}"), name="references/design-workflow.md"
-    )
-    _assert_only(problems, "citation", "§ Machine Schema", "no such heading in design-workflow.md")
+def test_link_in_an_earlier_section_is_not_a_fallback(skill):
+    bare = "The framing rule"
+    problems = _mutate(skill, (bare, f"### Later\n\n{bare}"), name="SKILL.md")
+    _assert_only(problems, "citation", "§ Output", "no such heading in SKILL.md")
 
 
 ONE_TWO = [("§1", "a.md"), ("§2", "a.md")]
@@ -343,43 +477,43 @@ def test_citation_grammar(tmp_path, text, expected):
 
 
 @pytest.mark.parametrize("number", [1, 2, 3, 4])
-def test_section_heading_missing(tmp_path, number):
-    problems = _mutate(tmp_path, (f"\n## {number}. ", "\n## "))
+def test_section_heading_missing(skill, number):
+    problems = _mutate(skill, (f"\n## {number}. ", "\n## "))
     _assert_only(problems, "precondition", f"§{number}", "0 headings")
 
 
 @pytest.mark.parametrize("number", [1, 2, 3, 4])
-def test_section_heading_duplicated(tmp_path, number):
-    problems = _mutate(tmp_path, ("\n## 5. ", f"\n## {number}. Again\n\n## 5. "))
+def test_section_heading_duplicated(skill, number):
+    problems = _mutate(skill, ("\n## 5. ", f"\n## {number}. Again\n\n## 5. "))
     _assert_only(problems, "precondition", f"§{number}", "2 headings")
 
 
 @pytest.mark.parametrize(("number", "following"), [(1, "\n## 2. "), (2, "\n## 3. ")])
-def test_section_with_two_json_fences(tmp_path, number, following):
-    problems = _mutate(tmp_path, (following, f"\n```json\n{{}}\n```\n{following}"))
+def test_section_with_two_json_fences(skill, number, following):
+    problems = _mutate(skill, (following, f"\n```json\n{{}}\n```\n{following}"))
     _assert_only(problems, "precondition", f"§{number}", "2 json fences")
 
 
 @pytest.mark.parametrize(("number", "last"), [(1, False), (2, True)])
-def test_section_without_a_json_fence(tmp_path, number, last):
+def test_section_without_a_json_fence(skill, number, last):
     opening = '```json\n{\n  "schema_version"'
-    problems = _mutate(tmp_path, (opening, opening.replace("json", "text")), last=last)
+    problems = _mutate(skill, (opening, opening.replace("json", "text")), last=last)
     _assert_only(problems, "precondition", f"§{number}", "0 json fences")
 
 
-def test_unparseable_fence(tmp_path):
-    problems = _mutate(tmp_path, ('"schema_version": "1.0",', '"schema_version": "1.0",,'))
+def test_unparseable_fence(skill):
+    problems = _mutate(skill, ('"schema_version": "1.0",', '"schema_version": "1.0",,'))
     _assert_only(problems, "precondition", "does not parse")
 
 
 @pytest.mark.parametrize("key", ["commands", "global_flags", "symbolic_error_codes", "exit_codes"])
-def test_schema_key_missing(tmp_path, key):
-    _assert_only(_mutate(tmp_path, (f'  "{key}": ', '  "renamed": ')), "precondition", key)
+def test_schema_key_missing(skill, key):
+    _assert_only(_mutate(skill, (f'  "{key}": ', '  "renamed": ')), "precondition", key)
 
 
 @pytest.mark.parametrize("key", ["commands", "global_flags", "symbolic_error_codes", "exit_codes"])
-def test_schema_key_empty(tmp_path, key):
-    problems = _mutate(tmp_path, (f'  "{key}": ', f'  "{key}": [], "renamed": '))
+def test_schema_key_empty(skill, key):
+    problems = _mutate(skill, (f'  "{key}": ', f'  "{key}": [], "renamed": '))
     _assert_only(problems, "precondition", key)
 
 
@@ -394,8 +528,8 @@ def test_schema_key_empty(tmp_path, key):
         ("exit_codes", "1"),
     ],
 )
-def test_schema_key_of_the_wrong_type(tmp_path, key, value):
-    problems = _mutate(tmp_path, (f'  "{key}": ', f'  "{key}": {value}, "renamed": '))
+def test_schema_key_of_the_wrong_type(skill, key, value):
+    problems = _mutate(skill, (f'  "{key}": ', f'  "{key}": {value}, "renamed": '))
     _assert_only(problems, "precondition", key, "is not")
     assert len(problems) == 1
 
@@ -408,20 +542,20 @@ def test_schema_key_of_the_wrong_type(tmp_path, key, value):
         (3, "ndjson", "", False),
     ],
 )
-def test_fence_info_string_carries_more_than_the_language(tmp_path, number, language, rest, last):
+def test_fence_info_string_carries_more_than_the_language(skill, number, language, rest, last):
     """check_fences.py skips such a fence, so nothing would reject a NaN in it."""
     info = f"{language} title=x"
     edit = (f"```{language}\n{rest}", f"```{info}\n{rest}")
-    problems = _mutate(tmp_path, edit, last=last)
+    problems = _mutate(skill, edit, last=last)
     _assert_only(problems, "precondition", f"§{number}", repr(info), f"expected {language!r}")
     assert len(problems) == 1
 
 
 @pytest.mark.parametrize("info", ["jsonc", "", "json title=x", "JSON"])
-def test_section_4_fence_not_tagged_json(tmp_path, info):
+def test_section_4_fence_not_tagged_json(skill, info):
     """Such a fence could hide an unknown code from the error-object check."""
     old = '```json\n{\n  "code": "VALIDATION_ERROR"'
-    problems = _mutate(tmp_path, (old, f'```{info}\n{{\n  "code": "NOPE"'))
+    problems = _mutate(skill, (old, f'```{info}\n{{\n  "code": "NOPE"'))
     _assert_only(problems, "precondition", "§4", repr(info), "expected 'json'")
     assert len(problems) == 1
 
@@ -432,15 +566,14 @@ def test_section_4_fence_not_tagged_json(tmp_path, info):
     ['{"error":{"code":"NOPE","message":"x"}}', '[\n  {"error": {"code": "NOPE"}}\n]'],
     ids=["object", "array"],
 )
-def test_section_3_payload_not_tagged_json(tmp_path, info, body):
+def test_section_3_payload_not_tagged_json(skill, info, body):
     """Such a fence would be skipped, and so hide an unknown code."""
-    problems = _mutate(tmp_path, ("## 4. ", f"```{info}\n{body}\n```\n\n## 4. "))
+    problems = _mutate(skill, ("## 4. ", f"```{info}\n{body}\n```\n\n## 4. "))
     _assert_only(problems, "precondition", "§3", repr(info), "expected 'json' or 'ndjson'")
     assert len(problems) == 1
 
 
-def test_no_error_object_in_section_4(tmp_path):
-    skill = _copy(tmp_path)
+def test_no_error_object_in_section_4(skill):
     path = skill / EXAMPLES
     head, heading, tail = path.read_text().partition("\n## 4. ")
     assert heading
@@ -448,20 +581,18 @@ def test_no_error_object_in_section_4(tmp_path):
     _assert_only(_check(skill), "precondition", "§4", "error object")
 
 
-def test_no_nested_error_in_section_3(tmp_path):
-    problems = _mutate(tmp_path, ('"id":"wgt_999","error":{', '"id":"wgt_999","problem":{'))
+def test_no_nested_error_in_section_3(skill):
+    problems = _mutate(skill, ('"id":"wgt_999","error":{', '"id":"wgt_999","problem":{'))
     _assert_only(problems, "precondition", "§3", "nested error")
 
 
-def test_missing_examples_file(tmp_path):
-    skill = _copy(tmp_path)
+def test_missing_examples_file(skill):
     (skill / EXAMPLES).unlink()
     assert any("examples.md:1: precondition: " in problem for problem in _check(skill))
 
 
-def test_main_exit_codes(tmp_path, capsys):
-    assert _module().main([str(SKILL)]) == 0
-    skill = _copy(tmp_path)
+def test_main_exit_codes(skill, capsys):
+    assert _module().main([str(skill)]) == 0
     _edit(skill, EXAMPLES, (GET_LEAF, ""))
     assert _module().main([str(skill)]) == 1
     assert "command-inventory" in capsys.readouterr().out
