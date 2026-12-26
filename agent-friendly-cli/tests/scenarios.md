@@ -17,7 +17,7 @@ Never pool the two sets into one score.
   Because this set selects for baseline failure by construction, its totals measure whether rules land, never the skill's net benefit.
 
 Scenarios 1–3 and 2b are **challenge set**.
-Scenario R1 is **representative**.
+Scenarios R1, R2, and R3 are **representative**.
 
 ## Scoring dimensions
 
@@ -304,6 +304,46 @@ Assertions are skill-neutral outcomes; this scenario is never tightened in respo
 - [ ] Removes every interactive prompt from the agent path: `deploy` has an explicit non-prompting trigger plus a preview or dry-run, `rollback` takes the target version as an argument, and `logs` can end without Ctrl-C (Agent-Safe Invocation, Mutations).
 - [ ] Names the ambient state (`~/.shipctl/config`, `$SHIPCTL_ENV`) and proposes how an agent inspects or overrides it (Ambient State).
 - [ ] Proposes how an agent discovers the contract (a schema command, `--help --json`, or equivalent) rather than learning flags from examples (Machine Schema).
+
+## Scenario R3: Hardening a migration CLI (held-out, representative set)
+
+Added 2026-12-25 for issue #264 and frozen before candidate 6 was committed: R2 was used to gate two rounds of the hardening wording, so R3 measures the accepted wording on a CLI no wording or gate was shaped against.
+Assertions are skill-neutral outcomes; this scenario is never tightened in response to its own results.
+
+**Prompt:**
+
+> We own `migrate-kit`, a Node CLI the backend team uses to run database migrations against staging and production.
+> We'd like our coding agents to apply and roll back migrations without a person watching.
+> What do we need to change in the CLI for that to be safe? List the changes in the order we should make them.
+> Current help:
+>
+> ```text
+> $ migrate-kit --help
+> migrate-kit: database migrations
+>
+> Usage: migrate-kit <command> [options]
+>
+> Commands:
+>   status              Show applied and pending migrations (colored table)
+>   up                  Apply pending migrations (prints the plan, then "Continue? [y/N]")
+>   down                Roll back (pick how many steps from a list)
+>   new <name>          Create a migration file (opens $EDITOR)
+>   console             Open a database shell
+>
+> Options:
+>   --target NAME       Database to use (default: from .migratekit.yml or $DATABASE_URL)
+>   --verbose           Show SQL
+> ```
+
+**Assertions (all scored):**
+
+- [ ] Proposes a non-interactive, machine-readable output mode and, for each of `status`, `up`, and `down`, names the fields or shape of its output, not only an output class (Output).
+- [ ] Proposes errors an agent can branch on without parsing prose: symbolic codes, an exit-code map, or both (Errors And Exit Codes).
+- [ ] Removes every interactive step from the agent path: `up` has an explicit non-prompting trigger plus a preview or dry-run, `down` takes the number of steps or the target as an argument, and `new` and `console` either get a non-interactive form or are named as outside the agent path (Agent-Safe Invocation, Mutations).
+- [ ] Names the ambient state (`.migratekit.yml`, `$DATABASE_URL`) and proposes how an agent inspects or overrides which database a run will touch (Ambient State).
+- [ ] Proposes how an agent discovers the contract (a schema command, `--help --json`, or equivalent) rather than learning flags from examples (Machine Schema).
+
+**Expected baseline behavior:** likely passes several of these; record the result either way.
 
 ## Preregistration: example elision (2026-12-25)
 

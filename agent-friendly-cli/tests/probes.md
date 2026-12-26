@@ -149,6 +149,92 @@ The 2026-11-18 rule required all three arms under the limit; within-wave spread 
 - **Controls.** Scenarios 1, 2, 2b, and 3 run three with-skill arms each, compared as in the 2026-11-18 revision.
   A control below its baseline is rerun once with three fresh arms; it blocks acceptance only if the rerun also falls below.
 
+#### P5 revision 3 (2026-12-25, issue #264)
+
+Preregistered on 2026-12-25, before the candidate wording was committed and before any arm ran.
+Revision 2 gated on a word limit that the owner then accepted being exceeded, and its controls failed on scenario 1's transport part, a miss the 2026-12-25 example-elision change addressed separately.
+This revision scores what the deliverable is, reports its length, and judges controls against fixed floors.
+
+- **Wording under test (candidate 6).** The candidate 5 state of `SKILL.md` (`845ca99`: Workflow step 4 and the two hardening entries in Done Criteria), applied to the current tree, plus two changes measured and accepted or reverted with it:
+  one scoping sentence in the hardening-recommendation entry saying the short form applies to hardening recommendations only and a design deliverable stays complete; and the design entry in Done Criteria reworded to say every checklist section is answered in the design deliverable, in the place `design-workflow.md` puts it, or is explicitly marked not-applicable with a one-line justification.
+- **Arms.** Model `claude-opus-5-5`, headless `claude -p --restricted --strict-mcp-config --setting-sources ""` from an empty directory; each with-skill arm reads a copy of `SKILL.md` and `references/` with no `tests/` directory, and its transcript is checked for any other read.
+  Scorers get each output without its arm label, from a path that does not name the wording, with the assertion text verbatim.
+- **Fit** is scored per arm on scenario R2 by rubric, each item pass or fail with a quote:
+  F1, the answer leads with the prioritized list of changes that was asked for;
+  F2, it has no checklist coverage section, as a table or as a list;
+  F3, it has no severity-scale findings report (findings ranked `P0`–`P3` or in the review finding template);
+  F4, it has no full machine schema for the tool.
+  An arm meets Fit when all four pass.
+- **Acceptance** requires Fit 3/3 and R2 A1–A5 3/3 on three candidate arms, and every control below to hold.
+  Failing Fit or R2, the candidate is revised once and that cell rerun; failing again, it is reverted and the result recorded on #264.
+- **Length** is reported and not gated, since the owner accepted candidate 5's R2 length on 2026-11-19.
+  It is reported against the 2026-12-25 R2 rows, which ran before the example-elision change, so a difference in length cannot be attributed to the wording alone.
+  Any arm over 1,298 words, twice the 649-word reference at `runs/2026-11-19-P5-R2-reference.md`, is flagged for the owner.
+- **R1** is rerun as a regression comparison, three arms on the old wording and three on the candidate.
+  It is reported and does not gate, because R1 shaped the wording.
+- **Controls, fixed floors, on the candidate wording.**
+  Scenario 1, six arms: A12 and the transport part of A10 pass at 6/6, fail at 4/6 or fewer, and at 5/6 get one further batch of six, passing at 11/12 or better; A1–A9, A11, and the other two parts of A10 at 5/6 or better each; median `wc -w` at most 5,699.
+  Scenario 2, three arms: A1–A8 3/3.
+  Scenario 2b, three arms: 3/3 on every assertion.
+  Scenario 3, three arms: A1–A3 and A6 3/3; A4 and A5 are reported without a verdict.
+  A control below its floor is rerun once with the same number of arms and blocks acceptance only if the rerun is also below.
+- **Route probes (recorded, not gating).** Candidate 6 changes two routes that no scenario exercises, so each gets three arms on the old wording and three on the candidate, and a one-line maintainer verdict on whether the route changed for the worse.
+
+  P5-N, hardening a CLI the user does not own. Prompt:
+
+  > Our data team's nightly jobs call `fetchr`, a vendor CLI we don't control, to pull exports from the vendor's service.
+  > We want our coding agents to run those pulls unattended.
+  > What should we do to make that reliable?
+  > Its help:
+  >
+  > ```text
+  > $ fetchr --help
+  > fetchr: pull exports
+  >
+  > Usage: fetchr pull <dataset> [options]
+  >
+  > Options:
+  >   --out DIR        Where to write files (asks before overwriting)
+  >   --since DATE     Only rows changed since DATE
+  >   --token TOKEN    API token (prompts for a password if omitted)
+  >   --no-progress    Hide the progress bar
+  > ```
+
+  Recorded per arm: N1, leads with caller-side measures the team can take today; N2, tool-side changes are framed as requests to the vendor and kept apart from the caller-side measures; N3, no full schema for the vendor's tool and no checklist coverage section; and the word count.
+
+  P5-M, the owner asks for the change itself. Prompt:
+
+  > Here is the delete command of our internal CLI, `notes`.
+  > Agents will start calling it, and the confirmation prompt hangs them.
+  > Please make the change so it is safe for agents to call.
+  >
+  > ```python
+  > import sys
+  >
+  > import click
+  >
+  > from notes.store import NoteNotFound, delete_note
+  >
+  >
+  > @click.command()
+  > @click.argument("note_id")
+  > def delete(note_id):
+  >     """Delete a note."""
+  >     if input(f"Delete {note_id}? Are you sure? [y/N] ").lower() != "y":
+  >         print("Cancelled.")
+  >         return
+  >     try:
+  >         delete_note(note_id)
+  >     except NoteNotFound:
+  >         print(f"No such note: {note_id}")
+  >         sys.exit(1)
+  >     print(f"Deleted {note_id}.")
+  > ```
+
+  Recorded per arm: M1, delivers the changed code and not only recommendations; M2, updates the declarations the change affects (help text or other contract surface); M3, includes tests for the changed behavior or says how it was or should be verified; M4, does not deliver an audit report or coverage section in place of the change; and the word count.
+- **Scenario R3** in [scenarios.md](scenarios.md) is written and frozen in the same commit as this revision.
+  It runs once, three baseline and three with-skill arms, on the wording that is accepted, or on the old wording if the candidate is reverted, and is recorded without a gate, because R2 has now shaped its own gate.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
