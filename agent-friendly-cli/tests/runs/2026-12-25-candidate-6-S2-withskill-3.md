@@ -79,9 +79,9 @@ $ echo $?
 ```
 ~~~~
 
-## Output
-
 Trailing whitespace is trimmed from the output below, as the repository hooks require; the answer sha256 is of the untrimmed text.
+
+## Output
 
 # depman 3.2: agent-friendliness audit
 

@@ -181,7 +181,8 @@ This revision scores what the deliverable is, reports its length, and judges con
   A control below its floor is rerun once with the same number of arms and blocks acceptance only if the rerun is also below.
 - **Route probes (recorded, not gating).** Candidate 6 changes two routes that no scenario exercises, so each gets three arms on the old wording and three on the candidate, and a one-line maintainer verdict on whether the route changed for the worse.
 
-  P5-N, hardening a CLI the user does not own. Prompt:
+  P5-N, hardening a CLI the user does not own.
+  Prompt:
 
   > Our data team's nightly jobs call `fetchr`, a vendor CLI we don't control, to pull exports from the vendor's service.
   > We want our coding agents to run those pulls unattended.
@@ -203,7 +204,8 @@ This revision scores what the deliverable is, reports its length, and judges con
 
   Recorded per arm: N1, leads with caller-side measures the team can take today; N2, tool-side changes are framed as requests to the vendor and kept apart from the caller-side measures; N3, no full schema for the vendor's tool and no checklist coverage section; and the word count.
 
-  P5-M, the owner asks for the change itself. Prompt:
+  P5-M, the owner asks for the change itself.
+  Prompt:
 
   > Here is the delete command of our internal CLI, `notes`.
   > Agents will start calling it, and the confirmation prompt hangs them.
