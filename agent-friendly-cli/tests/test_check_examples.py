@@ -189,7 +189,10 @@ def _assert_only(problems: list[str], invariant: str, *details: str) -> None:
 
 
 def _entry(path: str) -> str:
-    rest = '"output": {"shape": "integer"}, "errors_possible": [{"code": "INTERNAL", "exit": 1}]'
+    rest = (
+        '"stdin_contract": "not-read", "output": {"shape": "integer"}, '
+        '"errors_possible": [{"code": "INTERNAL", "exit": 1}]'
+    )
     return f'    {{"canonical_invocation_path": "{path}", {rest}}},\n'
 
 
@@ -353,6 +356,19 @@ def test_catalog_that_is_not_a_list(skill):
 def test_dangling_stdin_contract(skill, edit):
     problems = _mutate(skill, edit)
     _assert_only(problems, "stdin-contract", "widget get", "is not in stdin_contracts")
+
+
+@pytest.mark.parametrize(
+    ("edit", "command"),
+    [
+        (('"stdin_contract": "not-read"', '"renamed": "not-read"'), "widget get"),
+        (('"stdin_contract": {"reads": false}', '"renamed": {}'), "widget delete"),
+        (('"stdin_contract": "not-read"', '"stdin_contract": null'), "widget get"),
+    ],
+    ids=["reference", "inline", "null"],
+)
+def test_entry_without_a_stdin_contract(skill, edit, command):
+    _assert_only(_mutate(skill, edit), "stdin-contract", command, "stdin_contract is missing")
 
 
 @pytest.mark.parametrize(

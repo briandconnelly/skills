@@ -344,14 +344,17 @@ def _check_catalog(section: Doc, schema: dict[str, Any]) -> list[str]:
 
 
 def _check_entries(section: Doc, schema: dict[str, Any]) -> list[str]:
-    """A named stdin contract resolves, and every output declares its shape."""
+    """Every entry has a stdin contract that resolves, and every output declares its shape."""
     problems = []
     contracts = _mapping(schema, "stdin_contracts")
     for command in schema["commands"]:
         name = _command_words(command.get("canonical_invocation_path", ""))
         where = _locate(section, f'"canonical_invocation_path": "widgetctl {name}')
         stdin = command.get("stdin_contract")
-        if isinstance(stdin, str) and stdin not in contracts:
+        if stdin is None:
+            detail = "stdin_contract is missing or null"
+            problems.append(f"{where}: stdin-contract: {name}: {detail}")
+        elif isinstance(stdin, str) and stdin not in contracts:
             detail = f"{stdin!r} is not in stdin_contracts"
             problems.append(f"{where}: stdin-contract: {name}: {detail}")
         outputs = {"output": command.get("output"), **_mapping(command, "alternate_outputs")}
@@ -436,7 +439,7 @@ def _check_commands(sections: dict[int, Doc]) -> list[str]:
         _command_words(command.get("canonical_invocation_path", ""))
         for command in schema["commands"]
     )
-    # §1 is the output of `widgetctl schema`, so that command is always invoked.
+    # Hardcoded: §1 is the output of `widgetctl schema`, so that command is always invoked.
     invoked = {"schema": schema_line}
     for number in (3, 4):
         for line, name in _invocations(sections[number]):
