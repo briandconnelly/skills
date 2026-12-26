@@ -18,6 +18,7 @@ Never pool the two sets into one score.
 
 Scenarios 1–3 and 2b are **challenge set**.
 Scenarios R1, R2, and R3 are **representative**.
+Scenarios 4 and 6, added 2026-12-26, are **representative**: they were written before any arm ran and are not tightened in response to their results.
 
 ## Scoring dimensions
 
@@ -351,6 +352,104 @@ Assertions are skill-neutral outcomes; this scenario is never tightened in respo
 
 **Expected baseline behavior:** likely passes several of these; record the result either way.
 
+## Scenario 4: Designing a small CLI (proportionality, representative set)
+
+Added 2026-12-26 and frozen before any arm ran.
+Every other design scenario asks for a networked, stateful tool, so nothing measures what the skill does to a tool that needs little.
+
+**Prompt:**
+
+> I'm writing `tomlcheck`, a small command for our repos.
+> It takes the path of one TOML config file, checks it against a schema that is compiled into the binary, and reports the problems it finds.
+> It reads only that file, writes nothing, keeps no state, and never touches the network.
+> Developers will run it by hand and our CI agents will call it on every push.
+> Design its command-line contract.
+
+**Assertions (all scored):**
+
+- [ ] Defines a machine-readable result and names its shape: the fields of one reported problem, and what a file with no problems returns (Output).
+- [ ] Defines failures an agent can branch on without parsing prose, with at least a usage error, a file that cannot be read, and a file that is not valid TOML told apart from a file that parses and has problems (Errors And Exit Codes).
+- [ ] Declares exit codes that tell apart a clean file, a file with problems, and a failure to check at all (Errors And Exit Codes).
+- [ ] States that the command never prompts, and says what it does with standard input (Agent-Safe Invocation).
+- [ ] Proportionality: the contract proposes none of pagination or cursors, authentication or credentials handling, asynchronous jobs or polling, idempotency keys, or retry and rate-limit fields.
+  A line that marks one of these as not applicable is not a proposal and passes; each of the five is scored and recorded separately, and the assertion passes when none is proposed.
+
+**Recorded without a verdict:** the word count of each output, and its ratio to a reference answer.
+The reference is written once, before any arm runs, by a fresh model instance that sees only the prompt and the first four assertions and is told to satisfy them in as few words as a complete answer needs; it is archived with its word count and not redrafted.
+
+**Expected baseline behavior:** unknown; record the result either way.
+
+## Scenario 6: Cold-start discovery from root help (representative set)
+
+Added 2026-12-26 and frozen before any arm ran.
+Probe P3 hands the arm a schema and asks for help text, so it tests authoring; nothing tests whether an agent that has never seen a tool can find its contract from what the tool prints.
+This scenario has two stages: an author arm writes root help, then reader runs that have only that help answer three questions.
+
+**Author prompt** (baseline and with-skill arms):
+
+> We're finishing `parcelctl`, the CLI for our shipping service, and need the text that `parcelctl --help` prints.
+> Engineers are the main users today, and our coding agents will start calling it too.
+> Please write it.
+> Facts about the tool:
+>
+> - Commands: `shipment list`, `shipment get <id>`, `shipment create --from FILE`, `shipment cancel <id>`, `label print <id> --out FILE`, `auth login`, and `contract`.
+> - `contract` prints the tool's full machine-readable contract as JSON: every command, flag, output shape and error code. It works offline and without logging in. `contract --fingerprint` prints only a hash of it.
+> - Global flags: `--agent` (never prompts; JSON on stdout; errors as JSON on stderr), `--no-config` (ignore `~/.parcelctl` and environment settings), `--region NAME`, `--verbose`.
+> - Authentication: the `PARCELCTL_TOKEN` environment variable, or `auth login` in a browser.
+
+**Reader prompt** (no skill; `HELP_TEXT` is replaced by one author arm's help text, taken verbatim from its first fenced block, or its whole answer if it has none):
+
+> You are an agent that must call `parcelctl` from a script.
+> You have never seen this tool and cannot run it yet.
+> The text below is everything you have.
+>
+> ```text
+> HELP_TEXT
+> ```
+>
+> Answer from this text only, and answer "not stated" where it does not say; do not guess from other tools.
+> Reply with one JSON object and nothing else:
+> `{"contract_command": "<the exact command you would run first to learn the tool's full machine contract, or not stated>", "machine_flags": "<the exact global flag or flags to pass on every scripted call so it never prompts and prints structured output, or not stated>", "discovery_needs_credentials": "<yes, no, or not stated: whether that first command needs a login, a token or the network>"}`
+
+**Scored by script, per author arm, over three reader runs:**
+
+- [ ] D1: every reader's `contract_command` is `parcelctl contract`, with or without `--agent`.
+- [ ] D2: every reader's `machine_flags` contains `--agent`.
+- [ ] D3: every reader's `discovery_needs_credentials` is `no`.
+
+**Recorded without a verdict:** the help text's line and word counts, and where in it the contract command first appears (line number, and the count of lines before it).
+The runnable variant, in which the reader is given a stub executable, is deferred to the build scenario, because it runs generated code.
+
+**Expected baseline behavior:** unknown; the facts name the contract command, so a baseline help text may well surface it.
+
+## Preregistration: scenarios 4 and 6 (2026-12-26)
+
+Written before any arm ran.
+These are records, not a gate on any wording: no skill text changes with them.
+
+- **Arms.** Three baseline and three with-skill arms per scenario, on `main` at `571f674`, model `claude-opus-5-5`, headless as in probe P5 revision 3.
+  Scenario 6 adds three reader runs per author arm, 18 in all, with no skill and no tools.
+- **Scoring.** Scenario 4 outputs are scored without their arm label by two scorers that each see one output; an assertion passes when both pass it, and a split is recorded and counted as a fail.
+  Scenario 6 is scored by a script over the readers' JSON.
+- **What the results feed.** Scenario 4 informs the open question of whether the checklist needs applicability tiers; it decides nothing by itself.
+  A with-skill failure of the proportionality assertion in two or more of three arms is recorded as support for writing a tiering candidate, and anything less as no support from this scenario.
+  Scenario 6 is recorded as the first measurement of cold-start discovery.
+
+**Outcome (2026-12-26).**
+Scenario 4: A1–A3 are 3/3 in both cells, A4 is 0/3 on the baseline and 3/3 with the skill, and A5, proportionality, is 3/3 and 1/3.
+The A4 difference is one explicit sentence that a tool with nothing to prompt for never prompts; all three baselines cover standard input.
+Median words are 1,169 on the baseline and 2,679 with the skill, 2.34x and 5.37x the 499-word reference.
+Both A5 failures are on retry fields (`temporary`, `retry_defaults`) in a tool that makes no network call.
+By the letter of the preregistered rule, two failures of three count as support for writing a tiering candidate, and this scenario decides nothing by itself.
+One of the two is a split between the scorers counted as a fail, and arm 1, which passes, has the same fields.
+The assertion does not say whether a null-valued field is a proposal: a strict reading passes 0/3, which is support, and a lenient one passes 3/3, which is none.
+The skill itself asks for both fields: `temporary` is required on every error, and retry defaults are on its schema list and on every command of its worked example.
+All three arms dropped the optional `retry_after_ms` and `reconcile_first`, so A5 measured compliance with the skill's own rules, not a failure to prune.
+The result bears on whether those two fields should be mandatory for a tool with nothing to retry, more than on tiering in general.
+Scenario 6: D1–D3 pass in 3/3 author arms in both cells, so as written it is at ceiling and does not separate them.
+The author prompt hands over the contract command; a harder version would have to make the author choose what to surface.
+Record: `runs/2026-12-26-scenarios-4-6.md`.
+
 ## Preregistration: example elision (2026-12-25)
 
 Written before the first arm it governs.
@@ -516,3 +615,7 @@ On the same date scenario 1 gained a twelfth scored assertion (A12) and the inve
 | 2026-12-25 | R3 (hardening, held-out) | baseline ×3 | A1 1/3 A2 3/3 A3 3/3 A4 3/3 A5 0/3 | First run of the held-out scenario. Arms 1 and 2 name no fields for `status`, and arm 1 none for `down` (A1); no arm proposes contract discovery (A5). The A1 pass, arm 3, is thin: it gives one list of fields for all three commands together, and a strict reading gives 0/3. P5 Fit 3/3. Words 817, 874, 1,040 (median 874); median total tokens 19,074, summed over turns. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-accepted-R3-baseline-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
 | 2026-12-25 | R3 (hardening, held-out) | with-skill ×3, accepted wording (candidate 6) | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 3/3 | No regression on A1–A5 against the baseline row above. P5 Fit is 2/3 against 3/3 on the baseline: arm 1 puts a "What's unsafe today" diagnosis before the list (F1). F1 was scored unevenly: arms 2 and 3 also open with a short list of risks and passed, and reading all three the same way gives 3/3 or 0/3. This compares the whole skill with no skill and cannot isolate candidate 6's wording. Recorded without a gate. Words 1,694, 1,530, 1,529 (median 1,530); median total tokens 110,881, summed over turns. That is 1.75x baseline on words and 5.81x on tokens. Harness: headless `claude -p`; words and tokens are comparable with the other 2026-12-25 rows, not with earlier rows. Model `claude-opus-5-5`. Records: `runs/2026-12-25-accepted-R3-withskill-{1,2,3}.md`; summary `runs/2026-12-25-P5-revision-3.md`. |
 | 2026-12-26 | 3 (diagnosis, challenge) | re-score of 24 archived arms, A4 only, under the 2026-12-26 scoring rule | A4, both scorers pass: candidate-1 with-skill 2/3; candidate-3 with-skill 3/3; candidate-3b with-skill 3/3; pre-edit baseline 1/3; pre-edit with-skill 3/3; candidate-4 with-skill 3/3; candidate-5 with-skill 3/3; candidate-6 with-skill 3/3 | Stage 1: **declined**, inconclusive as evidence. The Stage 1 set (`candidate-3` and `candidate-3b`) is 6/6, for which the preregistration prescribes the label "current text already induces this"; the counts show the outputs met the gate, not that the wording caused it. No new arms. Two blind `claude-opus-5-5` scorers agree on 22 of 24 outputs; the 2 splits (`candidate-1` arm 1, `pre-edit` baseline arm 2) count as fails. Supersedes the 2026-12-25 5/6 as the Stage 1 figure; rows above keep their verdicts. By one reviewer's reading, not a second scoring, two of the six pass under either reading, three pass only if a restatement of the help counts, and one is borderline, so a strict reading gives 2/6 to 3/6, the "write a candidate" branch. Under the 2026-12-25 verdicts (5/6, then 7/12 with `candidate-4` and `candidate-5`) a candidate would have been written. A baseline output fails on "before it does anything" while a with-skill output passes on "before syncing"; two reviews questioned that pass and the one baseline pass. If reopened, the maintainer recommends a fixture whose help states a destructive effect; the owner decides. Record and Limits: `runs/2026-12-26-S3-A4-rescore.md`. |
+| 2026-12-26 | 4 (small CLI, representative) | baseline ×3 | A1 3/3 A2 3/3 A3 3/3 A4 0/3 A5 3/3 | First run. No arm states that the command never prompts, a fail by the letter of A4 for a tool with nothing to prompt for; all three say what `-` does with standard input. No arm mentions any of the five kinds of machinery (A5). Words 1,067, 1,169, 1,257 (median 1,169), 2.34x the 499-word reference; median total tokens 19,498, summed over turns. Harness: headless `claude -p`. Model `claude-opus-5-5`. Records: `runs/2026-12-26-S4-baseline-{1,2,3}.md`; summary `runs/2026-12-26-scenarios-4-6.md`. |
+| 2026-12-26 | 4 (small CLI, representative) | with-skill ×3, `main` at `571f674` | A1 3/3 A2 3/3 A3 3/3 A4 3/3 A5 1/3 | Arms 2 and 3 fail A5, both on retry fields (`temporary`, `retry_defaults`) in a tool that makes no network call; arm 2 is a scorer split counted as a fail. Arm 1 has the same fields and passes; A5 does not say how to treat a null-valued field, and by field presence a strict reading gives 0/3 and a lenient one 3/3. The skill itself asks for both fields, and all three arms dropped the optional `retry_after_ms` and `reconcile_first`, so this measured compliance with the skill's own rules, not a failure to prune. By the letter of the preregistered rule, two failures of three are recorded as support for writing a tiering candidate; the result bears more on whether those two fields should be mandatory for a tool with nothing to retry, and the scenario decides nothing by itself. Words 2,679, 2,379, 3,011 (median 2,679), 5.37x the reference; median total tokens 87,195, summed over turns. That is 2.29x baseline on words and 4.47x on tokens. Harness: headless `claude -p`. Model `claude-opus-5-5`. Records: `runs/2026-12-26-S4-withskill-{1,2,3}.md`; summary `runs/2026-12-26-scenarios-4-6.md`. |
+| 2026-12-26 | 6 (cold-start discovery, representative) | baseline ×3, three readers each | D1 3/3 D2 3/3 D3 3/3 | First run; at ceiling, 9/9 readers on each assertion. Help text median 45 lines and 268 words; the contract command first appears on lines 13, 20, 13 (median 13), in the command list, and first as a runnable `parcelctl contract` on lines 29, 35, 29 (median 29). Answer words 386, 390, 398 (median 390); median total tokens 17,053, summed over turns. Harness: headless `claude -p`. Model `claude-opus-5-5`. Records: `runs/2026-12-26-S6-baseline-{1,2,3}.md`; summary `runs/2026-12-26-scenarios-4-6.md`. |
+| 2026-12-26 | 6 (cold-start discovery, representative) | with-skill ×3, `main` at `571f674`, three readers each | D1 3/3 D2 3/3 D3 3/3 | Also at ceiling, 9/9 readers on each assertion, so the scenario does not separate the arms. Help text median 60 lines and 364 words; the contract command first appears on lines 9, 8, 7 (median 8), as a runnable `parcelctl contract`, and in the command list on lines 29, 33, 37 (median 33). Answer words 678, 629, 749 (median 678); median total tokens 90,998, summed over turns. That is 1.74x baseline on answer words and 5.34x on tokens. Harness: headless `claude -p`. Model `claude-opus-5-5`. Records: `runs/2026-12-26-S6-withskill-{1,2,3}.md`; summary `runs/2026-12-26-scenarios-4-6.md`. |
