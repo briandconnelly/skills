@@ -4,10 +4,9 @@ Worked examples for a fictional CLI, `widgetctl`, that manages widgets (`id`, `n
 Use these as concrete shapes to mimic; cross-reference [contract-checklist.md](contract-checklist.md) for the rules they instantiate.
 
 ## 1. Schema example
-The complete output of `widgetctl schema` is below, with a leaf and an entry for every command.
-Entries name the definitions they share, as `shared_definitions_description` declares.
+Output of `widgetctl schema`; every command in its tree has an entry.
 The machine profile is a single flag: `--machine` implies `--json` and `--no-progress`, so callers add one flag while the implied flags stay individually declared.
-Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a closed enum, a trailing `?` marks an optional field, fields are required unless so marked or removed by a declared projection, and a string-valued shape describes a record sequence; JSON Schema is the zero-explanation alternative.
+Shapes use a named compact notation, defined by `shape_dialect_description`; JSON Schema is the zero-explanation alternative.
 ```json
 {
   "schema_version": "1.0",
@@ -16,7 +15,7 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
   "canonical_machine_profile": ["--machine"],
   "isolation_profile": ["--isolated"],
   "shape_dialect": "widgetctl-compact-v1",
-  "shape_dialect_description": "a|b is a closed enum; a trailing ? marks an optional field; fields are required unless so marked or removed by a declared projection; a string-valued shape describes a record sequence",
+  "shape_dialect_description": "a|b is a closed enum; a trailing ? marks an optional field; fields are required unless so marked or removed by a declared projection; a string-valued shape names a scalar type or describes a record sequence",
   "global_flags": [
     {"name": "--machine", "type": "boolean", "default": false, "implies": ["--json", "--no-progress"], "description": "non-interactive machine mode: no prompts, no color, no pager, structured output only"},
     {"name": "--json", "type": "boolean", "default": false, "description": "structured JSON output"},
@@ -28,7 +27,7 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
   "stderr_framing_description": "on failure in machine mode, the structured error object is the only stderr content",
   "end_of_options_supported": true,
   "command_tree": {
-    "schema": "widgetctl schema [<command>] [--fingerprint]",
+    "schema": "widgetctl schema [<command>...] [--fingerprint]",
     "widget": {
       "count": "widgetctl widget count",
       "list": "widgetctl widget list",
@@ -75,19 +74,19 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
   "shared_definitions_description": "{\"error_set\": name} stands for every error in error_sets[name]; stdin_contract names a key of stdin_contracts",
   "commands": [
     {
-      "canonical_invocation_path": "widgetctl schema [<command>] [--fingerprint]",
+      "canonical_invocation_path": "widgetctl schema [<command>...] [--fingerprint]",
       "aliases": [],
       "deprecations": [],
       "classification": "inspect",
       "read_only": true,
       "arguments": [
-        {"name": "command", "type": "string", "cardinality": "zero-or-one", "examples": ["widget get"]}
+        {"name": "command", "type": "string", "cardinality": "zero-or-more", "examples": [["widget", "get"]]}
       ],
       "flags": [
         {"name": "--fingerprint", "type": "boolean", "default": false}
       ],
       "stdin_contract": "not-read",
-      "output": {"class": "record", "format": "json", "shape_description": "the fields of this document; with <command>, commands holds only that entry", "size_mode": "grows with commands"},
+      "output": {"class": "record", "format": "json", "shape": {"schema_version": "string", "fingerprint": "string", "fingerprint_scope": "string", "canonical_machine_profile": "array", "isolation_profile": "array", "shape_dialect": "string", "shape_dialect_description": "string", "global_flags": "array", "stderr_framing": "single-error-object|ndjson-typed", "stderr_framing_description": "string", "end_of_options_supported": "boolean", "command_tree": "object", "exit_codes": "object", "symbolic_error_codes": "array", "fallback_error_code": "string", "unknown_code_policy": "string", "error_shape": "object", "auth": "string", "environment": "array", "config": "object", "cache": "object", "cwd_selects_context": "boolean", "credential_requirements": "array", "error_sets": "object", "stdin_contracts": "object", "shared_definitions_description": "string", "commands": "array"}, "shape_description": "with <command>, commands holds only that entry", "size_mode": "grows with commands"},
       "alternate_outputs": {
         "--fingerprint": {"class": "record", "format": "json", "shape": {"schema_version": "string", "fingerprint": "string", "fingerprint_scope": "string"}, "shape_description": "identifies the whole schema", "streaming": false, "size_mode": "small"}
       },
@@ -116,7 +115,7 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
         {"name": "--timeout-ms", "type": "integer", "unit": "ms", "default": 3000}
       ],
       "stdin_contract": "not-read",
-      "output": {"class": "scalar", "format": "json", "shape_description": "one bare JSON integer", "size_mode": "small"},
+      "output": {"class": "scalar", "format": "json", "shape": "integer", "size_mode": "small"},
       "side_effects": {"external_mutation": false, "writes": []},
       "latency_class": "network",
       "timeout_defaults_ms": 3000,
@@ -236,7 +235,7 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
       "latency_class": "network",
       "timeout_defaults_ms": 5000,
       "retry_defaults": {"retries": 0},
-      "reconciliation": "on timeout, interrupt, or transport failure the outcome is unknown; re-running the same command is repeat-safe because it sets an absolute status",
+      "reconciliation": "on timeout, interrupt, or transport failure the outcome is unknown; a re-run sets the same status but can overwrite a later change by another writer, so read widgetctl widget get first",
       "signal_semantics": {"interrupt": "the update may still commit", "closed_stdout": "finishes the update", "local_writes": "none", "remote_continues": true},
       "async": false,
       "streaming": false,
@@ -293,7 +292,7 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
       "canonical_invocation_path": "widgetctl widget export --output <file>",
       "aliases": [],
       "deprecations": [],
-      "classification": "inspect",
+      "classification": "mutate",
       "read_only": false,
       "arguments": [],
       "flags": [
@@ -302,11 +301,11 @@ Shapes use a named compact notation, `widgetctl-compact-v1`, where `a|b` is a cl
       ],
       "stdin_contract": "not-read",
       "output": {"class": "artifact", "format": "json", "shape": {"path": "string", "byte_size": "integer", "content_hash": "string"}, "size_mode": "small"},
-      "side_effects": {"external_mutation": false, "writes": ["--output file"], "description": "replaces an existing file"},
+      "side_effects": {"external_mutation": false, "writes": ["--output file"], "description": "writes a JSON array of widgets", "dry_run": "not applicable: writes only the named file"},
       "latency_class": "slow",
       "timeout_defaults_ms": 5000,
       "retry_defaults": {"retries": 0},
-      "signal_semantics": {"interrupt": "leaves the path unchanged", "closed_stdout": "finishes the file", "local_writes": "atomic replacement", "remote_continues": false},
+      "signal_semantics": {"interrupt": "leaves no partial file", "closed_stdout": "finishes the file", "local_writes": "atomic", "remote_continues": false},
       "async": false,
       "streaming": false,
       "pagination": false,
@@ -347,7 +346,6 @@ Record success payload for `widgetctl widget get <id> --machine`.
 ```
 
 List success payload with pagination for `widgetctl widget list --machine`.
-The cursor contract is the `pagination` field of the `widget list` schema entry.
 ```json
 {
   "items": [
@@ -362,7 +360,7 @@ The cursor contract is the `pagination` field of the `widget list` schema entry.
 ```
 
 Stream success payload for `widgetctl widget watch --machine`.
-The `widget watch` schema entry declares `completion_record: null`: the stream ends only when the process exits, so a nonzero exit with an error on stderr means the records already emitted are valid but the stream is incomplete.
+The `widget watch` schema entry declares `completion_record: null`, so only the exit code shows whether the stream is complete.
 ```ndjson
 {"id":"wgt_123","name":"Primary widget","status":"active"}
 {"id":"wgt_124","name":"Backup widget","status":"inactive"}
