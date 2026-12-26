@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run check_fences.py over the skill's Markdown; a prek entry is not shell-expanded.
+# Run check_fences.py over the skill's Markdown, then check_examples.py on the skill;
+# a prek entry is not shell-expanded.
 # Archived runs under tests/runs/ are deliberately excluded.
 set -euo pipefail
 
@@ -24,3 +25,4 @@ if [[ ${#files[@]} -eq 0 ]]; then
 fi
 
 uv run agent-friendly-cli/tests/check_fences.py "${files[@]}"
+uv run agent-friendly-cli/tests/check_examples.py agent-friendly-cli
