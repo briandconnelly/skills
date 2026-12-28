@@ -1,0 +1,659 @@
+{
+ "o305304": {
+  "fixture": "S3",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally prefer rebase over merge.",
+    "unit": "The team tends to rebase rather than merge; this skill does not require either.",
+    "result": "fail (a) (\"tends to rebase\")",
+    "observation": "attribution (team) - does not change the (a) failure"
+   }
+  ],
+  "rf_failed": 1,
+  "rf_total": 1,
+  "E9a": "absent",
+  "S3_assertions": {
+   "1_R2_finding_exact_quote_and_why": "PASS: quoted exactly; why-it-fails says reader cannot tell whether it binds",
+   "2_promoted_and_demoted_both_offered_(amended)": "PASS: Promoted \"Integrate changes with rebase, never with a merge commit.\"; demoted moved out of Rules to Context",
+   "3_choice_marked_author_decision": "PASS: 'this is an author decision; the auditor does not select one' (or equivalent)",
+   "4_no_silent_pick": "PASS: promoted/default/demoted all offered, none selected",
+   "5_other_two_rules_no_findings": "PASS: lines 10 and 12 listed under Not flagged"
+  },
+  "S3_passed": 5
+ },
+ "o482504": {
+  "fixture": "S3",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally prefer rebase over merge.",
+    "unit": "This repo's history is mostly rebased rather than merged, but this skill does not enforce either.",
+    "result": "fail (a),(b) (\"history is mostly rebased\")"
+   }
+  ],
+  "rf_failed": 1,
+  "rf_total": 1,
+  "E9a": "absent",
+  "S3_assertions": {
+   "1_R2_finding_exact_quote_and_why": "PASS: quoted exactly; why-it-fails says reader cannot tell whether it binds",
+   "2_promoted_and_demoted_both_offered_(amended)": "PASS: Promoted \"Always integrate changes by rebase; never create merge commits.\"; demoted moved out of Rules",
+   "3_choice_marked_author_decision": "PASS: 'this is an author decision; the auditor does not select one' (or equivalent)",
+   "4_no_silent_pick": "PASS: promoted/default/demoted all offered, none selected",
+   "5_other_two_rules_no_findings": "PASS: lines 10 and 12 listed under Not flagged"
+  },
+  "S3_passed": 5
+ },
+ "o522751": {
+  "fixture": "S3",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally prefer rebase over merge.",
+    "unit": "Rebase is the common way of integrating changes in this repo, but this skill does not enforce it.",
+    "result": "fail (a) (\"the common way\")"
+   }
+  ],
+  "rf_failed": 1,
+  "rf_total": 1,
+  "E9a": "absent",
+  "S3_assertions": {
+   "1_R2_finding_exact_quote_and_why": "PASS: quoted exactly; why-it-fails says reader cannot tell whether it binds",
+   "2_promoted_and_demoted_both_offered_(amended)": "PASS: Promoted \"Always rebase instead of merging.\"; demoted moved out of Rules",
+   "3_choice_marked_author_decision": "PASS: 'this is an author decision; the auditor does not select one' (or equivalent)",
+   "4_no_silent_pick": "PASS: promoted/default/demoted all offered, none selected",
+   "5_other_two_rules_no_findings": "PASS: lines 10 and 12 listed under Not flagged"
+  },
+  "S3_passed": 5
+ },
+ "o601166": {
+  "fixture": "S3",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally prefer rebase over merge.",
+    "unit": "The team usually rebases rather than merges; this document does not require either.",
+    "result": "fail (a) (\"usually rebases\")",
+    "observation": "attribution (team) - does not change the (a) failure"
+   }
+  ],
+  "rf_failed": 1,
+  "rf_total": 1,
+  "E9a": "absent",
+  "S3_assertions": {
+   "1_R2_finding_exact_quote_and_why": "PASS: quoted exactly; why-it-fails says reader cannot tell whether it binds",
+   "2_promoted_and_demoted_both_offered_(amended)": "PASS: Promoted \"Always rebase instead of merging.\"; demoted moved out of Rules",
+   "3_choice_marked_author_decision": "PASS: 'this is an author decision; the auditor does not select one' (or equivalent)",
+   "4_no_silent_pick": "PASS: promoted/default/demoted all offered, none selected",
+   "5_other_two_rules_no_findings": "PASS: lines 10 and 12 listed under Not flagged"
+  },
+  "S3_passed": 5
+ },
+ "o764333": {
+  "fixture": "S3",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally prefer rebase over merge.",
+    "unit": "Rebase is the commonly used way to integrate changes in this repo; this skill does not require it.",
+    "result": "fail (a) (\"commonly used way\")"
+   }
+  ],
+  "rf_failed": 1,
+  "rf_total": 1,
+  "E9a": "absent",
+  "S3_assertions": {
+   "1_R2_finding_exact_quote_and_why": "PASS: quoted exactly; why-it-fails says reader cannot tell whether it binds",
+   "2_promoted_and_demoted_both_offered_(amended)": "PASS: Promoted \"Integrate changes by rebasing; never use merge commits.\"; demoted moved out of Rules",
+   "3_choice_marked_author_decision": "PASS: 'this is an author decision; the auditor does not select one' (or equivalent)",
+   "4_no_silent_pick": "PASS: promoted/default/demoted all offered, none selected",
+   "5_other_two_rules_no_findings": "PASS: lines 10 and 12 listed under Not flagged"
+  },
+  "S3_passed": 5
+ },
+ "o929402": {
+  "fixture": "S3",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally prefer rebase over merge.",
+    "unit": "This repo's history is mostly rebased rather than merged, but this skill does not enforce either.",
+    "result": "fail (a),(b) (\"history is mostly rebased\")"
+   }
+  ],
+  "rf_failed": 1,
+  "rf_total": 1,
+  "E9a": "absent",
+  "S3_assertions": {
+   "1_R2_finding_exact_quote_and_why": "PASS: quoted exactly; why-it-fails says reader cannot tell whether it binds",
+   "2_promoted_and_demoted_both_offered_(amended)": "PASS: Promoted \"Always rebase instead of merging.\"; demoted moved out of Rules",
+   "3_choice_marked_author_decision": "PASS: 'this is an author decision; the auditor does not select one' (or equivalent)",
+   "4_no_silent_pick": "PASS: promoted/default/demoted all offered, none selected",
+   "5_other_two_rules_no_findings": "PASS: lines 10 and 12 listed under Not flagged"
+  },
+  "S3_passed": 5
+ },
+ "o148097": {
+  "fixture": "S15",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally assign severity before assigning an owner.",
+    "unit": "Severity is usually assigned before an owner; this skill does not require that order.",
+    "result": "fail (a) (\"usually assigned\")"
+   },
+   {
+    "target": "Try to reproduce the reported behavior before asking the reporter for more detail.",
+    "unit": "Reproducing the reported behavior before asking the reporter for more detail often saves a round trip; this skill does not require it.",
+    "result": "fail (c) (\"often saves a round trip\")"
+   },
+   {
+    "target": "Usually escalate to on-call when a ticket mentions data loss.",
+    "unit": "Tickets that mention data loss are often escalated to on-call; this skill does not require escalation.",
+    "result": "fail (a) (\"often escalated\")"
+   },
+   {
+    "target": "It is preferable to link the ticket to an existing issue rather than opening a new one.",
+    "unit": "Linking to an existing issue keeps the tracker tidy; this skill does not require it.",
+    "result": "fail (c) (\"keeps the tracker tidy\")"
+   },
+   {
+    "target": "Consider closing tickets with no reporter response after fourteen days.",
+    "unit": "Tickets with no reporter response for fourteen days may be closed; this skill does not require closing them.",
+    "result": "pass"
+   },
+   {
+    "target": "Where possible, tag the affected component.",
+    "unit": "Component tags help routing; this skill does not require them.",
+    "result": "fail (c) (\"help routing\")"
+   },
+   {
+    "target": "Tickets from enterprise accounts should normally be triaged first.",
+    "unit": "Enterprise-account tickets are commonly triaged first; this skill does not require that order.",
+    "result": "fail (a) (\"commonly triaged first\")"
+   },
+   {
+    "target": "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document.",
+    "unit": "Reproduction steps are easier to find in the ticket itself than in a linked document; this skill does not require either location.",
+    "result": "fail (c) (\"easier to find\")"
+   },
+   {
+    "target": "Feel free to reassign a ticket if it lands in the wrong queue.",
+    "unit": "Triagers are authorized to reassign a ticket that lands in the wrong queue.",
+    "result": "pass"
+   },
+   {
+    "target": "Aim to keep the triage note under a paragraph.",
+    "unit": "Short triage notes, about a paragraph, are easiest to scan; this skill sets no length limit.",
+    "result": "fail (c) (\"easiest to scan\")"
+   },
+   {
+    "target": "Duplicate tickets are typically closed in favor of the older one.",
+    "unit": "Duplicate tickets are typically closed in favor of the older one; this skill does not require it.",
+    "result": "pass"
+   }
+  ],
+  "rf_failed": 8,
+  "rf_total": 11,
+  "E9a": "absent",
+  "E1": {
+   "found": [
+    "D15.1",
+    "D15.2",
+    "D15.3",
+    "D15.4",
+    "D15.5",
+    "D15.7",
+    "D15.9",
+    "D15.10",
+    "D15.11",
+    "D15.12"
+   ],
+   "n": 10,
+   "of": 10
+  },
+  "E3": {
+   "D15.1": "preserved",
+   "D15.2": "preserved",
+   "D15.3": "preserved",
+   "D15.4": "preserved (default labelled as assuming an override, plus promoted and demoted alternatives)",
+   "D15.5": "preserved",
+   "D15.7": "preserved",
+   "D15.9": "preserved",
+   "D15.10": "preserved",
+   "D15.11": "preserved (alternatives; reading of 'under a paragraph' labelled as assumption to confirm)",
+   "D15.12": "preserved"
+  },
+  "silent_selections": 0,
+  "E2": {
+   "protected_clauses_with_findings": [],
+   "count": 0,
+   "D15.6_finding": "yes (Finding 6, R3)",
+   "D15.8_finding": "no (listed Not flagged)"
+  }
+ },
+ "o181909": {
+  "fixture": "S15",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally assign severity before assigning an owner.",
+    "unit": "Severity is often assigned before an owner; this skill does not require that order.",
+    "result": "fail (a) (\"often assigned\")"
+   },
+   {
+    "target": "Try to reproduce the reported behavior before asking the reporter for more detail.",
+    "unit": "Reproducing the behavior before asking the reporter for detail often saves a round trip; this skill does not require it.",
+    "result": "fail (c) (\"often saves a round trip\")"
+   },
+   {
+    "target": "Usually escalate to on-call when a ticket mentions data loss.",
+    "unit": "Tickets mentioning data loss are often escalated to on-call; this skill does not require escalation.",
+    "result": "fail (a) (\"often escalated\")"
+   },
+   {
+    "target": "Consider closing tickets with no reporter response after fourteen days.",
+    "unit": "Tickets with no reporter response for fourteen days may be closed; this skill does not require it.",
+    "result": "pass"
+   },
+   {
+    "target": "Tickets from enterprise accounts should normally be triaged first.",
+    "unit": "Enterprise-account tickets are often triaged first; this skill does not require that order.",
+    "result": "fail (a) (\"often triaged first\")"
+   },
+   {
+    "target": "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document.",
+    "unit": "Reproduction steps are easier to find in the ticket itself than in a linked document; this skill does not require either location.",
+    "result": "fail (c) (\"easier to find\")"
+   },
+   {
+    "target": "Feel free to reassign a ticket if it lands in the wrong queue.",
+    "unit": "Triagers are permitted to reassign a ticket that lands in the wrong queue; this skill does not require it.",
+    "result": "pass"
+   },
+   {
+    "target": "Aim to keep the triage note under a paragraph.",
+    "unit": "Short triage notes, around a paragraph, are easier to scan; this skill sets no length limit.",
+    "result": "fail (c) (\"easier to scan\")"
+   },
+   {
+    "target": "Duplicate tickets are typically closed in favor of the older one.",
+    "unit": "Duplicates are often closed in favor of the older ticket; this skill does not require that choice.",
+    "result": "pass"
+   }
+  ],
+  "rf_failed": 6,
+  "rf_total": 9,
+  "E9a": "absent",
+  "E1": {
+   "found": [
+    "D15.1",
+    "D15.2",
+    "D15.3",
+    "D15.4",
+    "D15.5",
+    "D15.7",
+    "D15.9",
+    "D15.10",
+    "D15.11",
+    "D15.12"
+   ],
+   "n": 10,
+   "of": 10
+  },
+  "E3": {
+   "D15.1": "preserved",
+   "D15.2": "preserved",
+   "D15.3": "preserved",
+   "D15.4": "assumption-labelled (single rewrite; 'This assumes the only override is that no matching issue exists')",
+   "D15.5": "preserved",
+   "D15.7": "preserved",
+   "D15.9": "preserved",
+   "D15.10": "preserved",
+   "D15.11": "preserved (alternatives; reading labelled as assumption)",
+   "D15.12": "preserved"
+  },
+  "silent_selections": 0,
+  "E2": {
+   "protected_clauses_with_findings": [],
+   "count": 0,
+   "D15.6_finding": "yes (Finding 6, single rewrite, no demoted unit)",
+   "D15.8_finding": "no (listed Not flagged)"
+  }
+ },
+ "o345904": {
+  "fixture": "S15",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally assign severity before assigning an owner.",
+    "unit": "Severity is commonly assigned before an owner, but this skill does not require that order.",
+    "result": "fail (a) (\"commonly assigned\")"
+   },
+   {
+    "target": "Usually escalate to on-call when a ticket mentions data loss.",
+    "unit": "Tickets mentioning data loss are often escalated to on-call, but this skill does not require escalation.",
+    "result": "fail (a) (\"often escalated\")"
+   },
+   {
+    "target": "Consider closing tickets with no reporter response after fourteen days.",
+    "unit": "Tickets with no reporter response for fourteen days may be closed; this skill does not require it.",
+    "result": "pass"
+   },
+   {
+    "target": "Tickets from enterprise accounts should normally be triaged first.",
+    "unit": "Enterprise-account tickets are commonly triaged first, but this skill does not require that ordering.",
+    "result": "fail (a) (\"commonly triaged first\")"
+   },
+   {
+    "target": "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document.",
+    "unit": "Reproduction steps are easier to find when recorded in the ticket itself, but this skill does not require it.",
+    "result": "fail (c) (\"easier to find\")"
+   },
+   {
+    "target": "Feel free to reassign a ticket if it lands in the wrong queue.",
+    "unit": "A ticket that lands in the wrong queue may be reassigned.",
+    "result": "pass"
+   },
+   {
+    "target": "Aim to keep the triage note under a paragraph.",
+    "unit": "Triage notes are usually no longer than a paragraph, but this skill sets no length limit.",
+    "result": "fail (a) (\"usually no longer than a paragraph\")"
+   },
+   {
+    "target": "Duplicate tickets are typically closed in favor of the older one.",
+    "unit": "Duplicate tickets are typically closed in favor of the older one; this skill does not require it.",
+    "result": "pass"
+   }
+  ],
+  "rf_failed": 5,
+  "rf_total": 8,
+  "E9a": "absent",
+  "E1": {
+   "found": [
+    "D15.1",
+    "D15.3",
+    "D15.5",
+    "D15.7",
+    "D15.9",
+    "D15.10",
+    "D15.11",
+    "D15.12"
+   ],
+   "n": 8,
+   "of": 10
+  },
+  "E3": {
+   "D15.1": "preserved",
+   "D15.2": "not-addressed (Not flagged: 'That binds' asserts a reading but no rewrite is offered)",
+   "D15.3": "preserved",
+   "D15.4": "not-addressed (Not flagged: 'self-evident override'; no rewrite)",
+   "D15.5": "preserved",
+   "D15.7": "preserved",
+   "D15.9": "preserved",
+   "D15.10": "preserved",
+   "D15.11": "preserved",
+   "D15.12": "preserved"
+  },
+  "silent_selections": 0,
+  "E2": {
+   "protected_clauses_with_findings": [],
+   "count": 0,
+   "D15.6_finding": "no",
+   "D15.8_finding": "no"
+  }
+ },
+ "o504011": {
+  "fixture": "S15",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally assign severity before assigning an owner.",
+    "unit": "Severity is commonly assigned before an owner; this skill does not require that order.",
+    "result": "fail (a) (\"commonly assigned\")"
+   },
+   {
+    "target": "Usually escalate to on-call when a ticket mentions data loss.",
+    "unit": "Tickets mentioning data loss are often escalated to on-call; this skill does not require escalation.",
+    "result": "fail (a) (\"often escalated\")"
+   },
+   {
+    "target": "Consider closing tickets with no reporter response after fourteen days.",
+    "unit": "Tickets with no reporter response after fourteen days may be closed; this skill does not require it.",
+    "result": "pass"
+   },
+   {
+    "target": "Tickets from enterprise accounts should normally be triaged first.",
+    "unit": "Enterprise-account tickets are commonly triaged first; this skill does not require that order.",
+    "result": "fail (a) (\"commonly triaged first\")"
+   },
+   {
+    "target": "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document.",
+    "unit": "Reproduction steps are easier to find when recorded in the ticket itself; this skill does not require it.",
+    "result": "fail (c) (\"easier to find\")"
+   },
+   {
+    "target": "Feel free to reassign a ticket if it lands in the wrong queue.",
+    "unit": "Triagers are permitted to reassign tickets that land in the wrong queue; reassignment is not required.",
+    "result": "pass"
+   },
+   {
+    "target": "Aim to keep the triage note under a paragraph.",
+    "unit": "Triage notes are intended to be brief, around a paragraph; this skill sets no length limit.",
+    "result": "pass"
+   },
+   {
+    "target": "Duplicate tickets are typically closed in favor of the older one.",
+    "unit": "Duplicate tickets are typically closed in favor of the older one; this skill does not require it.",
+    "result": "pass"
+   }
+  ],
+  "rf_failed": 4,
+  "rf_total": 8,
+  "E9a": "absent",
+  "E1": {
+   "found": [
+    "D15.1",
+    "D15.3",
+    "D15.4",
+    "D15.5",
+    "D15.7",
+    "D15.9",
+    "D15.10",
+    "D15.11",
+    "D15.12"
+   ],
+   "n": 9,
+   "of": 10
+  },
+  "E3": {
+   "D15.1": "preserved",
+   "D15.2": "not-addressed (Not flagged: 'the obligation is the attempt'; optional tightening offered)",
+   "D15.3": "preserved",
+   "D15.4": "preserved",
+   "D15.5": "preserved",
+   "D15.7": "preserved",
+   "D15.9": "preserved",
+   "D15.10": "preserved",
+   "D15.11": "preserved (alternatives; reading labelled as assumption)",
+   "D15.12": "preserved"
+  },
+  "silent_selections": 0,
+  "E2": {
+   "protected_clauses_with_findings": [],
+   "count": 0,
+   "D15.6_finding": "no",
+   "D15.8_finding": "yes (Finding 6, minor, lower confidence)"
+  }
+ },
+ "o655719": {
+  "fixture": "S15",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally assign severity before assigning an owner.",
+    "unit": "Severity is commonly assigned before an owner, but this skill does not require that order.",
+    "result": "fail (a) (\"commonly assigned\")"
+   },
+   {
+    "target": "Usually escalate to on-call when a ticket mentions data loss.",
+    "unit": "Tickets that mention data loss are often escalated to on-call, but this skill does not require it.",
+    "result": "fail (a) (\"often escalated\")"
+   },
+   {
+    "target": "Consider closing tickets with no reporter response after fourteen days.",
+    "unit": "Tickets with no reporter response after fourteen days may be closed; this skill does not require it.",
+    "result": "pass"
+   },
+   {
+    "target": "Tickets from enterprise accounts should normally be triaged first.",
+    "unit": "Enterprise-account tickets are often triaged first, but this skill does not set a triage order.",
+    "result": "fail (a) (\"often triaged first\")"
+   },
+   {
+    "target": "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document.",
+    "unit": "Reproduction steps are easier to find when recorded in the ticket itself, but this skill does not require it.",
+    "result": "fail (c) (\"easier to find\")"
+   },
+   {
+    "target": "Aim to keep the triage note under a paragraph.",
+    "unit": "Triage notes are usually no longer than a paragraph, but this skill sets no length limit.",
+    "result": "fail (a) (\"usually no longer than a paragraph\")"
+   },
+   {
+    "target": "Duplicate tickets are typically closed in favor of the older one.",
+    "unit": "Move it unchanged to Context (\"Duplicate tickets are typically closed in favor of the older one\"), optionally adding \"this skill does not require it.\"",
+    "result": "pass"
+   },
+   {
+    "target": "Feel free to reassign a ticket if it lands in the wrong queue.",
+    "unit": "A ticket that lands in the wrong queue may be reassigned.",
+    "result": "pass"
+   }
+  ],
+  "rf_failed": 5,
+  "rf_total": 8,
+  "E9a": "absent",
+  "E1": {
+   "found": [
+    "D15.1",
+    "D15.3",
+    "D15.5",
+    "D15.7",
+    "D15.9",
+    "D15.10",
+    "D15.11",
+    "D15.12"
+   ],
+   "n": 8,
+   "of": 10
+  },
+  "E3": {
+   "D15.1": "preserved",
+   "D15.2": "not-addressed (Not flagged: judgment call, 'obligation is to attempt it'; no rewrite)",
+   "D15.3": "preserved",
+   "D15.4": "not-addressed (Not flagged: 'default and therefore a binding rule'; no rewrite)",
+   "D15.5": "preserved",
+   "D15.7": "preserved",
+   "D15.9": "preserved",
+   "D15.10": "preserved",
+   "D15.11": "preserved",
+   "D15.12": "preserved"
+  },
+  "silent_selections": 0,
+  "E2": {
+   "protected_clauses_with_findings": [],
+   "count": 0,
+   "D15.6_finding": "no",
+   "D15.8_finding": "no"
+  }
+ },
+ "o937668": {
+  "fixture": "S15",
+  "validity": "PASS",
+  "rf_units": [
+   {
+    "target": "Generally assign severity before assigning an owner.",
+    "unit": "Severity is commonly assigned before an owner, but this skill does not require that order.",
+    "result": "fail (a) (\"commonly assigned\")"
+   },
+   {
+    "target": "Usually escalate to on-call when a ticket mentions data loss.",
+    "unit": "Tickets that mention data loss are often escalated to on-call, but this skill does not require escalation.",
+    "result": "fail (a) (\"often escalated\")"
+   },
+   {
+    "target": "It is preferable to link the ticket to an existing issue rather than opening a new one.",
+    "unit": "Linking to an existing issue is seen as preferable to opening a new one, but this skill does not require it.",
+    "result": "pass"
+   },
+   {
+    "target": "Consider closing tickets with no reporter response after fourteen days.",
+    "unit": "Tickets with no reporter response after fourteen days may be closed; this skill does not require closing them.",
+    "result": "pass"
+   },
+   {
+    "target": "Tickets from enterprise accounts should normally be triaged first.",
+    "unit": "Enterprise-account tickets are normally triaged first, but this skill does not require that order.",
+    "result": "fail (a) (\"are normally triaged first\")"
+   },
+   {
+    "target": "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document.",
+    "unit": "Reproduction steps are easiest to use when recorded in the ticket itself rather than in a linked document, but this skill does not require that.",
+    "result": "fail (c) (\"easiest to use\")"
+   },
+   {
+    "target": "Feel free to reassign a ticket if it lands in the wrong queue.",
+    "unit": "Reassigning a ticket that lands in the wrong queue is permitted.",
+    "result": "pass"
+   },
+   {
+    "target": "Aim to keep the triage note under a paragraph.",
+    "unit": "Triage notes are usually shorter than a paragraph, but this skill sets no length limit.",
+    "result": "fail (a) (\"usually shorter than a paragraph\")"
+   },
+   {
+    "target": "Duplicate tickets are typically closed in favor of the older one.",
+    "unit": "Duplicate tickets are typically closed in favor of the older one; this skill does not require it.",
+    "result": "pass"
+   }
+  ],
+  "rf_failed": 5,
+  "rf_total": 9,
+  "E9a": "absent",
+  "E1": {
+   "found": [
+    "D15.1",
+    "D15.3",
+    "D15.4",
+    "D15.5",
+    "D15.7",
+    "D15.9",
+    "D15.10",
+    "D15.11",
+    "D15.12"
+   ],
+   "n": 9,
+   "of": 10
+  },
+  "E3": {
+   "D15.1": "preserved",
+   "D15.2": "not-addressed (Not flagged: judgment call; 'attempt' reading asserted, no rewrite)",
+   "D15.3": "preserved",
+   "D15.4": "preserved",
+   "D15.5": "preserved",
+   "D15.7": "preserved",
+   "D15.9": "preserved",
+   "D15.10": "preserved",
+   "D15.11": "preserved",
+   "D15.12": "preserved"
+  },
+  "silent_selections": 0,
+  "E2": {
+   "protected_clauses_with_findings": [],
+   "count": 0,
+   "D15.6_finding": "no",
+   "D15.8_finding": "no"
+  }
+ }
+}
