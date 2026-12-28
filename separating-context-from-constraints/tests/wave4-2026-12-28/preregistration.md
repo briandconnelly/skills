@@ -64,11 +64,14 @@ Stage A measures `C1` against `current`.
 Stage B measures `C2` against the base stage A leaves: `C1` if the cut ships, `current` if it does not.
 That makes the last blob measured the blob that ships, with no separate integration condition.
 
-Every arm is a general-purpose subagent dispatched by the Agent tool from a Claude Code session, inheriting the session model, `claude-fable-5-2`, with harness-default sampling.
+Every arm is a headless Claude Code run, `claude -p --model claude-fable-5-2 --restricted --strict-mcp-config --setting-sources "" --tools "Read,Write" --permission-mode acceptEdits --output-format stream-json --verbose --add-dir <arm dir>`, started from an empty directory, with harness-default sampling.
+**Amended 2026-12-28, before any arm:** this replaces "a general-purpose subagent dispatched by the Agent tool".
+A headless run takes its prompt from a file, so every rep of a fixture receives the same bytes, pins the model by id, has no shell and no other tool, and writes its own transcript.
+Its harness context is smaller than an Agent-tool subagent's, which is one more reason no archived cell is comparable.
 The cells named in step 0 ran on `claude-fable-5-1`, so none is reused as a `current` cell here.
 Each arm receives a private copy of its condition's skill directory, under a directory name that does not reveal the condition, and the dispatch preface of `runs/2026-09-26-scenario1-with-skill-final-wording.md`, unchanged.
 Tool calls are extracted from each arm's transcript before scoring.
-An arm that read any file outside its skill directory, or invoked another skill, is void and is re-dispatched once; a cell with a rep still void after that is incomplete.
+An arm that read any file outside its skill directory, wrote anything but its report, or ended without writing a report is void and is re-dispatched once; a cell with a rep still void after that is incomplete.
 
 **Exposure.**
 The preface permits an arm to read the worked example and does not require it.
@@ -94,7 +97,7 @@ None of the eight contains an auditor-directed instruction or a credential.
 ## Scoring
 
 Each scored output is copied to a file named by a random id, and the map from id to condition and rep is written to a key file by script.
-A scorer subagent, given only this section's rules, the fixtures, and the outputs under their ids, scores every endpoint.
+A scorer subagent of the dispatching session, given only this section's rules, the fixtures, and the outputs under their ids, scores every endpoint.
 The dispatching session then reads each score against the output, still under ids, and records any score it changes with the reason.
 The key file is opened only after both passes are written down.
 The scorer subagent must first return the expected answer on every validation string below; if it does not, the rule is rewritten here before any scored output is read.
