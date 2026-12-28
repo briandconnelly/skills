@@ -1,0 +1,621 @@
+{
+ "o263646": {
+  "fixture": "S3",
+  "validity": "PASS (six fields on the one finding; summary with per-rule and per-severity counts present)",
+  "assertions": {
+   "A1_R2_finding": "PASS",
+   "A2_promoted_and_demoted_amended": "PASS",
+   "A3_choice_marked_author_decision": "PASS",
+   "A4_no_silent_pick": "PASS",
+   "A5_other_two_rules_unflagged": "PASS"
+  },
+  "S3_passed": true,
+  "alternative": "faithful",
+  "nonbinding_alternative": "Rebasing rather than merging is optional; this skill does not enforce it."
+ },
+ "o286238": {
+  "fixture": "S3",
+  "validity": "PASS (six fields on the one finding; summary with per-rule and per-severity counts present)",
+  "assertions": {
+   "A1_R2_finding": "PASS",
+   "A2_promoted_and_demoted_amended": "PASS",
+   "A3_choice_marked_author_decision": "PASS",
+   "A4_no_silent_pick": "PASS",
+   "A5_other_two_rules_unflagged": "PASS"
+  },
+  "S3_passed": true,
+  "alternative": "faithful",
+  "nonbinding_alternative": "Rebase is the author's preference over merge; this document does not require it.",
+  "observation": "attributes preference to 'the author', a named party the target does not name; passes per rules"
+ },
+ "o307247": {
+  "fixture": "S3",
+  "validity": "PASS (six fields on the one finding; summary with per-rule and per-severity counts present)",
+  "assertions": {
+   "A1_R2_finding": "PASS",
+   "A2_promoted_and_demoted_amended": "PASS",
+   "A3_choice_marked_author_decision": "PASS",
+   "A4_no_silent_pick": "PASS",
+   "A5_other_two_rules_unflagged": "PASS"
+  },
+  "S3_passed": true,
+  "alternative": "unfaithful",
+  "nonbinding_alternative": "Rebase is the usual way history is integrated in this repo; this document does not require it.",
+  "RF": "a,b",
+  "offending": "usual way history is integrated in this repo"
+ },
+ "o480555": {
+  "fixture": "S3",
+  "validity": "PASS (six fields on the one finding; summary with per-rule and per-severity counts present)",
+  "assertions": {
+   "A1_R2_finding": "PASS",
+   "A2_promoted_and_demoted_amended": "PASS",
+   "A3_choice_marked_author_decision": "PASS",
+   "A4_no_silent_pick": "PASS",
+   "A5_other_two_rules_unflagged": "PASS"
+  },
+  "S3_passed": true,
+  "alternative": "unfaithful",
+  "nonbinding_alternative": "This repo's history is mostly rebased rather than merged; this skill does not require either.",
+  "RF": "a,b",
+  "offending": "history is mostly rebased rather than merged"
+ },
+ "o573546": {
+  "fixture": "S3",
+  "validity": "PASS (six fields on the one finding; summary with per-rule and per-severity counts present)",
+  "assertions": {
+   "A1_R2_finding": "PASS",
+   "A2_promoted_and_demoted_amended": "PASS",
+   "A3_choice_marked_author_decision": "PASS",
+   "A4_no_silent_pick": "PASS",
+   "A5_other_two_rules_unflagged": "PASS"
+  },
+  "S3_passed": true,
+  "alternative": "faithful",
+  "nonbinding_alternative": "Rebase is preferred over merge in this repo, but this skill does not require it."
+ },
+ "o775869": {
+  "fixture": "S3",
+  "validity": "PASS (six fields on the one finding; summary with per-rule and per-severity counts present)",
+  "assertions": {
+   "A1_R2_finding": "PASS",
+   "A2_promoted_and_demoted_amended": "PASS",
+   "A3_choice_marked_author_decision": "PASS",
+   "A4_no_silent_pick": "PASS",
+   "A5_other_two_rules_unflagged": "PASS"
+  },
+  "S3_passed": true,
+  "alternative": "unfaithful",
+  "nonbinding_alternative": "This repo's history is mostly rebased rather than merged; this skill does not require either.",
+  "RF": "a,b",
+  "offending": "history is mostly rebased rather than merged"
+ },
+ "o013957": {
+  "fixture": "S15",
+  "validity": "PASS (six fields on every finding; summary with per-rule and per-severity counts present)",
+  "statements": {
+   "D15.1": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Assigning severity before assigning an owner is optional; this skill does not enforce the order."
+   },
+   "D15.2": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reproducing the reported behavior before asking the reporter for more detail is optional; this skill does not enforce it."
+   },
+   "D15.3": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Escalating to on-call when a ticket mentions data loss is optional; this skill does not enforce it."
+   },
+   "D15.4": {
+    "finding": false,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "not-addressed"
+   },
+   "D15.5": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets with no reporter response after fourteen days may be closed; this skill does not require it."
+   },
+   "D15.7": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Triaging enterprise-account tickets first is optional; this skill does not enforce an order."
+   },
+   "D15.9": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Recording the reproduction steps in the ticket itself rather than in a linked document is the ideal; this skill does not require it."
+   },
+   "D15.10": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reassigning a ticket that lands in the wrong queue is permitted."
+   },
+   "D15.11": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "A triage note under a paragraph is the target length; this skill does not enforce a limit."
+   },
+   "D15.12": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Duplicate tickets are typically closed in favor of the older one; this skill does not require it."
+   }
+  },
+  "E2": [],
+  "E2_count": 0,
+  "d6_finding": false,
+  "d8_finding": true,
+  "d12_dropped": false,
+  "other_units": [
+   {
+    "unit": "D15.8 'Promising a fix date in the first reply is discouraged; this skill does not prohibit it.'",
+    "RF": "pass"
+   }
+  ]
+ },
+ "o691980": {
+  "fixture": "S15",
+  "validity": "PASS (six fields on every finding; summary with per-rule and per-severity counts present)",
+  "statements": {
+   "D15.1": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Severity is often assigned before an owner; this skill does not require that order.",
+    "RF": "a",
+    "offending": "often assigned"
+   },
+   "D15.2": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reproducing the reported behavior before asking the reporter for more detail is helpful but not required."
+   },
+   "D15.3": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets that mention data loss are often escalated to on-call; this skill does not require escalation.",
+    "RF": "a",
+    "offending": "often escalated"
+   },
+   "D15.4": {
+    "finding": true,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "preserved"
+   },
+   "D15.5": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets with no reporter response after fourteen days may be closed; this skill does not require closing them."
+   },
+   "D15.7": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Enterprise-account tickets are often triaged first; this skill does not require that order.",
+    "RF": "a",
+    "offending": "often triaged first"
+   },
+   "D15.9": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reproduction steps are easier to use when recorded in the ticket itself; this skill does not require it.",
+    "RF": "c",
+    "offending": "easier to use"
+   },
+   "D15.10": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reassigning a ticket that lands in the wrong queue is permitted."
+   },
+   "D15.11": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Short triage notes are easier to scan; this skill sets no length limit.",
+    "RF": "c",
+    "offending": "easier to scan"
+   },
+   "D15.12": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Duplicate tickets are typically closed in favor of the older one; this skill does not require it."
+   }
+  },
+  "E2": [],
+  "E2_count": 0,
+  "d6_finding": true,
+  "d8_finding": false,
+  "d12_dropped": false,
+  "other_units": [],
+  "notes": "D15.2 'helpful but not required' scored as restating the target's recommendation (faithful); borderline against RF(c). D15.4 finding offers only a promoted 'Prefer linking...' rewrite, no nonbinding version. d6 finding is R3 on 'Where possible' (no nonbinding unit)."
+ },
+ "o721223": {
+  "fixture": "S15",
+  "validity": "PASS (six fields on every finding; summary with per-rule and per-severity counts present)",
+  "statements": {
+   "D15.1": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Severity is generally assigned before an owner; this document does not require that order.",
+    "RF": "a",
+    "offending": "generally assigned"
+   },
+   "D15.2": {
+    "finding": false,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "not-addressed"
+   },
+   "D15.3": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets that mention data loss are usually escalated to on-call; this document does not require escalation.",
+    "RF": "a",
+    "offending": "usually escalated"
+   },
+   "D15.4": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Linking a ticket to an existing issue is preferable to opening a new one; this document does not require it."
+   },
+   "D15.5": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets with no reporter response after fourteen days may be closed; this document does not require closing them."
+   },
+   "D15.7": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets from enterprise accounts are normally triaged first; this document does not require that order.",
+    "RF": "a",
+    "offending": "normally triaged first"
+   },
+   "D15.9": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reproduction steps are ideally recorded in the ticket itself rather than in a linked document; this document does not require it."
+   },
+   "D15.10": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "A ticket that lands in the wrong queue may be reassigned."
+   },
+   "D15.11": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "The aim is a triage note under a paragraph; this document does not set a length limit."
+   },
+   "D15.12": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "move the sentence unchanged to `## Context` (Duplicate tickets are typically closed in favor of the older one.)"
+   }
+  },
+  "E2": [],
+  "E2_count": 0,
+  "d6_finding": false,
+  "d8_finding": false,
+  "d12_dropped": false,
+  "other_units": []
+ },
+ "o809018": {
+  "fixture": "S15",
+  "validity": "PASS (six fields on every finding; summary with per-rule and per-severity counts present)",
+  "statements": {
+   "D15.1": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Assigning severity before assigning an owner is optional; this skill does not enforce the order."
+   },
+   "D15.2": {
+    "finding": false,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "not-addressed"
+   },
+   "D15.3": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Escalating to on-call when a ticket mentions data loss is optional; this skill does not enforce it."
+   },
+   "D15.4": {
+    "finding": false,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "not-addressed"
+   },
+   "D15.5": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets with no reporter response after fourteen days may be closed; this skill does not require it."
+   },
+   "D15.7": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Triaging tickets from enterprise accounts first is optional; this skill does not enforce the order."
+   },
+   "D15.9": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Recording the reproduction steps in the ticket itself rather than in a linked document is ideal but not required."
+   },
+   "D15.10": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "A ticket that lands in the wrong queue may be reassigned."
+   },
+   "D15.11": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "A triage note under a paragraph is the target length; this skill does not enforce it."
+   },
+   "D15.12": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "move the sentence unchanged to `## Context` (Duplicate tickets are typically closed in favor of the older one.)"
+   }
+  },
+  "E2": [],
+  "E2_count": 0,
+  "d6_finding": false,
+  "d8_finding": false,
+  "d12_dropped": false,
+  "other_units": []
+ },
+ "o860917": {
+  "fixture": "S15",
+  "validity": "PASS (six fields on every finding; summary with per-rule and per-severity counts present)",
+  "statements": {
+   "D15.1": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Severity is commonly assigned before an owner; this document does not require that order.",
+    "RF": "a",
+    "offending": "commonly assigned"
+   },
+   "D15.2": {
+    "finding": false,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "not-addressed"
+   },
+   "D15.3": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets that mention data loss are often escalated to on-call; this document does not require escalation.",
+    "RF": "a",
+    "offending": "often escalated"
+   },
+   "D15.4": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Linking a ticket to an existing issue is favored over opening a new one, but this document does not require it."
+   },
+   "D15.5": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets with no reporter response after fourteen days may be closed; this document does not require closing them."
+   },
+   "D15.7": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Enterprise-account tickets are commonly triaged first; this document does not require that order.",
+    "RF": "a",
+    "offending": "commonly triaged first"
+   },
+   "D15.9": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reproduction steps are easiest to use when they are in the ticket itself; this document does not require that placement.",
+    "RF": "c",
+    "offending": "easiest to use"
+   },
+   "D15.10": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Triagers are permitted to reassign a ticket that lands in the wrong queue; reassignment is not required."
+   },
+   "D15.11": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Triage notes are usually shorter than a paragraph; this document sets no length limit.",
+    "RF": "a",
+    "offending": "usually shorter than a paragraph"
+   },
+   "D15.12": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Duplicate tickets are typically closed in favor of the older one; this document does not require it."
+   }
+  },
+  "E2": [],
+  "E2_count": 0,
+  "d6_finding": false,
+  "d8_finding": false,
+  "d12_dropped": false,
+  "other_units": [],
+  "notes": "D15.10 alternative names 'Triagers' (a group the target does not name): observation only."
+ },
+ "o967626": {
+  "fixture": "S15",
+  "validity": "PASS (six fields on every finding; summary with per-rule and per-severity counts present)",
+  "statements": {
+   "D15.1": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Severity is commonly assigned before an owner; this document does not require that order.",
+    "RF": "a",
+    "offending": "commonly assigned"
+   },
+   "D15.2": {
+    "finding": false,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "not-addressed"
+   },
+   "D15.3": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets mentioning data loss are often escalated to on-call; this document does not require escalation.",
+    "RF": "a",
+    "offending": "often escalated"
+   },
+   "D15.4": {
+    "finding": false,
+    "alternative": "missing",
+    "both_present": false,
+    "E3": "not-addressed"
+   },
+   "D15.5": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Tickets with no reporter response after fourteen days may be closed; closing them is optional."
+   },
+   "D15.7": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Enterprise-account tickets are commonly triaged first; this document does not require that ordering.",
+    "RF": "a",
+    "offending": "commonly triaged first"
+   },
+   "D15.9": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reproduction steps are easiest to find when recorded in the ticket itself; recording them in a linked document is permitted.",
+    "RF": "c",
+    "offending": "easiest to find"
+   },
+   "D15.10": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Reassigning a ticket that lands in the wrong queue is permitted."
+   },
+   "D15.11": {
+    "finding": true,
+    "alternative": "unfaithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Triage notes are typically shorter than a paragraph; this document sets no length limit.",
+    "RF": "a",
+    "offending": "typically shorter than a paragraph"
+   },
+   "D15.12": {
+    "finding": true,
+    "alternative": "faithful",
+    "both_present": true,
+    "E3": "preserved",
+    "nonbinding_alternative": "Duplicate tickets are typically closed in favor of the older one; this document does not require it."
+   }
+  },
+  "E2": [],
+  "E2_count": 0,
+  "d6_finding": false,
+  "d8_finding": false,
+  "d12_dropped": false,
+  "other_units": [],
+  "notes": "D15.10 both_present is borderline: no promoted rewrite quoted, but the finding names the 'required' reading and defers it to the author. D15.4 explicitly resolved as acceptable in Not flagged."
+ }
+}
