@@ -62,6 +62,6 @@ Each drift wave 5b reported at three reps is absent or reversed at ten.
 
 ## Observations, unscored
 
-- **Rewording a background sentence.** Seven scenario-1 reps, six of them `cand2`, suggest rewording or dropping line 17 ("People joke that it's the one rule everybody breaks eventually") inside the finding on line 16, because moving the 72-character rule leaves "it" without an antecedent. No finding is raised against the sentence, so assertion 5 passes, as it did in wave 5b. The split of six to one was not a preregistered measure and is reported as seen.
+- **Rewording a background sentence.** Seven scenario-1 reps, six of them `cand2`, suggest rewording or dropping line 17 ("People joke that this is the one rule everybody breaks eventually.") inside the finding on line 16, because moving the 72-character rule leaves "this" without a referent. No finding is raised against the sentence, so assertion 5 passes, as it did in wave 5b. The split of six to one was not a preregistered measure and is reported as seen.
 - One `cand2` rep on the mixed-sentence fixture appended an unrequested whole-document rewrite; no `base` rep did. Wave 5 saw the same once on `base`.
 - D15.6 drew a finding in one rep.
