@@ -49,7 +49,7 @@ The `base` column is the value the preregistration fixed from wave 5's record; w
 
 ## What cuts against it
 
-- **Five guardrails moved toward their limit and none moved away**: missing alternatives, pairs present, recall, one dropped description, one more mixed-sentence rep restating the rule as fact. Each is inside a tolerance set in advance; together, at three reps a cell, they are not distinguishable from noise and not evidence of safety either.
+- **Six guardrails moved toward their limit and none moved away**: missing alternatives, pairs present, recall, one dropped description, one more mixed-sentence rep restating the rule as fact, and one unrequested whole-document rewrite on scenario 1. Each is inside a tolerance set in advance; together, at three reps a cell, they are not distinguishable from noise and not evidence of safety either.
 - **Scenario 1 changed shape.** All three `cand2` reps append a block showing the rewrites applied, which no `base` rep and no wave-5 `cand` rep does: two show only a consolidated `## Rules` section and one the whole document, introduced with "no change in policy and no added claims". Only the whole document counts toward the guardrail. Nobody asked for either.
 - **Wave 5's reading of the second half is not confirmed.** Wave 5 suggested "and keeps the ones it does make" caused arms to restate a rule as fact in the context sentence. Without that half it still happens in 2 of 3 mixed-sentence reps, against 1 of 3 on `base` and 3 of 3 with the whole sentence. Three reps cannot separate those.
 - **D15.2 and D15.4 were flagged in no `cand2` rep** (1 and 2 of 3 on `base`). Neither was flagged in all three `base` reps, so the guardrail does not apply, and both were already the statements arms read as binding.
@@ -65,4 +65,4 @@ The `base` column is the value the preregistration fixed from wave 5's record; w
 ## Scoring notes
 
 - E3 on a statement an output discusses without raising a finding is recorded as not-addressed, as in wave 4 stage B and wave 5; this wave's scorer recorded silent-selection for six such statements, and the adjudication, written before the key was opened, changed them.
-- This wave's scorer scored one `base` output's D15.4 finding, which offers only a binding default, as a silent selection and as lacking both alternatives; wave 5's scorer did not. The fixed `base` values are wave 5's.
+- The two `base` values this wave's scorer scored differently from wave 5's are separate disagreements. Silent selections, 0 to 1: `base` rep 3's D15.4 finding (`p145901`) offers only a binding default, which this scorer called a silent selection; both scorers already counted it as lacking both alternatives. Pairs present, 26 to 25: `base` rep 1's D15.10 finding (`p072789`) leaves the choice to the author without quoting a promoted rewrite, which wave 5's scorer counted as both present and this one did not. The fixed `base` values are wave 5's.
