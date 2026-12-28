@@ -49,6 +49,9 @@ Those two use the after-document's own phrase, "supplied assumption".
 
 ## Follow-up
 
+**Resolved 2026-12-28:** the replication ran as stage A2 and found the misses on `current` as well; see [`../2026-12-28-wave4-stage-a2/README.md`](../2026-12-28-wave4-stage-a2/README.md).
+The verdict above stands as this stage's own; the cut ships on stage A2's.
+
 The preregistration's Held row allows one more wave.
 What is open is not a narrower cut but whether the two misses belong to the cut; a replication of S3-R and S7-R at a larger n, preregistered before any arm, decides that.
 Stage B waits on it, because its base is whichever blob stage A leaves.
