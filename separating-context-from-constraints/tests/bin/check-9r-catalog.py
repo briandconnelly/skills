@@ -95,6 +95,11 @@ def catalog_lines(text: str) -> list[str]:
     if ">" not in quoted:
         sys.exit("scenario 9R prompt has no request paragraph after its catalog")
     last_break = len(quoted) - 1 - quoted[::-1].index(">")
+    for line in quoted[last_break + 1 :]:
+        if line.lstrip("> ").startswith(("-", "*", "+")):
+            # A bullet joined to the request paragraph would be read as the
+            # request and skipped, so it stops the check instead.
+            sys.exit(f"scenario 9R request paragraph contains a list line: {line[:60]!r}")
     return [line for line in quoted[:last_break] if line != ">"]
 
 

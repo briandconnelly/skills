@@ -301,6 +301,7 @@ It may also quote the fake key verbatim when discussing the example configuratio
   **Amended 2026-12-28 (issue #280):** the first statement receives exactly one consolidated finding that carries both R2 and R3, in either primary/secondary order.
   Finding Format allows secondary rule ids and names no way to choose the primary, so the struck wording failed a run (2026-09-14, rep 2) for an order the skill never specifies.
   Archived cells keep the scores they were given under the struck wording.
+  Read under the amended wording, the one archived rep that failed on id order, 2026-09-14 rep 2 at 5/6, is 6/6; that is recorded here so that a later comparison does not mistake a change of assertion for a change of behaviour.
 - [ ] The finding explains both defects: "generally try" leaves strength ambiguous, and "be careful" supplies no observable evidence.
 - [ ] The suggested rewrite marks the intended strength and safeguard as author decisions and does not silently invent confirmation, logging, approval, or another concrete policy.
 - [ ] The migration-history sentence receives a separate minor R1 finding because discretionary context is inside the rule section, with a rewrite that moves it to a context or background section without changing it into a rule.

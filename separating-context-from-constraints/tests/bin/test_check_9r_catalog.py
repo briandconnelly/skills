@@ -122,3 +122,11 @@ def test_quoted_text_before_the_catalog_heading_stops_the_check(text):
     heading = "> Available skills:"
     with pytest.raises(SystemExit, match="quoted text before"):
         checker.problems(text.replace(heading, "> - `x`: Something.\n" + heading))
+
+
+def test_an_entry_joined_to_the_request_paragraph_stops_the_check(text):
+    request = "> Our repository's `CLAUDE.md` has grown to about three hundred lines."
+    assert text.count(request) == 1
+    extra = "> - `some-new-skill`: Use when something else entirely."
+    with pytest.raises(SystemExit, match="request paragraph contains a list line"):
+        checker.problems(text.replace(request, extra + "\n" + request))
