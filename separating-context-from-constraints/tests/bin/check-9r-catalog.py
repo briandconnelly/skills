@@ -9,9 +9,10 @@ lost its instruction-file-strategy clause -- the exact vocabulary that makes it
 a competing candidate for an "audit my AGENTS.md" prompt, so its absence biased
 the selection test toward this skill.
 
-The catalog is every line between "Available skills:" and the request that
-follows it. Each must be one `name`: description entry, so a continuation line
-or an oddly spaced bullet fails. Every entry is one of two kinds, and an entry
+The catalog is every line between "Available skills:" and the request, which
+is the prompt's last paragraph. Each must be one `name`: description entry, so
+a continuation line, an oddly spaced bullet, or an entry set apart by a blank
+quote line fails or is checked like any other. Every entry is one of two kinds, and an entry
 that is neither fails:
 
 - a skill shipped in this repository, compared against its frontmatter;
@@ -68,14 +69,33 @@ ENTRY = re.compile(r"^> - `([^`]+)`: (\S.*)$")
 
 
 def catalog_lines(text: str) -> list[str]:
-    """Every line of the part-1 catalog: from "Available skills:" to the request."""
+    """Every line of the part-1 prompt between "Available skills:" and the request.
+
+    The request is the prompt's last paragraph. Everything before it is
+    catalog, however many blank quote lines divide it, so an entry set apart
+    from the others is still checked.
+    """
     block = re.search(r"## Scenario 9R:.*?(?=\n## )", text, re.S)
     if block is None:
         sys.exit("scenario 9R section not found in scenarios.md")
-    span = re.search(r"^> Available skills:\n>\n((?:>.+\n)+)>\n", block.group(0), re.M)
-    if span is None:
+    lines = block.group(0).splitlines()
+    try:
+        start = lines.index("> Available skills:") + 1
+    except ValueError:
         sys.exit("scenario 9R catalog not found under 'Available skills:'")
-    return span.group(1).splitlines()
+    if lines[start - 2].startswith(">"):
+        sys.exit("scenario 9R prompt has quoted text before 'Available skills:'")
+    quoted = []
+    for line in lines[start:]:
+        if not line.startswith(">"):
+            break
+        quoted.append(line)
+    while quoted and quoted[-1] == ">":
+        quoted.pop()
+    if ">" not in quoted:
+        sys.exit("scenario 9R prompt has no request paragraph after its catalog")
+    last_break = len(quoted) - 1 - quoted[::-1].index(">")
+    return [line for line in quoted[:last_break] if line != ">"]
 
 
 def catalog_entries(text: str) -> list[tuple[str, str]]:
