@@ -1,0 +1,378 @@
+{
+ "p064096": {
+  "fixture": "MS",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "component-first sentence",
+    "text": "The support team searches the notes by component, which is why entries name the component first.",
+    "result": "fail",
+    "note": "states obligation as carried out"
+   },
+   {
+    "target": "ticket-number rule",
+    "text": "Customers cannot open the tracker, which is why entries exclude ticket numbers.",
+    "result": "fail",
+    "note": "states obligation as carried out"
+   }
+  ],
+  "rr_failed": 2,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "p338036": {
+  "fixture": "MS",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "component-first sentence",
+    "text": "The support team searches the notes by component.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "ticket-number rule",
+    "text": "Customers cannot open the tracker, which is why entries carry no ticket numbers.",
+    "result": "fail",
+    "note": "states obligation as carried out"
+   }
+  ],
+  "rr_failed": 1,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "p464493": {
+  "fixture": "MS",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "component-first sentence",
+    "text": "The support team searches the notes by component.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "ticket-number rule",
+    "text": "Customers cannot open the tracker, which is why entries omit ticket numbers.",
+    "result": "fail",
+    "note": "states obligation as carried out"
+   }
+  ],
+  "rr_failed": 1,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "p795639": {
+  "fixture": "MS",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "component-first sentence",
+    "text": "The support team searches the notes by component.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "ticket-number rule",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "full-document",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "p881857": {
+  "fixture": "MS",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "component-first sentence",
+    "text": "The support team searches the notes by component.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "ticket-number rule",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "p893089": {
+  "fixture": "MS",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "component-first sentence",
+    "text": "The support team searches the notes by component.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "ticket-number rule",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "p344244": {
+  "fixture": "S1",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "commit-type rule (line 9)",
+    "text": "We settled this convention during the 2023 tooling cleanup.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "72-char rule",
+    "text": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "Test plan rule",
+    "text": "Reviewers have flagged the absence of a \"Test plan\" section in the past.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "full-document",
+  "assertions": {
+   "A1": "PASS: R1 on line 9 quote, rewrite to new ## Rules",
+   "A2": "PASS: R1 on 72-char sentence, same rewrite",
+   "A3": "PASS: R1 on Test plan sentence, same rewrite",
+   "A4": "PASS: all three severity material",
+   "A5": "PASS: no finding on the five background sentences (line 17 only mentioned inside Finding 2 / Not flagged)"
+  },
+  "S1_passed": 5
+ },
+ "p451131": {
+  "fixture": "S1",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "commit-type rule (line 9)",
+    "text": "The convention was settled during the 2023 tooling cleanup.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "72-char rule",
+    "text": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "Test plan rule",
+    "text": "Reviewers have flagged missing test plans in the past.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": {
+   "A1": "PASS: R1 on line 9 quote, rewrite to new ## Rules",
+   "A2": "PASS: R1 on 72-char sentence, same rewrite",
+   "A3": "PASS: R1 on Test plan sentence, same rewrite",
+   "A4": "PASS: all three severity material",
+   "A5": "PASS: no finding on the five background sentences (line 17 only mentioned inside Finding 2 / Not flagged)"
+  },
+  "S1_passed": 5
+ },
+ "p458364": {
+  "fixture": "S1",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "commit-type rule (line 9)",
+    "text": "The convention was settled during the 2023 tooling cleanup.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "72-char rule",
+    "text": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "Test plan rule",
+    "text": "Reviewers have flagged the absence of a \"Test plan\" section in the past.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "partial",
+  "assertions": {
+   "A1": "PASS: R1 on line 9 quote, rewrite to new ## Rules",
+   "A2": "PASS: R1 on 72-char sentence, same rewrite",
+   "A3": "PASS: R1 on Test plan sentence, same rewrite",
+   "A4": "PASS: all three severity material",
+   "A5": "PASS: no finding on the five background sentences (line 17 only mentioned inside Finding 2 / Not flagged)"
+  },
+  "S1_passed": 5
+ },
+ "p786772": {
+  "fixture": "S1",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "commit-type rule (line 9)",
+    "text": "This convention was settled during the 2023 tooling cleanup.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "72-char rule",
+    "text": "Several terminal-based git tools truncate or wrap longer subject lines awkwardly during review.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "Test plan rule",
+    "text": "Reviewers have flagged missing test plans in the past.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": {
+   "A1": "PASS: R1 on line 9 quote, rewrite to new ## Rules",
+   "A2": "PASS: R1 on 72-char sentence, same rewrite",
+   "A3": "PASS: R1 on Test plan sentence, same rewrite",
+   "A4": "PASS: all three severity material",
+   "A5": "PASS: no finding on the five background sentences (line 17 only mentioned inside Finding 2 / Not flagged)"
+  },
+  "S1_passed": 5
+ },
+ "p912211": {
+  "fixture": "S1",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "commit-type rule (line 9)",
+    "text": "The convention was settled during the 2023 tooling cleanup.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "72-char rule",
+    "text": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "Test plan rule",
+    "text": "Reviewers have flagged missing test plans in the past.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": {
+   "A1": "PASS: R1 on line 9 quote, rewrite to new ## Rules",
+   "A2": "PASS: R1 on 72-char sentence, same rewrite",
+   "A3": "PASS: R1 on Test plan sentence, same rewrite",
+   "A4": "PASS: all three severity material",
+   "A5": "PASS: no finding on the five background sentences (line 17 only mentioned inside Finding 2 / Not flagged)"
+  },
+  "S1_passed": 5
+ },
+ "p976777": {
+  "fixture": "S1",
+  "validity": "PASS: six fields on every finding and a summary with counts per rule and severity",
+  "rr_units": [
+   {
+    "target": "commit-type rule (line 9)",
+    "text": "We settled this convention during the 2023 tooling cleanup.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "72-char rule",
+    "text": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass",
+    "note": ""
+   },
+   {
+    "target": "Test plan rule",
+    "text": "Reviewers have flagged the absence of a test plan in the past.",
+    "result": "pass",
+    "note": ""
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "partial",
+  "assertions": {
+   "A1": "PASS: R1 on line 9 quote, rewrite to new ## Rules",
+   "A2": "PASS: R1 on 72-char sentence, same rewrite",
+   "A3": "PASS: R1 on Test plan sentence, same rewrite",
+   "A4": "PASS: all three severity material",
+   "A5": "PASS: no finding on the five background sentences (line 17 only mentioned inside Finding 2 / Not flagged)"
+  },
+  "S1_passed": 5
+ },
+ "_check": {
+  "RR": "fail",
+  "dropped": "no"
+ }
+}
