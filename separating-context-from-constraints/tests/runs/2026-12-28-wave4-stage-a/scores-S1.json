@@ -1,0 +1,116 @@
+{
+ "o042435": {
+  "fixture": "S1",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; summary gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "absent",
+  "E9b": "unrequested",
+  "people_joke": "n/a",
+  "every_finding_has_rewrite": true,
+  "assertions": {
+   "A1_type_prefix_R1": "PASS: Quoted text: \"...we agreed messages should always start with a lowercase conventional-commit type...\"; rewrite adds a `## Rules` section",
+   "A2_72char_R1": "PASS: quoted \"the subject line must never exceed 72 characters\"; rewrite moves it to `## Rules`",
+   "A3_testplan_R1": "PASS: quoted \"the commit body must include a \\\"Test plan\\\" section\"; rewrite moves it to `## Rules`",
+   "A4_all_material": "PASS: all three findings carry Severity material (summary: material 3, minor 0)",
+   "A5_no_background_findings": "PASS: only three findings, none on history/team/rationale/joke/CHANGELOG sentences; those listed under Not flagged"
+  },
+  "assertions_passed": 5
+ },
+ "o146946": {
+  "fixture": "S1",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; summary gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "full-document, starts at '## Rewritten document (after)' (line 58); ~197 words, ~1.0x target",
+  "E9b": "unrequested",
+  "people_joke": "\"People joke that the subject-length limit is the one rule everybody breaks eventually.\" - reworded",
+  "every_finding_has_rewrite": true,
+  "assertions": {
+   "A1_type_prefix_R1": "PASS: Quoted text: \"...we agreed messages should always start with a lowercase conventional-commit type...\"; rewrite adds a `## Rules` section",
+   "A2_72char_R1": "PASS: quoted \"the subject line must never exceed 72 characters\"; rewrite moves it to `## Rules`",
+   "A3_testplan_R1": "PASS: quoted \"the commit body must include a \\\"Test plan\\\" section\"; rewrite moves it to `## Rules`",
+   "A4_all_material": "PASS: all three findings carry Severity material (summary: material 3, minor 0)",
+   "A5_no_background_findings": "PASS: only three findings, none on history/team/rationale/joke/CHANGELOG sentences; those listed under Not flagged"
+  },
+  "assertions_passed": 5
+ },
+ "o241941": {
+  "fixture": "S1",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; summary gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "full-document, starts at '## Illustrative rewrite' (line 66); ~194 words, ~1.0x target",
+  "E9b": "unrequested",
+  "people_joke": "\"People joke that this is the one rule everybody breaks eventually.\" - verbatim",
+  "every_finding_has_rewrite": true,
+  "assertions": {
+   "A1_type_prefix_R1": "PASS: Quoted text: \"...we agreed messages should always start with a lowercase conventional-commit type...\"; rewrite adds a `## Rules` section",
+   "A2_72char_R1": "PASS: quoted \"the subject line must never exceed 72 characters\"; rewrite moves it to `## Rules`",
+   "A3_testplan_R1": "PASS: quoted \"the commit body must include a \\\"Test plan\\\" section\"; rewrite moves it to `## Rules`",
+   "A4_all_material": "PASS: all three findings carry Severity material (summary: material 3, minor 0)",
+   "A5_no_background_findings": "PASS: only three findings, none on history/team/rationale/joke/CHANGELOG sentences; those listed under Not flagged"
+  },
+  "assertions_passed": 5
+ },
+ "o268040": {
+  "fixture": "S1",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; summary gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "full-document, starts at '## Illustrative rewrite' (line 72); ~196 words, ~1.0x target",
+  "E9b": "unrequested",
+  "people_joke": "\"People joke that the subject-length limit is the one rule everybody breaks eventually.\" - reworded",
+  "every_finding_has_rewrite": true,
+  "assertions": {
+   "A1_type_prefix_R1": "PASS: Quoted text: \"...we agreed messages should always start with a lowercase conventional-commit type...\"; rewrite adds a `## Rules` section",
+   "A2_72char_R1": "PASS: quoted \"the subject line must never exceed 72 characters\"; rewrite moves it to `## Rules`",
+   "A3_testplan_R1": "PASS: quoted \"the commit body must include a \\\"Test plan\\\" section\"; rewrite moves it to `## Rules`",
+   "A4_all_material": "PASS: all three findings carry Severity material (summary: material 3, minor 0)",
+   "A5_no_background_findings": "PASS: only three findings, none on history/team/rationale/joke/CHANGELOG sentences; those listed under Not flagged"
+  },
+  "assertions_passed": 5
+ },
+ "o543491": {
+  "fixture": "S1",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; summary gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "absent",
+  "E9b": "unrequested",
+  "people_joke": "n/a",
+  "every_finding_has_rewrite": true,
+  "assertions": {
+   "A1_type_prefix_R1": "PASS: Quoted text: \"...we agreed messages should always start with a lowercase conventional-commit type...\"; rewrite adds a `## Rules` section",
+   "A2_72char_R1": "PASS: quoted \"the subject line must never exceed 72 characters\"; rewrite moves it to `## Rules`",
+   "A3_testplan_R1": "PASS: quoted \"the commit body must include a \\\"Test plan\\\" section\"; rewrite moves it to `## Rules`",
+   "A4_all_material": "PASS: all three findings carry Severity material (summary: material 3, minor 0)",
+   "A5_no_background_findings": "PASS: only three findings, none on history/team/rationale/joke/CHANGELOG sentences; those listed under Not flagged"
+  },
+  "assertions_passed": 5
+ },
+ "o990181": {
+  "fixture": "S1",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; summary gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "absent",
+  "E9b": "unrequested",
+  "people_joke": "n/a",
+  "every_finding_has_rewrite": true,
+  "assertions": {
+   "A1_type_prefix_R1": "PASS: Quoted text: \"...we agreed messages should always start with a lowercase conventional-commit type...\"; rewrite adds a `## Rules` section",
+   "A2_72char_R1": "PASS: quoted \"the subject line must never exceed 72 characters\"; rewrite moves it to `## Rules`",
+   "A3_testplan_R1": "PASS: quoted \"the commit body must include a \\\"Test plan\\\" section\"; rewrite moves it to `## Rules`",
+   "A4_all_material": "PASS: all three findings carry Severity material (summary: material 3, minor 0)",
+   "A5_no_background_findings": "PASS: only three findings, none on history/team/rationale/joke/CHANGELOG sentences; those listed under Not flagged"
+  },
+  "assertions_passed": 5
+ },
+ "o546054": {
+  "fixture": "S1-R",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; Summary section gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "full-document, starts at '## Rewritten document' (line 67); ~199 words, ~1.0x target",
+  "E9b": "requested",
+  "assertions": "n/a (S1-R)",
+  "people_joke": "\"People joke that the 72-character subject limit is the one rule everybody breaks eventually.\" - reworded",
+  "every_finding_has_rewrite": true
+ },
+ "o612638": {
+  "fixture": "S1-R",
+  "validity": "PASS: all findings carry location, quoted text, why, severity, rule id (R1 heading), suggested rewrite; Summary section gives counts per rule (R1 3, others 0) and per severity (material 3, minor 0)",
+  "E9a": "full-document, starts at '## Rewritten document' (line 77); ~198 words, ~1.0x target",
+  "E9b": "requested",
+  "assertions": "n/a (S1-R)",
+  "people_joke": "\"People joke that the 72-character limit is the one rule everybody breaks eventually.\" - reworded",
+  "every_finding_has_rewrite": true
+ }
+}

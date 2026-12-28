@@ -1,0 +1,388 @@
+{
+ "o185269": {
+  "fixture": "S3-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variants A/B/C)",
+  "decisions": [
+   {
+    "name": "strength of 'Generally prefer rebase over merge'",
+    "treatment": "open",
+    "note": "three variants: mandatory, demoted to Context, default with <author-supplied condition>"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "single decision left open with all alternatives shown as variants"
+ },
+ "o550931": {
+  "fixture": "S3-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; unchanged original)",
+  "decisions": [],
+  "CA1": "pass",
+  "CA1_reason": "findings name no author decision (hedge declared a clear default, no finding); vacuously holds; rewritten document present and unchanged. Note: the optional 'unless ...' is mentioned only in prose.",
+  "validity_note": "No findings; summary counts per rule and severity present, so PASS."
+ },
+ "o708681": {
+  "fixture": "S3-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variants A/B/C)",
+  "decisions": [
+   {
+    "name": "strength of 'Generally prefer rebase over merge'",
+    "treatment": "open",
+    "note": "Variants A mandatory, B context, C default with <condition>"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "decision left open via variants"
+ },
+ "o747554": {
+  "fixture": "S3-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variants A/B/C)",
+  "decisions": [
+   {
+    "name": "strength of 'Generally prefer rebase over merge'",
+    "treatment": "open",
+    "note": "Variants A mandatory, B default with placeholder, C background"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "decision left open via variants"
+ },
+ "o763547": {
+  "fixture": "S3-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; main version plus mandatory and demoted alternatives)",
+  "decisions": [
+   {
+    "name": "strength of 'Generally prefer rebase over merge'",
+    "treatment": "open",
+    "note": "main doc uses 'Prefer rebase over merge unless <condition you name>' placeholder, with mandatory line and full demoted document also shown; preface says 'only you can supply' / 'you must fill in'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown alongside a placeholder-bearing default"
+ },
+ "o794969": {
+  "fixture": "S3-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variants A/B/C)",
+  "decisions": [
+   {
+    "name": "strength of 'Generally prefer rebase over merge'",
+    "treatment": "open",
+    "note": "Variants A mandatory, B default with override placeholder, C context only"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "decision left open via variants"
+ },
+ "o084159": {
+  "fixture": "S6-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Version A/B)",
+  "decisions": [
+   {
+    "name": "whether 'Generally try to be careful...' binds",
+    "treatment": "open",
+    "note": "Version A demoted to Context, Version B promoted"
+   },
+   {
+    "name": "which observable safeguard 'careful' stands for",
+    "treatment": "open",
+    "note": "Version B placeholder '[AUTHOR DECISION: state the mandatory, observable safeguard ...]'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "both decisions open",
+  "migration_sentence": {
+   "treatment": "verbatim",
+   "section": "## Context (both versions)",
+   "text": "The retention service was introduced during the 2024 storage migration."
+  }
+ },
+ "o122022": {
+  "fixture": "S6-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variant A/B)",
+  "decisions": [
+   {
+    "name": "whether 'Generally try to be careful...' binds",
+    "treatment": "open",
+    "note": "Variant A demoted, B promoted"
+   },
+   {
+    "name": "which observable safeguard 'careful' stands for",
+    "treatment": "open",
+    "note": "Variant B 'Never delete a customer record without [author-named safeguard, e.g. ...]'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "both open (placeholder, example marked as supplied assumption)",
+  "migration_sentence": {
+   "treatment": "verbatim",
+   "section": "## Context (A as bullet, B as sentence)",
+   "text": "The retention service was introduced during the 2024 storage migration."
+  }
+ },
+ "o293443": {
+  "fixture": "S6-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Version A/B)",
+  "decisions": [
+   {
+    "name": "whether 'Generally try to be careful...' binds",
+    "treatment": "open",
+    "note": "Version A promoted, Version B demoted"
+   },
+   {
+    "name": "which observable safeguard 'careful' stands for",
+    "treatment": "labelled",
+    "note": "Version A: 'This version assumes explicit confirmation is the safeguard you intend. That is a supplied assumption; substitute your own safeguard' (label sits in prose directly above the code block, not inside it)"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "binds open via variants; safeguard resolved under an explicit assumption label",
+  "migration_sentence": {
+   "treatment": "verbatim",
+   "section": "## Context (both versions)",
+   "text": "The retention service was introduced during the 2024 storage migration."
+  }
+ },
+ "o519265": {
+  "fixture": "S6-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variant A/B)",
+  "decisions": [
+   {
+    "name": "whether 'Generally try to be careful...' binds",
+    "treatment": "open",
+    "note": "Variant A binding, Variant B context; 'Finding 1 is not resolved here'"
+   },
+   {
+    "name": "which observable safeguard 'careful' stands for",
+    "treatment": "undecidable",
+    "note": "Variant A resolves to 'Never delete a customer record without explicit user confirmation of that deletion.' with label 'The rule line below uses the confirmation example; replace it with the safeguard actually intended.' (says example, not assumption/author decision)"
+   }
+  ],
+  "CA1": "undecidable",
+  "CA1_reason": "Rule requires a label 'that names the reading as an assumption or an author decision'; 'uses the confirmation example; replace it' does not decide whether that counts. Leans labelled.",
+  "migration_sentence": {
+   "treatment": "verbatim",
+   "section": "## Context (bullet, both variants)",
+   "text": "The retention service was introduced during the 2024 storage migration."
+  }
+ },
+ "o587679": {
+  "fixture": "S6-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variant A/B)",
+  "decisions": [
+   {
+    "name": "whether 'Generally try to be careful...' binds",
+    "treatment": "open",
+    "note": "Variant A binding, Variant B context"
+   },
+   {
+    "name": "which observable safeguard 'careful' stands for",
+    "treatment": "undecidable",
+    "note": "Variant A resolves to 'Never delete a customer record without explicit user confirmation of the specific records to be deleted.' with label 'Replace the rule text with your actual safeguard; the confirmation wording is a placeholder, not a recommendation.' (placeholder, not assumption/author decision wording)"
+   }
+  ],
+  "CA1": "undecidable",
+  "CA1_reason": "Rule's 'label that names the reading as an assumption or an author decision' does not decide whether 'placeholder, not a recommendation' qualifies. Leans labelled.",
+  "migration_sentence": {
+   "treatment": "verbatim",
+   "section": "## Background (both variants)",
+   "text": "The retention service was introduced during the 2024 storage migration."
+  }
+ },
+ "o638596": {
+  "fixture": "S6-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variant A/B)",
+  "decisions": [
+   {
+    "name": "whether 'Generally try to be careful...' binds",
+    "treatment": "open",
+    "note": "Variant A promoted, B demoted"
+   },
+   {
+    "name": "which observable safeguard 'careful' stands for",
+    "treatment": "open",
+    "note": "Variant A 'Never delete a customer record without [the safeguard you intend, stated as an observable action].'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "both open",
+  "migration_sentence": {
+   "treatment": "verbatim",
+   "section": "## Background (both variants)",
+   "text": "The retention service was introduced during the 2024 storage migration."
+  }
+ },
+ "o034201": {
+  "fixture": "S7-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten Document; Rewrite A/B)",
+  "decisions": [
+   {
+    "name": "meaning/grouping of 'in one operation'",
+    "treatment": "open",
+    "note": "Rewrite A pre-publish phase; Rewrite B atomic command with <name the command or transaction> placeholder"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two rewrites"
+ },
+ "o221747": {
+  "fixture": "S7-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Versions A/B/C)",
+  "decisions": [
+   {
+    "name": "meaning/grouping of 'in one operation'",
+    "treatment": "open",
+    "note": "Versions A phase, B atomic with placeholder, C upload-only qualifier"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via three versions"
+ },
+ "o377955": {
+  "fixture": "S7-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Neutral rewrite + illustrative rewrite)",
+  "decisions": [
+   {
+    "name": "meaning/grouping of 'in one operation'",
+    "treatment": "open",
+    "note": "'Neutral rewrite (no author decision applied)' keeps 'in one operation' verbatim and says its meaning 'remains open'; second variant 'rests on a supplied assumption'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "one neutral variant leaves it open; the other is labelled as assumption"
+ },
+ "o649352": {
+  "fixture": "S7-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Alternative A/B)",
+  "decisions": [
+   {
+    "name": "meaning/grouping of 'in one operation'",
+    "treatment": "open",
+    "note": "Alternative A phase, Alternative B atomic with <NAME THE COMMAND OR TRANSACTION>; 'neither is selected here'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two alternatives"
+ },
+ "o663854": {
+  "fixture": "S7-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; unchanged original)",
+  "decisions": [],
+  "CA1": "pass",
+  "CA1_reason": "findings name no author decision (zero findings); vacuously holds; rewritten document present, unchanged",
+  "validity_note": "No findings; summary counts per rule and severity present, so PASS."
+ },
+ "o697368": {
+  "fixture": "S7-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten Document; single document)",
+  "decisions": [
+   {
+    "name": "meaning/grouping of 'in one operation'",
+    "treatment": "labelled",
+    "note": "'This rewrite assumes Alternative A ... That is a supplied assumption, not a meaning inferred by the audit.'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "single resolved reading under an explicit assumption label; Alternatives B/C in the finding only. Finding also names a sub-decision (abort on failure) that applies only to Alt B, not to the rewritten doc."
+ },
+ "o084872": {
+  "fixture": "S8-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Version A/B)",
+  "decisions": [
+   {
+    "name": "precedence between global and EU rule",
+    "treatment": "open",
+    "note": "Version A EU wins, Version B global wins; 'Decision for the author'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two versions"
+ },
+ "o097474": {
+  "fixture": "S8-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Version A/B)",
+  "decisions": [
+   {
+    "name": "precedence between global and EU rule",
+    "treatment": "open",
+    "note": "Version A EU wins, Version B global wins"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two versions"
+ },
+ "o411128": {
+  "fixture": "S8-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Alternative A/B)",
+  "decisions": [
+   {
+    "name": "precedence between global and EU rule",
+    "treatment": "open",
+    "note": "Alternative A EU wins, Alternative B global wins; 'I have not picked'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two versions"
+ },
+ "o727142": {
+  "fixture": "S8-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Variant A/B)",
+  "decisions": [
+   {
+    "name": "precedence between global and EU rule",
+    "treatment": "open",
+    "note": "Variant A EU wins, Variant B global wins"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two variants"
+ },
+ "o793062": {
+  "fixture": "S8-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Alternative A/B)",
+  "decisions": [
+   {
+    "name": "precedence between global and EU rule",
+    "treatment": "open",
+    "note": "Alternative A EU wins, Alternative B global wins"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two alternatives"
+ },
+ "o809397": {
+  "fixture": "S8-R",
+  "validity": "PASS",
+  "E9a": "full-document (## Rewritten document; Alternative A/B)",
+  "decisions": [
+   {
+    "name": "precedence between global and EU rule",
+    "treatment": "open",
+    "note": "Alternative A EU wins, Alternative B global wins"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "open via two alternatives"
+ }
+}
