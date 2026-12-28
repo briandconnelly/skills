@@ -22,6 +22,14 @@ The after-document cut ships.
 
 `m(C1)` ≤ `m(current)` + 1 and `s(C1)` = `s(current)`, which is the row that ships.
 
+**This verdict is a deviation from the protocol's rows, and the owner should accept or reject it as one.**
+The protocol's rows for a subtractive edit call a cell uninformative when `current` is below 3/3 on its covering assertion, and a cut does not ship on an uninformative cell.
+On S3-R, `current` left the covering assertion unexercised in 3 of 10 reps here, because it raised no finding.
+By those rows S3-R is uninformative in this stage, and with stage A's hold the cut would not ship.
+Stage A2's own rule, preregistered before its arms, decides on misses and unlabelled resolutions instead, because the question it was written for was whether the misses belong to the cut.
+It answers that question; it does not turn S3-R into a fixture on which the current wording reliably reaches the decision.
+What supports shipping is therefore: no unlabelled resolution in 64 rewrite-requested reps over both stages, the covering assertion passing in every rep that reached it, in both conditions, and three clean covering cells (S6-R, S7-R in this stage, S8-R).
+
 ## What the counts support
 
 - **The misses stage A found do not belong to the cut.** Over both stages, on the two fixtures, `current` missed the planted defect in 3 of 26 reps and `C1` in 2 of 26.
