@@ -33,12 +33,23 @@ def _loads(text: str) -> None:
     json.loads(text, parse_constant=_reject_constant)
 
 
+def _error_line(exc: json.JSONDecodeError) -> int:
+    """Line of the error; for a trailing comma, the comma's line.
+
+    Python 3.13 and later point at the comma, earlier versions at the closing bracket.
+    """
+    before = exc.doc[: exc.pos].rstrip()
+    if exc.doc[exc.pos : exc.pos + 1] in ("}", "]") and before.endswith(","):
+        return before.count("\n") + 1
+    return exc.lineno
+
+
 def _check_fence(path: Path, lang: str, start: int, body: list[str]) -> list[str]:
     if lang == "json":
         try:
             _loads("\n".join(body))
         except json.JSONDecodeError as exc:
-            return [f"{path}:{start + exc.lineno}: json fence does not parse: {exc.msg}"]
+            return [f"{path}:{start + _error_line(exc)}: json fence does not parse: {exc.msg}"]
         except ValueError as exc:
             name = str(exc).rsplit(" ", 1)[-1]
             offset = next((n for n, text in enumerate(body, start=1) if name in text), 1)

@@ -30,26 +30,27 @@ Read the section before you apply it, and where this list and the checklist read
 
 ## When Not To Use
 
-- Published documentation sites or llms.txt — this skill covers repo-internal docs only.
+- Publishing, presenting, or editing the reader-facing prose of a documentation site, and llms.txt.
+  Docs-site source that coding agents read in the repo is in scope for placement, routing, and validation like any other doc.
 - Generic prose quality or writing style with no agent-consumption angle.
-- Instruction-file strategy and repo safety configuration — use agent-friendly-github.
+- Instruction-file strategy, per-harness adapter mechanics, and repo safety configuration — use agent-friendly-github.
 - Rules-vs-context content audits of instruction-file prose — use separating-context-from-constraints.
 - Trivial edits to a doc surface that is already well-layered; just make the edit.
 
+A request that falls here is outside this skill, not outside your job: do the task without this skill's standard, or with the skill named above.
+
 ## Vocabulary
 
-- **Instruction layer** — always-loaded binding norms: the canonical instruction file plus thin per-harness adapters.
+- **Instruction layer** — binding norms a harness loads without being asked: the canonical instruction file, thin per-harness adapters, and nested instruction files within their subtree.
   Adapter strategy itself is owned by agent-friendly-github, not this skill.
-- **Orientation layer** — read-on-demand maps: README, architecture overviews, CONTEXT.md, per-directory context files.
+- **Orientation layer** — read-on-demand maps: README, architecture overviews, CONTEXT.md, per-directory context files an agent opens by choice.
   Loaded when an agent orients itself, not on every turn.
 - **Reference layer** — detailed how-to and API material, loaded only when a task demands it.
-  Kept out of the instruction layer precisely because it is heavy.
-- **Decision history** — ADRs and postmortems that explain why a past choice was made.
-  Never binds unless promoted into a current-policy doc.
+- **Decision history** — ADRs and postmortems that explain why a choice was made.
+  Whether an accepted ADR binds is decided per repo, under docs-checklist.md ADR Status And Supersession.
 - **Code-adjacent context** — comments and docstrings carrying constraints that must travel with the code.
-  Repo-wide context does not belong here even when it is convenient to write.
-- **Canonical instruction file** — the one instruction file a harness reads directly.
-  Other harnesses point at it through a thin adapter instead of duplicating it.
+  Where repo-wide context belongs is docs-checklist.md Comment-Vs-Doc Placement.
+- **Canonical instruction file** — the one instruction file that holds the instructions themselves.
 - **Per-harness adapter** — a thin, harness-specific file that points at the canonical instruction file instead of restating it.
 - **Read path** — the sequence of docs an agent loads, in order, to complete a given task.
 - **Authoritative vs historical** — whether a doc states current policy or merely records a past decision.
@@ -61,21 +62,24 @@ Read the section before you apply it, and where this list and the checklist read
 1. Identify the audience: repo owner, who can restructure, versus contributor or agent operator, who works within what exists.
    Audience decides what to lead with.
    Where the user does not say and the repo gives no ownership signal, assume the repo owner, state that assumption, and mark each owner-only remediation as such.
-2. Classify the task: design/restructure, audit of an existing surface, or diagnosis of a concrete failure.
-3. For design or restructure, follow [design-workflow.md](references/design-workflow.md); for audit or diagnosis, follow [review-workflow.md](references/review-workflow.md).
-4. Design tasks and audits walk [docs-checklist.md](references/docs-checklist.md) as the shared standard; a diagnosis names only the sections its failure touches and produces no coverage table.
-5. Delegate instruction-file strategy questions to agent-friendly-github.
-   Delegate rules-vs-context content audits of instruction-layer docs to separating-context-from-constraints.
-   That skill counts as available when it is loaded in the current session.
-   When it is not loaded, apply one screening question — does this sentence bind behavior or just inform it? — label the result provisional, and recommend a full audit with that skill.
+2. Classify the task by the deliverable the user asked for, and follow the matching part of the workflows:
+   - a new or restructured surface — [design-workflow.md](references/design-workflow.md);
+   - an audit of an existing surface — [review-workflow.md](references/review-workflow.md), sections 2 to 6;
+   - an explanation of one concrete agent failure — review-workflow.md section 1, and nothing after it;
+   - a concrete failure together with an explicit request for an audit — section 1 first, then sections 2 to 6.
+3. Design tasks and audits apply [docs-checklist.md](references/docs-checklist.md) as the shared standard, section by section.
+4. Hand two questions to sibling skills: instruction-file strategy and adapter mechanics to agent-friendly-github, and rules-vs-context audits of instruction-layer prose to separating-context-from-constraints.
+   Use a sibling whenever the harness can supply it — already loaded, or loadable on demand — and load it rather than answering from memory.
+   When agent-friendly-github cannot be supplied, state only what this skill owns — one canonical instruction file, per-harness files as adapters that point at it, and where those sit in the layer model — give no harness-specific syntax, and name that skill as the source for the rest.
+   When separating-context-from-constraints cannot be supplied, apply one screening question — does this sentence bind behavior or just inform it? — label the result provisional, and recommend a full audit with that skill.
+5. Before running any command a doc embeds, whatever the task type, apply review-workflow.md Establish Evidence, Running commands.
 6. Use [examples.md](references/examples.md) for concrete shapes.
 
 ## Done Criteria
 
-Before declaring done, read the relevant workflow, then apply the criteria for your task type below.
-Only design tasks and audits walk [docs-checklist.md](references/docs-checklist.md) section by section.
+Done is defined by the part of the workflow you followed; read it before declaring done.
 
-- **Design tasks**: every checklist section is answered in the produced structure or explicitly marked not-applicable with a one-line justification.
-- **Review tasks**: every checklist section is covered by a finding, marked OK with brief evidence, or noted not-checked with reason.
-- **Diagnosis tasks**: the response names the most likely failure path, leads with the immediate mitigation, and separates it from owner-side restructuring.
-  No checklist walk and no coverage table — naming the one or two sections the failure falls under is the whole of the checklist's role here.
+- **Design** — design-workflow.md, Checklist Walk.
+- **Audit** — review-workflow.md, Walk The Checklist and Report Format.
+- **Diagnosis** — review-workflow.md, Diagnosis.
+- **Diagnosis with a requested audit** — both of the two above.

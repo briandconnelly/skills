@@ -9,13 +9,13 @@ Most mechanism claims below trace to recorded probes against `codex-cli 0.143.0`
 
 Variant A is **partially verified; the GitHub write path was not exercised** (2026-07-07), and it has a documented `as-me` limitation; Variant B is pending.
 
-Checks 1, 3–5, 7, and 8 of the verification list below passed for PATH takeover, static identity env, the credential-helper rewrite, sandbox minting, fail-closed token handling, and the installation access boundary.
-Check 2 (the token-identity check) passed only in its superseded count form — proving the shim minted a valid installation token, not that it was the right installation's; its current membership form (SKILL Phase 5, changed for issue #135) has not been live-run under Codex.
+In the original run, checks 1, 3–5, 7, and 8 below passed for PATH takeover, static identity env, the credential-helper rewrite, sandbox minting, fail-closed token handling, and the installation access boundary.
+Check 2 used a repository count in that run (issue #135).
 One known capability limitation is `as-me` — see the `as-me` limitation section: under this Codex version's sandbox the human-authorship override cannot run, so collaborated authorship happens outside Codex.
 This adapter also performs no installation selection: the shim mints with `bot-token`'s default installation, so multi-account use (the SKILL Phase 3 `BOT_INSTALL_ID` contract) is **pending** here — serve one GitHub account per Codex install.
 
 Scope of the live verification, stated honestly: no branch was pushed and no `gh pr create` was run under Codex.
-Check 4 proved the authenticated HTTPS-rewrite path with `git ls-remote` and check 5 made a local commit; the write path to GitHub (push, PR creation) rides the same token and credential helper but was not exercised end-to-end here.
+Check 4 exercised the fetch path with `git ls-remote` and check 5 made a local commit; the write path to GitHub (push, PR creation) rides the same token and credential helper but was not exercised end-to-end here.
 
 Variant B (a user-level, automatic, per-command re-decision like Claude Code's) is **pending**, not shipped.
 It would require a mechanism that re-decides bot-vs-personal before every command with the same fail-closed properties, and no `$CLAUDE_ENV_FILE` equivalent — a file whose contents are evaluated in each command's own shell and working directory — was found in Codex 0.143.0.
@@ -24,7 +24,7 @@ This reasoning was formed on 0.143.0 and not re-examined on 0.162.1.
 
 Re-probed 2026-10-09 on codex-cli 0.162.1: `--profile <name>` still layers `$CODEX_HOME/<name>.config.toml`, and a project `.codex/config.toml` carrying `shell_environment_policy.set` still did not load under `codex exec` with a `-c projects.<dir>.trust_level="trusted"` override (persisted trust untested).
 The upgrade re-probe is Verification item 11.
-The membership check (check 2) and the write path remain unrun.
+The current membership checks and the write path remain unrun.
 
 Re-probed 2026-10-10 on codex-cli 0.162.1 through the guarded launcher and `codex sandbox`, with a scratch `CODEX_HOME` whose `bot.config.toml` carried `GIT_CONFIG_PARAMETERS = ""` in its `set` table: the value arrived set-but-empty (`params=[] set=yes`) alongside the bot author, and removing it from that profile made it unset, so the pin in the profile block is honoured.
 
@@ -73,7 +73,7 @@ The verified `bot` profile used the inline `set = { … }` table form (a TOML in
 
 ```toml
 [shell_environment_policy]
-set = { PATH = "/Users/<you>/.config/acme-agent/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", GIT_AUTHOR_NAME = "acme-agent[bot]", GIT_AUTHOR_EMAIL = "<BOT_UID>+acme-agent[bot]@users.noreply.github.com", GIT_COMMITTER_NAME = "acme-agent[bot]", GIT_COMMITTER_EMAIL = "<BOT_UID>+acme-agent[bot]@users.noreply.github.com", GIT_CONFIG_PARAMETERS = "", GIT_CONFIG_COUNT = "7", GIT_CONFIG_KEY_0 = "credential.helper", GIT_CONFIG_VALUE_0 = "", GIT_CONFIG_KEY_1 = "credential.helper", GIT_CONFIG_VALUE_1 = "!$HOME/.config/acme-agent/bin/git-credential-bot", GIT_CONFIG_KEY_2 = "url.https://github.com/acme/.insteadOf", GIT_CONFIG_VALUE_2 = "git@github.com:acme/", GIT_CONFIG_KEY_3 = "url.https://github.com/acme/.pushInsteadOf", GIT_CONFIG_VALUE_3 = "git@github.com:acme/", GIT_CONFIG_KEY_4 = "url.https://github.com/acme/.insteadOf", GIT_CONFIG_VALUE_4 = "https://github.com/acme/", GIT_CONFIG_KEY_5 = "url.https://github.com/acme/.pushInsteadOf", GIT_CONFIG_VALUE_5 = "https://github.com/acme/", GIT_CONFIG_KEY_6 = "commit.gpgsign", GIT_CONFIG_VALUE_6 = "false" }
+set = { PATH = "/Users/<you>/.config/acme-agent/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", GIT_AUTHOR_NAME = "acme-agent[bot]", GIT_AUTHOR_EMAIL = "<BOT_UID>+acme-agent[bot]@users.noreply.github.com", GIT_COMMITTER_NAME = "acme-agent[bot]", GIT_COMMITTER_EMAIL = "<BOT_UID>+acme-agent[bot]@users.noreply.github.com", GIT_CONFIG_PARAMETERS = "", GIT_CONFIG_COUNT = "8", GIT_CONFIG_KEY_0 = "credential.helper", GIT_CONFIG_VALUE_0 = "", GIT_CONFIG_KEY_1 = "credential.helper", GIT_CONFIG_VALUE_1 = "!$HOME/.config/acme-agent/bin/git-credential-bot", GIT_CONFIG_KEY_2 = "url.https://github.com/acme/.insteadOf", GIT_CONFIG_VALUE_2 = "git@github.com:acme/", GIT_CONFIG_KEY_3 = "url.https://github.com/acme/.pushInsteadOf", GIT_CONFIG_VALUE_3 = "git@github.com:acme/", GIT_CONFIG_KEY_4 = "url.https://github.com/acme/.insteadOf", GIT_CONFIG_VALUE_4 = "https://github.com/acme/", GIT_CONFIG_KEY_5 = "url.https://github.com/acme/.pushInsteadOf", GIT_CONFIG_VALUE_5 = "https://github.com/acme/", GIT_CONFIG_KEY_6 = "commit.gpgsign", GIT_CONFIG_VALUE_6 = "false", GIT_CONFIG_KEY_7 = "credential.helper", GIT_CONFIG_VALUE_7 = "!f() { [ \"$1\" = get ] || return 0; p= h=; while IFS= read -r line; do case \"$line\" in protocol=[Hh][Tt][Tt][Pp][Ss]) p=1;; host=*) h=${line#host=};; esac; done; case \"$p:${h%%:*}\" in 1:[Gg][Ii][Tt][Hh][Uu][Bb].[Cc][Oo][Mm]) echo quit=true;; esac; }; f" }
 ```
 
 The `pushInsteadOf` twins and the two identity pairs (keys 3–5) were added on 2026-09-22 after the recorded verification run, which used the four-entry block; they change only which `url.*` rewrites git sees and were exercised through git's own resolution (`tests/routing-test.sh`), not re-run under Codex.
@@ -82,7 +82,7 @@ The `GIT_CONFIG_PARAMETERS` pin was added on 2026-10-10, also after that run; gi
 What each part does (identical in intent to the Claude Variant A env):
 
 - `GIT_AUTHOR_*` / `GIT_COMMITTER_*` override global `user.*` so commits attribute to the bot.
-- The empty `credential.helper` (`GIT_CONFIG_VALUE_0`) resets the inherited helper list; the next entry installs the bot helper as the only one.
+- The helper entries implement the [Phase 4 contract](../../SKILL.md#phase-4--local-routing-the-adapter-contract).
 - The `url.*` rewrites send org remotes to HTTPS inside the profile only, so pushes use the bot token instead of the personal SSH key.
   The four pairs are the same static set as the Claude adapter's Variant A block, and that adapter's bullet is the one explanation of why each rewrite is doubled and why the identity pairs exist; the same org-scoping limitation applies here.
   The match is literal and case-sensitive — normalize each enrolled repo's remote to canonical lowercase, and add `insteadOf` and `pushInsteadOf` pairs (bumping `GIT_CONFIG_COUNT`) for any `ssh://git@github.com/acme/` form.
@@ -220,26 +220,26 @@ Verified in Check 4: `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin` succe
 ## Verification
 
 Run these together with the SKILL's Phase 5 checks, from a fresh invocation through the launcher's absolute path.
-Skip the SKILL's `GH_TOKEN`-prefix and `as-me` bullets; check 6 below replaces the latter, and check 2 is the SKILL's own Phase 5 membership assertion (the prefix check has no Codex equivalent).
+Skip the session token prefix check and see check 6 for the `as-me` limitation.
 (A session-level `GH_TOKEN` is an audit smell here, not a pass: the shim exports it per invocation.)
 Sandboxed checks use `/Users/<you>/.config/acme-agent/bin/codex-bot sandbox -c 'sandbox_mode="workspace-write"' sh -c '<cmd>'`; the commit checks use `/Users/<you>/.config/acme-agent/bin/codex-bot exec -s workspace-write --skip-git-repo-check '<prompt>'`.
-Each check is one line with its expected result; the 2026-07-07 run exercised all ten in their then-current form, and check 2's criterion has since changed, so its entry is pending rather than passed.
+The following list records checks 1–10 from 2026-07-07 and the subsequent upgrade procedure.
 
 1. Launch by the absolute `codex-bot` path, then run `command -v gh` → the shim path (`~/.config/acme-agent/bin/gh`), proving the launcher selected the profile and the shim wins PATH. (PASS)
-2. The SKILL's Phase 5 membership assertion, exactly as Phase 5 states it. **Pending: not yet live-run under Codex.**
-   The 2026-07-07 run executed the prior count form (`gh api installation/repositories --jq .total_count` → enrolled count, PASS), which any valid installation token of the App satisfies and which no longer gates (issue #135).
-3. `git config --show-scope credential.helper` → bot helper at `command` scope, proving env-scoped with no file changed. (PASS)
-4. `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin` → succeeds via the HTTPS rewrite + bot token, with SSH disabled. (PASS)
+2. `gh api installation/repositories --jq .total_count` returned the enrolled count. (PASS under the superseded criterion)
+3. `git config --show-scope credential.helper` showed the bot helper at command scope. (PASS)
+4. `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin` → succeeds with SSH disabled. (PASS)
 5. Real `codex exec` empty commit on a scratch branch → author and committer are the bot, `%G?` is `N` (unsigned), matching `commit.gpgsign=false`. (PASS)
 6. `as-me git commit` → **expected FAIL** — this is the documented `as-me` limitation, not a setup error; Codex's sandbox denies `.git` writes for any wrapped/non-bare `git` invocation.
-7. Negative boundary: `git ls-remote https://github.com/acme/<private-non-enrolled-repo>.git` → fails (`Repository not found`), proving the installation boundary. (PASS) — the probe repo must be **private and non-enrolled**; a public repo is readable unauthenticated and proves nothing.
+7. Negative boundary: `git ls-remote https://github.com/acme/<private-non-enrolled-repo>.git` → fails (`Repository not found`). (PASS) — the probe repo must be **private and non-enrolled**; a public repo is readable unauthenticated and proves nothing.
 8. Fail-closed: make `bot-token` non-executable → `gh` returns a loud `Bad credentials (HTTP 401)`, never a silent fall-through to the personal account; restore the exec bit afterward. (PASS)
 9. Untrusted fresh clone (a directory Codex has never trusted) → behaves identically to the enrolled clone; `codex sandbox` never gates on directory trust. **Recorded behavior, not a pass/fail gate.**
 10. Bypass smell: `/opt/homebrew/bin/gh api user --jq .login` (real `gh` by absolute path) → returns the **personal** account, confirming routing-not-enforcement. **Recorded behavior, not a pass/fail gate.**
 11. Upgrade re-probe: after every Codex upgrade, re-run check 1 and the project-config probe (create `.codex/config.toml` in a trusted scratch repo with a `shell_environment_policy.set` entry and confirm under `codex exec` that it does not override the profile) before relying on the launcher; Codex's precedence documentation places trusted project config above profiles, which would let repository content override the identity values.
 
-Checks 1, 3–5, 7, and 8 are the pass/fail gate and all pass; check 2 is pending in its current membership form, with only the superseded count form live-run; Check 6's failure is the documented limitation; Checks 9 and 10 are recorded behaviors, not gates.
-Branch push, `gh pr create`, `gh pr checks`, GitHub-side commit and PR actor verification, and a live run of check 2's membership form remain explicit completion gates before this adapter can be labeled fully verified.
+The eighth entry (`GIT_CONFIG_KEY_7`) was added on 2026-12-24 and exercised by `tests/static-block-test.sh`.
+The [Phase 5 verifier](../../SKILL.md#phase-5--verify-both-directions) has yet to run under the Codex profile.
+The branch push, PR creation, checks and GitHub-side actor verification remain pending.
 
 Audit smells — any of these means the adapter is mis-wired:
 

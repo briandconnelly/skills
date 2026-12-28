@@ -63,7 +63,7 @@ Treat the canonical file as a first-class repository artifact, not an afterthoug
 - Self-hosted runner hardening — runner OS configuration and network isolation are out of scope.
 - At-scale repo provisioning or template instantiation — that is infrastructure-as-code territory.
 - GitHub Projects, Milestones, and Wikis except where they directly affect PR or issue traceability.
-- Layout of the repo's wider documentation surface — where README, docs/, ADRs, and per-directory context files sit, how an agent routes between them, and how they stay fresh — use agent-friendly-docs. This skill owns what an instruction file is and how harnesses read it; that skill owns where every other doc lives around it.
+- Layout of the repo's wider documentation surface — where README, docs/, ADRs, and per-directory context files sit, how an agent routes between them, and how they stay fresh — use agent-friendly-docs. This skill owns which instruction file is canonical and how harnesses read it; that skill owns placement and loading cost across the whole surface, instruction files included.
 - GitHub Enterprise Server specifics — flagged untested; the concepts likely apply but the exact field names and API paths have not been validated against GHES.
 
 ## Vocabulary

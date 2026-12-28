@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Read-only Phase 5 checks. Never print subprocess output or credential values."""
+
+import argparse
+import http.client
+import json
+import os
+import re
+import subprocess
+from http import HTTPStatus
+from pathlib import Path
+
+BIN = Path(__file__).resolve().parent
+
+
+def run(*args, **kwargs):
+    try:
+        result = subprocess.run(
+            args, capture_output=True, text=True, timeout=30, check=True, **kwargs
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return result.stdout.rstrip("\n")
+
+
+# Only fixed diagnostics cross this boundary. Git and the shell guard can
+# include credentials, URLs or configuration values in their diagnostics.
+TRANSPORT_ERRORS = {
+    10: "clear inherited GIT_CONFIG_PARAMETERS",
+    11: "remove GitHub HTTP userinfo from remotes and rewrites",
+    12: "check fetch and push rewrites for non-HTTPS GitHub destinations",
+    13: "remove conflicting HTTP authorization headers",
+    14: "check netrc for a GitHub or default login",
+    15: "check the installed helper path and executable bit",
+    16: "refresh the adapter's helper reset, bot and refusal entries",
+    17: "check the Phase 3 install path restrictions",
+}
+
+
+def check_transport():
+    try:
+        result = subprocess.run(
+            [BIN / "bot-env", "--check-transport"], capture_output=True, timeout=30, check=False
+        )
+    except subprocess.TimeoutExpired:
+        return "transport check timed out"
+    except OSError:
+        return "cannot execute the installed bot-env"
+    if result.returncode:
+        return TRANSPORT_ERRORS.get(result.returncode, "check repository and remote configuration")
+    if result.stdout:
+        return "update bot-env to support transport checks"
+    return None
+
+
+def routing(repo, remote):
+    error = check_transport()
+    if error:
+        return None, error
+    # Accept the explicit HTTPS default without changing Git's credential request.
+    targets = {
+        f"https://github.com{port}/{repo.lower()}{suffix}"
+        for port in ("", ":443")
+        for suffix in ("", ".git")
+    }
+    for flags in ((), ("--push",)):
+        urls = run("git", "remote", "get-url", "--all", *flags, "--", remote)
+        if not urls or any(url.lower() not in targets for url in urls.splitlines()):
+            return None, "check the expected repository and remote fetch/push destinations"
+
+    # Probe the actual push URL with prompts disabled on both attempts.
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS="/usr/bin/false")
+    for i in range(2, int(env["GIT_CONFIG_COUNT"])):
+        key = env.get(f"GIT_CONFIG_KEY_{i}", "")
+        if key not in ("credential.helper", "commit.gpgsign") and not re.fullmatch(
+            r"url\..+\.(?:insteadOf|pushInsteadOf)", key
+        ):
+            return None, "unexpected command-scope Git configuration"
+    request = f"url={urls.splitlines()[0]}\n\n"
+    dummy = dict(env, GIT_CONFIG_VALUE_1="!echo username=probe; echo password=dummy #")
+    result = run("git", "credential", "fill", env=dummy, input=request)
+    if not result or "password=dummy" not in result.splitlines():
+        return None, "Git did not select the expected helper"
+    return run("git", "credential", "fill", env=env, input=request), None
+
+
+def git_membership(repo, credential):
+    fields = dict(line.split("=", 1) for line in (credential or "").splitlines() if "=" in line)
+    token = fields.get("password", "")
+    if fields.get("username") != "x-access-token" or not token.startswith("ghs_"):
+        return "check the installed helper and token mint"
+    # The Codex gh shim replaces GH_TOKEN. Use the Git credential directly
+    # against the fixed API origin, never in argv or following redirects.
+    connection = http.client.HTTPSConnection("api.github.com", timeout=15)
+    page = 1
+    try:
+        while True:
+            connection.request(
+                "GET",
+                f"/installation/repositories?per_page=100&page={page}",
+                headers={"Authorization": f"Bearer {token}", "User-Agent": "verify-bot"},
+            )
+            response = connection.getresponse()
+            if response.status != HTTPStatus.OK:
+                return "Git credential rejected or membership API unavailable"
+            data = json.loads(response.read())
+            if any(item["full_name"].lower() == repo.lower() for item in data["repositories"]):
+                return None
+            if 'rel="next"' not in response.getheader("Link", ""):
+                return "Git credential does not cover the repository"
+            page += 1
+    except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, AttributeError):
+        return "could not verify the Git credential with GitHub"
+    finally:
+        connection.close()
+
+
+def matches_push(path, repo, ref, sha, actor):
+    try:
+        event = json.loads(path.read_text())
+        return (
+            event["repository"]["full_name"].lower() == repo.lower()
+            and event["sender"]["login"] == actor
+            and event["ref"] == ref
+            and event["after"] == sha
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", help="expected owner/repository")
+    parser.add_argument("--remote", default="origin")
+    parser.add_argument("--commit", help="exact bot commit to inspect")
+    parser.add_argument("--actor", help="expected bot login including [bot]")
+    parser.add_argument("--email", help="expected bot commit email")
+    parser.add_argument("--push-event", type=Path, help="independently obtained push event JSON")
+    parser.add_argument("--ref", help="expected full push ref")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", args.repo):
+        parser.error("expected owner/repository")
+    if args.commit and not (args.actor and args.email):
+        parser.error("--commit requires --actor and --email")
+    if (args.push_event or args.ref) and not (args.push_event and args.ref and args.commit):
+        parser.error("supply --push-event, --ref and --commit together")
+
+    credential, error = routing(args.repo, args.remote)
+    print("Git routing (configuration probe):", f"FAIL ({error})" if error else "PASS")
+    if error:
+        print("Git credential membership: UNVERIFIED")
+        print("API repository membership: UNVERIFIED")
+        print("Commit metadata: UNVERIFIED")
+        print("Push actor: UNVERIFIED")
+        return 1
+    git_error = git_membership(args.repo, credential)
+    print("Git credential membership:", f"FAIL ({git_error})" if git_error else "PASS")
+    names = run(
+        "gh",
+        "api",
+        "--hostname",
+        "github.com",
+        "--paginate",
+        "installation/repositories",
+        "--jq",
+        ".repositories[].full_name",
+    )
+    member = bool(names and args.repo.lower() in names.lower().splitlines())
+    print("API repository membership:", "PASS" if member else "FAIL")
+    ok = not git_error and member
+    sha = None
+    if args.commit:
+        sha = run("git", "rev-parse", "--verify", "--end-of-options", args.commit + "^{commit}")
+        metadata = sha and run("git", "show", "-s", "--format=%an%n%ae%n%cn%n%ce%n%G?", sha)
+        match = bool(metadata and metadata.splitlines() == [args.actor, args.email] * 2 + ["N"])
+        print("Commit author, committer and unsigned status:", "PASS" if match else "FAIL")
+        ok = ok and match
+    else:
+        print("Commit metadata: UNVERIFIED")
+    if args.push_event:
+        match = bool(sha and matches_push(args.push_event, args.repo, args.ref, sha, args.actor))
+        print("Push actor (supplied event):", "MATCH" if match else "UNVERIFIED")
+        ok = ok and match
+    else:
+        print("Push actor: UNVERIFIED")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

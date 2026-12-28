@@ -80,9 +80,9 @@ describe("shell.env hook", () => {
     expect(env.GH_TOKEN).toBe("ghs_fixture")
     expect(env.BOT_INSTALL_ID).toBe("42")
     expect(env.GIT_CONFIG_VALUE_0).toBe("") // quoted empty survives
-    expect(env.GIT_CONFIG_KEY_4).toBe("url.https://github.com/.pushInsteadOf") // push twin of a host-wide pair survives
+    expect(env.GIT_CONFIG_KEY_5).toBe("url.https://github.com/.pushInsteadOf") // push twin of a host-wide pair survives
     expect(env.GIT_CONFIG_VALUE_20).toBe("git@github.com:acme/repo.git") // exact per-remote pair survives
-    expect(env.GIT_CONFIG_COUNT).toBe("21") // bare scalar survives
+    expect(env.GIT_CONFIG_COUNT).toBe("22") // bare scalar survives
     // The whole block round-trips: nothing dropped, added, renamed or shifted.
     expect(env).toEqual(expectedEnv(BOT_BLOCK))
     // And the fixture itself is coherent the way real bot-env output is: one
@@ -160,7 +160,7 @@ describe("shell.env hook", () => {
   })
 
   test("fail closed: a GIT_CONFIG_COUNT entry without its key/value", async () => {
-    const botEnv = fixture("bot-short", BOT_BLOCK.replace("GIT_CONFIG_COUNT=21", "GIT_CONFIG_COUNT=22"))
+    const botEnv = fixture("bot-short", BOT_BLOCK.replace("GIT_CONFIG_COUNT=22", "GIT_CONFIG_COUNT=23"))
     await expect(call(botEnv, gitRepo("short"))).rejects.toThrow(/partial identity block/)
   })
 
@@ -175,14 +175,14 @@ describe("shell.env hook", () => {
   })
 
   test("fail closed: an undercounted GIT_CONFIG_COUNT leaves entries git would ignore", async () => {
-    const botEnv = fixture("bot-undercount", BOT_BLOCK.replace("GIT_CONFIG_COUNT=21", "GIT_CONFIG_COUNT=2"))
+    const botEnv = fixture("bot-undercount", BOT_BLOCK.replace("GIT_CONFIG_COUNT=22", "GIT_CONFIG_COUNT=2"))
     await expect(call(botEnv, gitRepo("undercount"))).rejects.toThrow(/partial identity block/)
   })
 
   test("fail closed: GIT_CONFIG entries beyond a valid lowered GIT_CONFIG_COUNT", async () => {
     // COUNT=3 is within bounds and indices 0-2 are well formed; git would ignore
     // the insteadOf/pushInsteadOf pairs still exported at 3 and above.
-    const botEnv = fixture("bot-lowered", BOT_BLOCK.replace("GIT_CONFIG_COUNT=21", "GIT_CONFIG_COUNT=3"))
+    const botEnv = fixture("bot-lowered", BOT_BLOCK.replace("GIT_CONFIG_COUNT=22", "GIT_CONFIG_COUNT=3"))
     await expect(call(botEnv, gitRepo("lowered"))).rejects.toThrow(/GIT_CONFIG_KEY_3 beyond GIT_CONFIG_COUNT/)
   })
 
@@ -200,13 +200,13 @@ describe("shell.env hook", () => {
 
   test("a legitimate GIT_CONFIG_COUNT above 1000 is accepted", async () => {
     // bot-env has no cap: 2 entries per raw remote value, so many remotes exceed 1000.
-    const total = 1203
+    const total = 1204
     let extra = ""
-    for (let i = 21; i < total; i += 2) {
+    for (let i = 22; i < total; i += 2) {
       extra += `export GIT_CONFIG_KEY_${i}='url.https://github.com/r${i}/.insteadOf'\nexport GIT_CONFIG_VALUE_${i}='git@github.com:r${i}/'\n`
       extra += `export GIT_CONFIG_KEY_${i + 1}='url.https://github.com/r${i}/.pushInsteadOf'\nexport GIT_CONFIG_VALUE_${i + 1}='git@github.com:r${i}/'\n`
     }
-    const block = BOT_BLOCK.replace("GIT_CONFIG_COUNT=21", `GIT_CONFIG_COUNT=${total}`).replace("# bot-env: end\n", `${extra}# bot-env: end\n`)
+    const block = BOT_BLOCK.replace("GIT_CONFIG_COUNT=22", `GIT_CONFIG_COUNT=${total}`).replace("# bot-env: end\n", `${extra}# bot-env: end\n`)
     const env = await call(fixture("bot-many", block), gitRepo("many"))
     expect(env.GIT_CONFIG_COUNT).toBe(String(total))
     expect(env.GH_TOKEN).toBeTruthy()
@@ -218,7 +218,7 @@ describe("shell.env hook", () => {
       ["nan", "abc", /unrecognized line/],
       ["huge", "99999999999", /partial identity block/],
     ] as const) {
-      const botEnv = fixture(`bot-count-${name}`, BOT_BLOCK.replace("GIT_CONFIG_COUNT=21", `GIT_CONFIG_COUNT=${count}`))
+      const botEnv = fixture(`bot-count-${name}`, BOT_BLOCK.replace("GIT_CONFIG_COUNT=22", `GIT_CONFIG_COUNT=${count}`))
       await expect(call(botEnv, gitRepo(`count-${name}`))).rejects.toThrow(pattern)
     }
   })
@@ -238,7 +238,7 @@ describe("shell.env hook", () => {
 
   test("fail closed: a bot block with no SSH-to-HTTPS rewrites", async () => {
     const lines = BOT_OUTPUT.split("\n").filter((l) => !/GIT_CONFIG_(KEY|VALUE)_([3-9]|[1-9][0-9])=/.test(l))
-    const botEnv = fixture("bot-no-rewrites", script(lines.join("\n").replace("GIT_CONFIG_COUNT=21", "GIT_CONFIG_COUNT=3")))
+    const botEnv = fixture("bot-no-rewrites", script(lines.join("\n").replace("GIT_CONFIG_COUNT=22", "GIT_CONFIG_COUNT=3")))
     await expect(call(botEnv, gitRepo("no-rewrites"))).rejects.toThrow(/host-wide insteadOf and pushInsteadOf/)
   })
 

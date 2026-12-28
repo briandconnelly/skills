@@ -1,0 +1,1 @@
+"""Count events per customer."""

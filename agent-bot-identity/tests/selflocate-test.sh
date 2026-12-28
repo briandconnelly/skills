@@ -53,6 +53,13 @@ git -C "$REPO" remote add origin git@github.com:acme/scratch.git
 out="$(cd "$REPO" && "$DIR/bot-env")"
 echo "$out" | grep -qF "GIT_CONFIG_VALUE_1='!$DIR/git-credential-bot'" || { echo "FAIL: bot-env credential-helper path not self-located"; FAIL=1; }
 echo "$out" | grep -qF "GH_TOKEN='ghs_stubtoken'" || { echo "FAIL: bot-env did not mint via sibling bot-token"; FAIL=1; }
+. "$SRC/../tests/helper-failure.sh"
+( eval "$out"; check_helper_failures )
+chmod -x "$DIR/git-credential-bot"
+if (cd "$REPO" && "$DIR/bot-env" >/dev/null 2>&1); then
+  echo "FAIL: missing executable helper at activation"; FAIL=1
+fi
+chmod +x "$DIR/git-credential-bot"
 rm -rf "$REPO"
 
 # 3. session-env.sh must embed its own dir's bot-token in the env-file line.
@@ -175,7 +182,7 @@ echo "$out" | grep -q '^unset GIT_AUTHOR_NAME ' || { echo "FAIL: bot-env persona
 echo "$out" | grep -q 'export GH_TOKEN' && { echo "FAIL: bot-env personal verdict exported GH_TOKEN"; FAIL=1; }
 rm -rf "$REPO"
 
-# 10. bot-env classifies only raw local url/pushurl values, before insteadOf.
+# 10. Preserve raw matches and refuse affiliations introduced by insteadOf.
 REPO="$(mktemp -d)"
 git -C "$REPO" init -q
 git -C "$REPO" remote add origin git@github.com:acme/scratch.git
@@ -188,8 +195,10 @@ REPO="$(mktemp -d)"
 git -C "$REPO" init -q
 git -C "$REPO" remote add origin git@mirror.invalid:notacme/scratch.git
 git -C "$REPO" config url.git@github.com:acme/.insteadOf git@mirror.invalid:notacme/
-out="$(cd "$REPO" && "$DIR/bot-env")"
-echo "$out" | grep -q '^unset GH_TOKEN$' || { echo "FAIL: rewritten raw non-org remote did not get the personal verdict"; FAIL=1; }
+if out="$(cd "$REPO" && "$DIR/bot-env" 2>"$DIR/rewrite-err")" || [ -n "$out" ]; then
+  echo "FAIL: rewritten non-org remote was not refused"; FAIL=1
+fi
+grep -q 'mapped account absent from its raw URLs' "$DIR/rewrite-err" || { echo "FAIL: wrong rewrite refusal"; FAIL=1; }
 rm -rf "$REPO"
 
 REPO="$(mktemp -d)"
