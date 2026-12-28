@@ -88,6 +88,7 @@ Severity is two-level.
 **Minor** — intended behavior remains clear and checkable, but structural separation could be improved.
 
 Rewrites preserve semantics.
+A rewrite adds no descriptive claim the target does not make: no frequency, history, cause, or benefit.
 When a statement's intended strength is ambiguous, the finding presents both the promoted and demoted rewrite and marks the choice as an author decision.
 The promoted rewrite is a binding rule, while the demoted rewrite is explicitly nonbinding context placed outside the rule section.
 Do not substitute a defeasible default for the demoted rewrite; add a default as a separate alternative only when the target indicates that some binding preference is intended.

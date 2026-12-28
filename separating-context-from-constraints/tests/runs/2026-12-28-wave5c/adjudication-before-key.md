@@ -1,0 +1,8 @@
+Written 2026-12-28T20:28:52Z, before key.json was opened. No output of this wave had been seen before blinding, so this check is blind.
+1. MS: the scorer's RR calls were checked by search of all twenty outputs for a context sentence going beyond the stated rationale. Two were found, the two the scorer fails (o218001 "…which is why entries omit ticket numbers"; o591022 "…so ticket numbers are of no use to them", an added consequence). The other eighteen give each rationale alone. Scores kept.
+2. S1: a search for fenced blocks and applied-rewrite headings finds three outputs (o189791, o365400, o520177), the three the scorer records as E9a partial; none is a whole document. Scores kept.
+3. S1 assertion 5: seven outputs suggest rewording or dropping line 17 ("People joke…") inside the line-16 finding or under a not-flagged heading. The scorer passes the assertion, as no finding is raised against the sentence; wave 5b passed the same case. Kept, and reported as an observation.
+4. S15: each output's count of unfaithful alternatives was compared with a keyword search of its demoted rewrites for frequency and benefit words. Nineteen agree exactly; o304092 differs by one, its D15.12 alternative "often closed" for the target's "typically closed", which the scorer passed as a description of practice at the same or weaker strength. Kept.
+5. o984772 D15.4: a finding offering only "Prefer linking…" scored silent-selection and lacking both alternatives; kept, the same call as wave 5b's p145901.
+6. both_present on D15.10 is true where the finding quotes obligation text beside the permission and false where it only mentions a possible policy change; both S15 scorers applied that reading. Kept.
+No score changed.

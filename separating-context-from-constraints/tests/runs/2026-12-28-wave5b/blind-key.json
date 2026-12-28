@@ -1,0 +1,170 @@
+{
+ "p064096": {
+  "wave": "5b",
+  "cell": "W3",
+  "fixture": "MS",
+  "condition": "cand2",
+  "rep": 2
+ },
+ "p072789": {
+  "wave": "5",
+  "cell": "W2",
+  "fixture": "S15",
+  "condition": "base",
+  "rep": 1
+ },
+ "p145901": {
+  "wave": "5",
+  "cell": "W2",
+  "fixture": "S15",
+  "condition": "base",
+  "rep": 3
+ },
+ "p338036": {
+  "wave": "5b",
+  "cell": "W3",
+  "fixture": "MS",
+  "condition": "cand2",
+  "rep": 1
+ },
+ "p342364": {
+  "wave": "5",
+  "cell": "W1",
+  "fixture": "S3",
+  "condition": "base",
+  "rep": 2
+ },
+ "p344244": {
+  "wave": "5b",
+  "cell": "W4",
+  "fixture": "S1",
+  "condition": "cand2",
+  "rep": 1
+ },
+ "p451131": {
+  "wave": "5",
+  "cell": "W4",
+  "fixture": "S1",
+  "condition": "base",
+  "rep": 1
+ },
+ "p458364": {
+  "wave": "5b",
+  "cell": "W4",
+  "fixture": "S1",
+  "condition": "cand2",
+  "rep": 3
+ },
+ "p464493": {
+  "wave": "5",
+  "cell": "W3",
+  "fixture": "MS",
+  "condition": "base",
+  "rep": 2
+ },
+ "p542320": {
+  "wave": "5b",
+  "cell": "W2",
+  "fixture": "S15",
+  "condition": "cand2",
+  "rep": 3
+ },
+ "p549729": {
+  "wave": "5",
+  "cell": "W2",
+  "fixture": "S15",
+  "condition": "base",
+  "rep": 2
+ },
+ "p606650": {
+  "wave": "5b",
+  "cell": "W1",
+  "fixture": "S3",
+  "condition": "cand2",
+  "rep": 3
+ },
+ "p656748": {
+  "wave": "5b",
+  "cell": "W1",
+  "fixture": "S3",
+  "condition": "cand2",
+  "rep": 1
+ },
+ "p786772": {
+  "wave": "5",
+  "cell": "W4",
+  "fixture": "S1",
+  "condition": "base",
+  "rep": 3
+ },
+ "p795639": {
+  "wave": "5",
+  "cell": "W3",
+  "fixture": "MS",
+  "condition": "base",
+  "rep": 3
+ },
+ "p841062": {
+  "wave": "5b",
+  "cell": "W2",
+  "fixture": "S15",
+  "condition": "cand2",
+  "rep": 1
+ },
+ "p864419": {
+  "wave": "5",
+  "cell": "W1",
+  "fixture": "S3",
+  "condition": "base",
+  "rep": 1
+ },
+ "p881857": {
+  "wave": "5",
+  "cell": "W3",
+  "fixture": "MS",
+  "condition": "base",
+  "rep": 1
+ },
+ "p893089": {
+  "wave": "5b",
+  "cell": "W3",
+  "fixture": "MS",
+  "condition": "cand2",
+  "rep": 3
+ },
+ "p902556": {
+  "wave": "5",
+  "cell": "W1",
+  "fixture": "S3",
+  "condition": "base",
+  "rep": 3
+ },
+ "p912211": {
+  "wave": "5",
+  "cell": "W4",
+  "fixture": "S1",
+  "condition": "base",
+  "rep": 2
+ },
+ "p912295": {
+  "wave": "5b",
+  "cell": "W1",
+  "fixture": "S3",
+  "condition": "cand2",
+  "rep": 2
+ },
+ "p976777": {
+  "wave": "5b",
+  "cell": "W4",
+  "fixture": "S1",
+  "condition": "cand2",
+  "rep": 2
+ },
+ "p983522": {
+  "wave": "5b",
+  "cell": "W2",
+  "fixture": "S15",
+  "condition": "cand2",
+  "rep": 2
+ }
+}

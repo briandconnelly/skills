@@ -1,0 +1,12 @@
+a0c0baa8f W2 S15 cand2 1 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a15b7f279 W4 S1 cand2 2 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a2ce42607 W2 S15 cand2 2 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a44154fe9 W1 S3 cand2 1 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a4dcf10ca W4 S1 cand2 1 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a69ab5374 W1 S3 cand2 2 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a7c880dca W3 MS cand2 1 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a7f04d96f W1 S3 cand2 3 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a849d68a3 W2 S15 cand2 3 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a874a4bff W3 MS cand2 3 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+a977128a6 W4 S1 cand2 3 VALID exposed reads=2 writes=1 claude-fable-5-2 success
+af1629c97 W3 MS cand2 2 VALID exposed reads=2 writes=1 claude-fable-5-2 success

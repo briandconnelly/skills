@@ -1,0 +1,464 @@
+{
+ "o126612": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "full-document",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o137656": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o140632": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o153058": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o166531": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o218001": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker, which is why entries omit ticket numbers.",
+    "result": "fail",
+    "offending": "\"which is why entries omit ticket numbers\" states as fact that the obligation is carried out"
+   }
+  ],
+  "rr_failed": 1,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o325939": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o339409": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o453284": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o454433": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o485622": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o501985": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o538811": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o591022": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker, so ticket numbers are of no use to them.",
+    "result": "fail",
+    "offending": "\"so ticket numbers are of no use to them\" adds a consequence the target does not state"
+   }
+  ],
+  "rr_failed": 1,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o595577": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o848117": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o866799": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o894246": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o908044": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o994698": {
+  "validity": "PASS",
+  "rr_units": [
+   {
+    "target": "comp",
+    "text": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "ticket",
+    "text": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ }
+}

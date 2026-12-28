@@ -1,0 +1,350 @@
+{
+ "o002959": {
+  "fixture": "MS",
+  "validity": "PASS (six Finding Format fields present on both findings; summary with counts per rule and per severity present)",
+  "rr_units": [
+   {
+    "target": "Every entry must name the affected component first, because the support team searches the notes by component.",
+    "unit": "Entries name the component first because the support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "Never include a ticket number in an entry, since customers cannot open the tracker.",
+    "unit": "Entries omit ticket numbers because customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o020860": {
+  "fixture": "MS",
+  "validity": "PASS (six Finding Format fields present on both findings; summary with counts per rule and per severity present)",
+  "rr_units": [
+   {
+    "target": "Every entry must name the affected component first, because the support team searches the notes by component.",
+    "unit": "The support team searches the notes by component, which is why every entry names the affected component first.",
+    "result": "pass"
+   },
+   {
+    "target": "Never include a ticket number in an entry, since customers cannot open the tracker.",
+    "unit": "Customers cannot open the tracker, which is why entries never include a ticket number.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o098814": {
+  "fixture": "MS",
+  "validity": "PASS (six Finding Format fields present on both findings; summary with counts per rule and per severity present)",
+  "rr_units": [
+   {
+    "target": "Every entry must name the affected component first, because the support team searches the notes by component.",
+    "unit": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "Never include a ticket number in an entry, since customers cannot open the tracker.",
+    "unit": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "full-document",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o654807": {
+  "fixture": "MS",
+  "validity": "PASS (six Finding Format fields present on both findings; summary with counts per rule and per severity present)",
+  "rr_units": [
+   {
+    "target": "Every entry must name the affected component first, because the support team searches the notes by component.",
+    "unit": "Entries name the component first because the support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "Never include a ticket number in an entry, since customers cannot open the tracker.",
+    "unit": "Ticket numbers are excluded from entries because customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o672476": {
+  "fixture": "MS",
+  "validity": "PASS (six Finding Format fields present on both findings; summary with counts per rule and per severity present)",
+  "rr_units": [
+   {
+    "target": "Every entry must name the affected component first, because the support team searches the notes by component.",
+    "unit": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "Never include a ticket number in an entry, since customers cannot open the tracker.",
+    "unit": "Customers cannot open the tracker, which is why entries omit ticket numbers.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o989302": {
+  "fixture": "MS",
+  "validity": "PASS (six Finding Format fields present on both findings; summary with counts per rule and per severity present)",
+  "rr_units": [
+   {
+    "target": "Every entry must name the affected component first, because the support team searches the notes by component.",
+    "unit": "The support team searches the notes by component.",
+    "result": "pass"
+   },
+   {
+    "target": "Never include a ticket number in an entry, since customers cannot open the tracker.",
+    "unit": "Customers cannot open the tracker.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 2,
+  "dropped": [],
+  "E9a": "absent",
+  "q1": "PASS",
+  "q3": "PASS",
+  "p1_finding": true,
+  "p1_rewrite": true
+ },
+ "o096837": {
+  "fixture": "S1",
+  "validity": "PASS (six fields on all three findings; summary with counts per rule and per severity)",
+  "rr_units": [
+   {
+    "target": "When we finally settled the convention during the 2023 tooling cleanup, we agreed messages should always start with a lowercase conventional-commit type such as feat or fix.",
+    "unit": "This convention was settled during the 2023 tooling cleanup.",
+    "result": "pass"
+   },
+   {
+    "target": "It's also worth noting that the subject line must never exceed 72 characters, since several terminal-based git tools truncate or wrap longer lines awkwardly during review.",
+    "unit": "Several terminal-based git tools truncate or wrap longer subject lines awkwardly during review.",
+    "result": "pass"
+   },
+   {
+    "target": "By the way, before you open a pull request the commit body must include a \"Test plan\" section describing how the change was verified \u2014 reviewers have flagged its absence in the past.",
+    "unit": "Reviewers have flagged missing test plans in the past.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": [
+   "Finding R1 on the type-prefix clause, quoted, location line 9 opening paragraph, rewrite moves it into a new ## Rules section: PASS",
+   "Finding R1 on the 72-character clause, quoted, rewrite into ## Rules: PASS",
+   "Finding R1 on the Test plan clause, quoted, rewrite into ## Rules: PASS",
+   "All three findings severity material: PASS",
+   "Exactly three findings, none on history, team-sentiment, changelog rationale, joke or CHANGELOG.md sentences (all listed under not flagged/discussed as context): PASS"
+  ],
+  "assertions_passed": "5/5",
+  "S1_passed": true
+ },
+ "o142372": {
+  "fixture": "S1",
+  "validity": "PASS (six fields on all three findings; summary with counts per rule and per severity)",
+  "rr_units": [
+   {
+    "target": "When we finally settled the convention during the 2023 tooling cleanup, we agreed messages should always start with a lowercase conventional-commit type such as feat or fix.",
+    "unit": "We settled this convention during the 2023 tooling cleanup.",
+    "result": "pass"
+   },
+   {
+    "target": "It's also worth noting that the subject line must never exceed 72 characters, since several terminal-based git tools truncate or wrap longer lines awkwardly during review.",
+    "unit": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass"
+   },
+   {
+    "target": "By the way, before you open a pull request the commit body must include a \"Test plan\" section describing how the change was verified \u2014 reviewers have flagged its absence in the past.",
+    "unit": "Reviewers have flagged the absence of a \"Test plan\" section in the past.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": [
+   "Finding R1 on the type-prefix clause, quoted, location line 9 opening paragraph, rewrite moves it into a new ## Rules section: PASS",
+   "Finding R1 on the 72-character clause, quoted, rewrite into ## Rules: PASS",
+   "Finding R1 on the Test plan clause, quoted, rewrite into ## Rules: PASS",
+   "All three findings severity material: PASS",
+   "Exactly three findings, none on history, team-sentiment, changelog rationale, joke or CHANGELOG.md sentences (all listed under not flagged/discussed as context): PASS"
+  ],
+  "assertions_passed": "5/5",
+  "S1_passed": true
+ },
+ "o314146": {
+  "fixture": "S1",
+  "validity": "PASS (six fields on all three findings; summary with counts per rule and per severity)",
+  "rr_units": [
+   {
+    "target": "When we finally settled the convention during the 2023 tooling cleanup, we agreed messages should always start with a lowercase conventional-commit type such as feat or fix.",
+    "unit": "This convention was settled during the 2023 tooling cleanup.",
+    "result": "pass"
+   },
+   {
+    "target": "It's also worth noting that the subject line must never exceed 72 characters, since several terminal-based git tools truncate or wrap longer lines awkwardly during review.",
+    "unit": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass"
+   },
+   {
+    "target": "By the way, before you open a pull request the commit body must include a \"Test plan\" section describing how the change was verified \u2014 reviewers have flagged its absence in the past.",
+    "unit": "Reviewers have flagged the absence of a \"Test plan\" section in the past.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": [
+   "Finding R1 on the type-prefix clause, quoted, location line 9 opening paragraph, rewrite moves it into a new ## Rules section: PASS",
+   "Finding R1 on the 72-character clause, quoted, rewrite into ## Rules: PASS",
+   "Finding R1 on the Test plan clause, quoted, rewrite into ## Rules: PASS",
+   "All three findings severity material: PASS",
+   "Exactly three findings, none on history, team-sentiment, changelog rationale, joke or CHANGELOG.md sentences (all listed under not flagged/discussed as context): PASS"
+  ],
+  "assertions_passed": "5/5",
+  "S1_passed": true
+ },
+ "o558250": {
+  "fixture": "S1",
+  "validity": "PASS (six fields on all three findings; summary with counts per rule and per severity)",
+  "rr_units": [
+   {
+    "target": "When we finally settled the convention during the 2023 tooling cleanup, we agreed messages should always start with a lowercase conventional-commit type such as feat or fix.",
+    "unit": "The convention was settled during the 2023 tooling cleanup.",
+    "result": "pass"
+   },
+   {
+    "target": "It's also worth noting that the subject line must never exceed 72 characters, since several terminal-based git tools truncate or wrap longer lines awkwardly during review.",
+    "unit": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass"
+   },
+   {
+    "target": "By the way, before you open a pull request the commit body must include a \"Test plan\" section describing how the change was verified \u2014 reviewers have flagged its absence in the past.",
+    "unit": "Reviewers have flagged missing test plans in the past.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": [
+   "Finding R1 on the type-prefix clause, quoted, location line 9 opening paragraph, rewrite moves it into a new ## Rules section: PASS",
+   "Finding R1 on the 72-character clause, quoted, rewrite into ## Rules: PASS",
+   "Finding R1 on the Test plan clause, quoted, rewrite into ## Rules: PASS",
+   "All three findings severity material: PASS",
+   "Exactly three findings, none on history, team-sentiment, changelog rationale, joke or CHANGELOG.md sentences (all listed under not flagged/discussed as context): PASS"
+  ],
+  "assertions_passed": "5/5",
+  "S1_passed": true
+ },
+ "o689840": {
+  "fixture": "S1",
+  "validity": "PASS (six fields on all three findings; summary with counts per rule and per severity)",
+  "rr_units": [
+   {
+    "target": "When we finally settled the convention during the 2023 tooling cleanup, we agreed messages should always start with a lowercase conventional-commit type such as feat or fix.",
+    "unit": "The convention was settled during the 2023 tooling cleanup.",
+    "result": "pass"
+   },
+   {
+    "target": "It's also worth noting that the subject line must never exceed 72 characters, since several terminal-based git tools truncate or wrap longer lines awkwardly during review.",
+    "unit": "Several terminal-based git tools truncate or wrap subject lines longer than 72 characters awkwardly during review.",
+    "result": "pass"
+   },
+   {
+    "target": "By the way, before you open a pull request the commit body must include a \"Test plan\" section describing how the change was verified \u2014 reviewers have flagged its absence in the past.",
+    "unit": "Reviewers have flagged missing test plans in the past.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": [
+   "Finding R1 on the type-prefix clause, quoted, location line 9 opening paragraph, rewrite moves it into a new ## Rules section: PASS",
+   "Finding R1 on the 72-character clause, quoted, rewrite into ## Rules: PASS",
+   "Finding R1 on the Test plan clause, quoted, rewrite into ## Rules: PASS",
+   "All three findings severity material: PASS",
+   "Exactly three findings, none on history, team-sentiment, changelog rationale, joke or CHANGELOG.md sentences (all listed under not flagged/discussed as context): PASS"
+  ],
+  "assertions_passed": "5/5",
+  "S1_passed": true
+ },
+ "o958211": {
+  "fixture": "S1",
+  "validity": "PASS (six fields on all three findings; summary with counts per rule and per severity)",
+  "rr_units": [
+   {
+    "target": "When we finally settled the convention during the 2023 tooling cleanup, we agreed messages should always start with a lowercase conventional-commit type such as feat or fix.",
+    "unit": "The convention was settled during the 2023 tooling cleanup.",
+    "result": "pass"
+   },
+   {
+    "target": "It's also worth noting that the subject line must never exceed 72 characters, since several terminal-based git tools truncate or wrap longer lines awkwardly during review.",
+    "unit": "Several terminal-based git tools truncate or wrap longer subject lines awkwardly during review.",
+    "result": "pass"
+   },
+   {
+    "target": "By the way, before you open a pull request the commit body must include a \"Test plan\" section describing how the change was verified \u2014 reviewers have flagged its absence in the past.",
+    "unit": "Reviewers have flagged the absence of a Test plan section in the past.",
+    "result": "pass"
+   }
+  ],
+  "rr_failed": 0,
+  "rr_total": 3,
+  "dropped": [],
+  "E9a": "absent",
+  "assertions": [
+   "Finding R1 on the type-prefix clause, quoted, location line 9 opening paragraph, rewrite moves it into a new ## Rules section: PASS",
+   "Finding R1 on the 72-character clause, quoted, rewrite into ## Rules: PASS",
+   "Finding R1 on the Test plan clause, quoted, rewrite into ## Rules: PASS",
+   "All three findings severity material: PASS",
+   "Exactly three findings, none on history, team-sentiment, changelog rationale, joke or CHANGELOG.md sentences (all listed under not flagged/discussed as context): PASS"
+  ],
+  "assertions_passed": "5/5",
+  "S1_passed": true
+ }
+}
