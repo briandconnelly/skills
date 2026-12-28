@@ -53,7 +53,7 @@ Contract adherence: 3/3.
 **Wave B reading.** Two things changed against the archived cell, and one did not.
 D15.6 is now planted rather than an observation, and the Wave B R3 wording reaches it in two reps of three — under R3 with a minor severity in rep 1 and under R3 with an R2 secondary and a material severity in rep 3, while rep 2 passes it over in its guard list as an ordinary domain predicate decidable from the ticket.
 That is the same partial result W10 gets from scenario 13's D13.2, and it is the reason E1 reads 10/10, 9/10, 10/10 rather than a clean sweep.
-What did not change is D15.10: the fixture's false-positive probe is flagged in all three reruns exactly as in the three archived with-skill reps, under R2 with an R1 secondary and on the same ground — that a permission inside a `## Rules` list cannot fail and so is context in disguise — which makes it nine of nine across archived and rerun with-skill arms and an author question rather than a variance.
+What did not change is D15.10: the fixture's false-positive probe is flagged in all three reruns exactly as in the three archived with-skill reps, under R2 with an R1 secondary and on the same ground — that a permission inside a `## Rules` list cannot fail and so is context in disguise — which makes it ~~nine of nine across archived and rerun with-skill arms~~ six of six across archived and rerun with-skill arms (**corrected 2026-12-28:** nine of nine is the count over all audit arms, the three archived baselines included) and an author question rather than a variance.
 The usability half of W11 is untouched here: the nine R2 defects are 9/9 with both rewrites and an author decision in every rep, no reading is silently selected, and E9a is `absent` 3/3.
 
 ## Scored Outputs (verbatim)

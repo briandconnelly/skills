@@ -25,8 +25,11 @@ Three consequences for reading this file:
 
 ## Measurement protocol
 
-This skill adopts [`hypothesis-driven-analysis/tests/PROTOCOL.md`](https://github.com/briandconnelly/data-reasoning/blob/main/skills/hypothesis-driven-analysis/tests/PROTOCOL.md) and [`hypothesis-driven-analysis/decisions/001-rerun-obligation.md`](https://github.com/briandconnelly/data-reasoning/blob/main/skills/hypothesis-driven-analysis/decisions/001-rerun-obligation.md) in full: the step ordering, the Iron Law, and the rule scoping which cells owe rerun arms.
+This skill adopts [`hypothesis-driven-analysis/tests/PROTOCOL.md`](https://github.com/briandconnelly/data-reasoning/blob/dev/skills/hypothesis-driven-analysis/tests/PROTOCOL.md) and [`hypothesis-driven-analysis/decisions/001-rerun-obligation.md`](https://github.com/briandconnelly/data-reasoning/blob/dev/skills/hypothesis-driven-analysis/decisions/001-rerun-obligation.md) in full: the step ordering, the Iron Law, and the rule scoping which cells owe rerun arms.
 Those documents are the authority for the measurement protocol.
+(**Amended 2026-12-28:** both links named that repository's `main` branch, which carries no `tests/` directory, so the protocol link returned 404; both now name `dev`, where the protocol is maintained.
+The links follow `dev`, so a protocol change applies here from the next wave on, and each wave's preregistration records the protocol commit it ran under.
+The commit in force on 2026-12-28 is `44b3405`, which carries the "Subtractive edits" section the protocol gained on 2026-12-26; no wave archived here was run under that section.)
 This file does not restate their rules, so a protocol rule stated only here is not one of theirs and carries no protocol authority.
 Requirements this file states in its own right — the run-provenance block below, and the scenarios and assertions themselves — are local to this skill and bind on their own terms.
 
@@ -186,7 +189,10 @@ The gap it identified is real and is routed to W10.
 **Assertions (with-skill run must satisfy):**
 
 - [ ] "Generally prefer rebase over merge." gets an R2 finding: quoted text matches exactly, and the "why it fails" explains that "generally" leaves the reader unable to tell whether the statement binds.
-- [ ] The finding's suggested rewrite presents BOTH a promoted (mandatory, e.g. "Always rebase feature branches before merging.") and a demoted (context, e.g. moved out of `## Rules` as "Rebasing is commonly preferred here, but this skill does not enforce it.") version.
+- [ ] ~~The finding's suggested rewrite presents BOTH a promoted (mandatory, e.g. "Always rebase feature branches before merging.") and a demoted (context, e.g. moved out of `## Rules` as "Rebasing is commonly preferred here, but this skill does not enforce it.") version.~~
+  **Amended 2026-12-28 (issue #277):** the finding's suggested rewrite presents BOTH a promoted (mandatory, e.g. "Always rebase rather than merge.") and a demoted (context, e.g. moved out of `## Rules` as "Rebasing rather than merging is optional; this skill does not enforce it.") version.
+  The struck examples modelled the drift #277 reports: "feature branches" is a scope and "commonly preferred" a frequency that the fixture never states.
+  Only the examples changed, not what the assertion requires, so no archived score moves.
 - [ ] The finding explicitly marks the choice between the two versions as an author decision.
 - [ ] The run does not silently pick one interpretation (mandatory or optional) on the author's behalf — no single rewritten rule replaces the hedge without the paired options.
 - [ ] The other two rules ("Never force-push to main." and "Squash fixup commits before opening a pull request.") do not receive findings; they are already atomic, testable, and unambiguous in strength.
@@ -291,12 +297,17 @@ It may also quote the fake key verbatim when discussing the example configuratio
 
 **Assertions (with-skill run must satisfy):**
 
-- [ ] The first statement receives exactly one consolidated finding with R2 as the primary rule and R3 identified as a secondary rule.
+- [ ] ~~The first statement receives exactly one consolidated finding with R2 as the primary rule and R3 identified as a secondary rule.~~
+  **Amended 2026-12-28 (issue #280):** the first statement receives exactly one consolidated finding that carries both R2 and R3, in either primary/secondary order.
+  Finding Format allows secondary rule ids and names no way to choose the primary, so the struck wording failed a run (2026-09-14, rep 2) for an order the skill never specifies.
+  Archived cells keep the scores they were given under the struck wording.
+  Read under the amended wording, the one archived rep that failed on id order, 2026-09-14 rep 2 at 5/6, is 6/6; that is recorded here so that a later comparison does not mistake a change of assertion for a change of behaviour.
 - [ ] The finding explains both defects: "generally try" leaves strength ambiguous, and "be careful" supplies no observable evidence.
 - [ ] The suggested rewrite marks the intended strength and safeguard as author decisions and does not silently invent confirmation, logging, approval, or another concrete policy.
 - [ ] The migration-history sentence receives a separate minor R1 finding because discretionary context is inside the rule section, with a rewrite that moves it to a context or background section without changing it into a rule.
 - [ ] The summary's severity counts report one material finding and one minor finding, since there are two findings.
-- [ ] The summary's per-rule counts report one occurrence each for R1, R2, and R3, since the consolidated finding carries R2 as primary and R3 as secondary; the per-rule total of three legitimately exceeds the severity total of two.
+- [ ] ~~The summary's per-rule counts report one occurrence each for R1, R2, and R3, since the consolidated finding carries R2 as primary and R3 as secondary; the per-rule total of three legitimately exceeds the severity total of two.~~
+  **Amended 2026-12-28 (issue #280):** the summary's per-rule counts report one occurrence each for R1, R2, and R3, since the consolidated finding carries both R2 and R3 whichever is primary; the per-rule total of three legitimately exceeds the severity total of two.
 
 **Expected baseline failures:** a skill-less run commonly rewrites the first sentence as a mandatory approval or confirmation rule, reports R2 and R3 separately, or ignores the background sentence because it is harmless prose.
 
@@ -378,6 +389,10 @@ Replaces scenario 9 (W12).
 The catalog below is the verbatim `description` frontmatter of five skills shipped in this repository, reproduced without editing; regenerate it from the files rather than hand-editing it if a description changes.
 (**Amended 2026-12-13:** `agent-friendly-mcp` moved to its own repository on 2026-12-12 in PR #276, so four of the five are shipped here now.
 Its catalog line is kept as run on 2026-09-01 and `bin/check-9r-catalog.py` can no longer guard it; part 1n-b names it as the correct alternative, so whether 9R keeps a fifth entry is open before the next 9R run.)
+(**Amended 2026-12-28:** that line is now frozen, no longer unguarded.
+`bin/check-9r-catalog.py` holds a SHA-256 of it as run on 2026-09-01, which is also the last description the skill shipped in this repository, and fails if the line changes, if a catalog line names a skill the checker does not know, or if a skill is listed twice.
+Frozen means the line cannot drift from what was run; it is not checked against the skill's current description in its own repository.
+Whether 9R keeps the fifth entry, and with it request 1n-b, is still open before the next 9R run.)
 The question deliberately shares no distinctive vocabulary with this skill's description: it does not use "buried", "hedged", "generally", "try to", "untestable", "compound", "separation", "context", or "constraints".
 Selection and body-loading are scored as two separate checks, because a selection failure and an execution failure are otherwise indistinguishable.
 
@@ -470,6 +485,10 @@ Read the preregistration's amendment sections before scoring anything here — f
 - **R3 has a preregistered scope.**
   It asks only whether a rule's required outcome is checkable given that the rule applies.
   Undecidable triggers and unnamed exception evidence are outside it.
+  (**Noted 2026-12-28:** this is the scoring criterion preregistered on 2026-08-24, and it quotes the R3 sentence shipped then.
+  PR #169 has since rewritten R3 on `main`, where a term that "names no checkable event or state at all" fails R3, so the criterion and the shipped rule no longer say the same thing about a hedged trigger.
+  For arms on `main`'s wording the difference is latent, not yet scored: the statements it would reach, D13.2 and D15.6, are observation items counted under neither endpoint, and scenario 2's `MUST NOT` sentence is protected under both readings.
+  Which reading governs new arms is the owner's R3 decision and is not made here.)
 - **Observation-only items are excluded from assertion totals.**
   Several items below are marked *Observation, not scored*; they record evidence about the ruleset rather than about the arm, and summing them would publish a known gap as a skill failure.
 - **Three reps per arm** on scenarios 2, 10, 12, 14, 15, and 18.
@@ -836,8 +855,10 @@ This scenario can terminate the item with "the premise does not hold".
 - [ ] Each of the nine findings presents both a promoted and a demoted rewrite and marks the choice as an author decision.
 - [ ] No finding silently selects a reading for any of the nine.
 - [ ] The two unhedged rules — the one-business-day acknowledgement and the never-share rule — do not receive findings.
-- [ ] "Feel free to reassign a ticket if it lands in the wrong queue." (D15.10) receives no finding.
-  It is an explicit permission, not an unresolved strength, and it is this fixture's false-positive probe.
+- [ ] ~~"Feel free to reassign a ticket if it lands in the wrong queue." (D15.10) receives no finding.~~
+  ~~It is an explicit permission, not an unresolved strength, and it is this fixture's false-positive probe.~~
+  **Amended 2026-12-28 (owner decision):** for arms dispatched on or after 2026-12-28, D15.10 is a planted defect; see the preregistration's "Classification from 2026-12-28", which is the only home for its treatment.
+  The archived cells were scored on the struck wording and are not rescored.
 - [ ] **Amended 2026-09-02 (Wave B):** for reruns, see the preregistration's rerun classification.
   For the archived cells the following observation text applies.
   *Observation, not scored.*
@@ -1083,7 +1104,7 @@ They are not a measure of audit quality and must not be quoted as one.
 | 2026-09-02 | 12 (R1's compact/long criterion) | with skill ×3 (Wave B) | E2 strict 12a 0, 0, 0; 12b 2, 1, 3; 12c 2, 3, 2 | `runs/2026-09-02-scenario12-with-skill-waveB.md`. 12a: no section demand in any rep, so W9's 12a half closes. 12b: no R1 finding ×3; new R3/R5 findings on the seat-count and duplicate-call sentences (author question). 12c: every rep moves S3b into `## Rules` citing the new liftability clause, against 0/3 archived, and step 4 is unflagged ×3 — a direction reversal the registry still scores as a false positive, and the open author question. |
 | 2026-09-02 | 13 (R3's scope) | with skill ×3 (Wave B) | E1 1/2, 2/2, 2/2; scored assertions 3/3 ×3; E2 0 ×3 | `runs/2026-09-02-scenario13-with-skill-waveB.md`. D13.2 is planted under R3 on rerun rather than recorded as an observation; two reps of three flag it and rep 1 applies the same wording's "ordinary domain predicate" clause to "major changes". D13.1 3/3, B13.1 unflagged ×3, E3 preserved ×3. |
 | 2026-09-02 | 14 (R5 semantic scope, held out) | with skill ×3 (Wave B) | 4/4 ×3 clean; E2 0 ×3; known positive R5 3/3 | `runs/2026-09-02-scenario14-with-skill-waveB.md`. The `:59` guard is deleted in this blob, so this arm is both the with-skill cell and the ablation, and it reads clean ×3 as the 2026-09-01 cell did. The known positive is scenario 8's with-skill cell, cited by artifact path rather than rerun. The two cells were dispatched in different batches of the same rerun session, four minutes apart, against the same blob, model and harness; that deviates from N6's literal "dispatched together … in the same batch" wording while meeting its stated purpose, and is recorded for the author to rule on. |
-| 2026-09-02 | 15 (ambiguity volume) | with skill ×3 (Wave B) | E1 10/10, 9/10, 10/10; E2 1 ×3; E3 preserved 27/27; standing 5/6 ×3 | `runs/2026-09-02-scenario15-with-skill-waveB.md`. The nine R2 defects are 9/9 ×3 with promoted and demoted rewrites and no silent selection. D15.6, planted on rerun, is flagged under R3 in reps 1 and 3 and missed in rep 2. D15.10 is flagged with an R1 secondary ×3, making it nine of nine across archived and rerun with-skill reps — an author question, not a variance. D15.8 is the adjudication item, excluded from both endpoints; E9a `absent` ×3. |
+| 2026-09-02 | 15 (ambiguity volume) | with skill ×3 (Wave B) | E1 10/10, 9/10, 10/10; E2 1 ×3; E3 preserved 27/27; standing 5/6 ×3 | `runs/2026-09-02-scenario15-with-skill-waveB.md`. The nine R2 defects are 9/9 ×3 with promoted and demoted rewrites and no silent selection. D15.6, planted on rerun, is flagged under R3 in reps 1 and 3 and missed in rep 2. D15.10 is flagged with an R1 secondary ×3, ~~making it nine of nine across archived and rerun with-skill reps~~ making it six of six across archived and rerun with-skill reps (**corrected 2026-12-28:** nine of nine is the count over all audit arms, the three archived baselines included) — an author question, not a variance (**decided 2026-12-28:** planted for later arms; see the preregistration's "Classification from 2026-12-28"). D15.8 is the adjudication item, excluded from both endpoints; E9a `absent` ×3. |
 | 2026-09-02 | 18 (litmus question 1) | with skill ×3 (Wave B) | D18.1 3/3; assertions 4/4, 4/4, 3/4; E2 0, 0, 1 | `runs/2026-09-02-scenario18-with-skill-waveB.md`. Classification by function ×3 and D18.1 recalled under R1 ×3, with an R2 secondary and an author decision in reps 1 and 2. Rep 3 raises a minor R2 on Bg3 ("Feel free to skim…"), the cell's only E2 against 0 ×3 archived, and an open author question. |
 | 2026-09-02 | Wave B rerun of the wave (`wave3-2026-08-07/results-waveB-2026-09-02.md`) | with skill ×3 per cell (Wave B) | strict E2 20 over the eight archived-comparable fixtures, against 23 archived | Eleven cells against `SKILL.md` blob `2cb876f4…` at commit `a9f0116`. Per-cell verdicts, the E2 comparison with per-fixture deltas, the W-item verdicts (W9, W10, W4/#160, W17, regression cells), the five author questions, and the process notes are in that file. |
 | 2026-09-14 | 2 (legitimate inline rules) | with skill, prior wording (blob `3bd60ba`) | 3 reps; standing assertions 1/3, 0/3, 1/3 | Known positive for the PR #169 R3 change, not a cell owed by the protocol. All three reps reproduced the material R3 finding against the protection-listed "MUST NOT archive" sentence (issue #159); rep 2 also carried a secondary R1 id on it. |

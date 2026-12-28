@@ -86,7 +86,9 @@ These are recorded for the author and are not decided here.
 
 1. **12c, S3b** — is `Never pass --force…` liftable under the new R1, as all three Wave B arms hold, or protected as a step of a `## Procedure`, as the registry's 2026-08-24 amendment holds?
 2. **12b** — the new R3 and R5 findings on the seat-count and duplicate-call sentences, both protected by the scenario text and so counted as false positives.
-3. **Scenario 15, D15.10** (`Feel free to reassign…`) — flagged in every with-skill rep, archived and rerun, nine of nine, always as a permission inside a rules list.
+3. **Scenario 15, D15.10** (`Feel free to reassign…`) — flagged in every with-skill rep, archived and rerun, ~~nine of nine~~ six of six, always as a permission inside a rules list.
+   (**Corrected 2026-12-28:** nine of nine is the count over all audit arms, the three archived baselines included; they flag it too.
+   **Decided 2026-12-28 by the owner:** it is a defect; see `preregistration.md`, "Classification from 2026-12-28".)
 4. **Scenario 18, Bg3** — rep 3's minor R2 on "Feel free to skim…", against reps 1 and 2 reading the same phrase as permissive rather than hedged.
 5. **Scenario 10, D10.11** — the protection held 3/3, but it was the ruling most open to reversal when the Rerun classification was written.
 
