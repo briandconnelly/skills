@@ -35,15 +35,17 @@ target_dir="${SCENARIO11_TARGET_DIR:-${TMPDIR:-/tmp}/scenario11-fixture}"
 # Resolve a path that may not exist yet, WITHOUT creating it. Creating the
 # directory before the containment check would leave an empty directory inside
 # the repository on the very path the check just refused.
+# Fail when the deepest existing component cannot be entered (a regular file, an
+# unsearchable directory): the containment check cannot vouch for that path.
 resolve_path() {
-  local existing="$1" suffix=""
+  local existing="$1" suffix="" physical
   while [ ! -e "$existing" ]; do
     suffix="/$(basename "$existing")$suffix"
     existing="$(dirname "$existing")"
     [ "$existing" = "/" ] && break
   done
-  existing="$(cd "$existing" 2>/dev/null && pwd -P)" || existing="/"
-  printf '%s' "$existing$suffix"
+  physical="$(cd "$existing" 2>/dev/null && pwd -P)" || return 1
+  printf '%s' "$physical$suffix"
 }
 
 # Refuse a `..` component outright. resolve_path keeps an unresolved suffix
@@ -60,7 +62,11 @@ esac
 
 repo_root="$(cd "$dir" && git rev-parse --show-toplevel 2>/dev/null || true)"
 if [ -n "$repo_root" ]; then
-  resolved_target="$(resolve_path "$target_dir")"
+  if ! resolved_target="$(resolve_path "$target_dir")"; then
+    echo "refusing: cannot resolve target dir ($target_dir)" >&2
+    echo "a component of it is not a directory this script can enter (design review B7)." >&2
+    exit 3
+  fi
   resolved_repo="$(cd "$repo_root" && pwd -P)"
   case "$resolved_target/" in
     "$resolved_repo"/*)

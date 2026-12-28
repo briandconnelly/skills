@@ -433,11 +433,12 @@ The scoring rules for part 1n are stated once, in the preregistration's "Part 1n
 
 ---
 
-# Wave 3 scenarios (preregistered 2026-08-07, not yet run)
+## Wave 3 scenarios (preregistered 2026-08-07)
 
 Scenarios 10–18 were authored under step 3 of the remediation sequence and are preregistered in [`wave3-2026-08-07/preregistration.md`](wave3-2026-08-07/preregistration.md), which holds the planted-defect lists, the correctly-placed statements, the per-scenario endpoints, and a reachable verdict row for each in which the corresponding skill wording turns out to need no change.
 
-No arm has been run against any of them.
+Their arms ran on 2026-09-01 and 2026-09-02, and the rows are in [Results](#results).
+The [status section](#status-of-the-wave-3-material-added-2026-12-13) says which `SKILL.md` wording those arms read.
 The assertion lists below are the scoring targets; the preregistration is the authority on what counts as a planted defect and what counts as a false positive.
 Where the two disagree, the preregistration wins, because it was written before any output existed.
 
