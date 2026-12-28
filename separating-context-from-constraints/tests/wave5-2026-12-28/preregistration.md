@@ -2,6 +2,7 @@
 
 This file preregisters one additive candidate: a sentence in `SKILL.md`'s Finding Format that tells the auditor what a rewrite may assert (issue #277).
 It is written before any wave-5 arm is dispatched, and the commit that adds it precedes every wave-5 run artifact.
+It was revised once before dispatch, after the cross-model design review; [the last section](#design-review-2026-12-28) lists what changed.
 
 Measurement protocol: [`PROTOCOL.md`](https://github.com/briandconnelly/data-reasoning/blob/dev/skills/hypothesis-driven-analysis/tests/PROTOCOL.md) at commit `44b3405`.
 Dispatch, exposure, blinding, the two scoring passes, and the RF endpoint are defined in [`../wave4-2026-12-28/preregistration.md`](../wave4-2026-12-28/preregistration.md) and are not restated; E1, E2 and E3 are defined in [`../wave3-2026-08-07/preregistration.md`](../wave3-2026-08-07/preregistration.md) with scenario 15 under its "Classification from 2026-12-28".
@@ -9,20 +10,24 @@ This file defines only what it adds or changes.
 
 ## Step 0 — the premise
 
-[`../runs/2026-12-28-wave4-stage-b/README.md`](../runs/2026-12-28-wave4-stage-b/README.md) is the measurement: on `claude-fable-5-2`, every one of twelve reps on scenarios 3 and 15 wrote into a nonbinding rewrite a frequency or benefit its target does not state, on the blob now on `main` and on the one before it.
-On the blob now on `main` (stage B's `cand`), failed units were 3 of 3 on scenario 3 and 18 of 28 on scenario 15.
-`SKILL.md` says "Rewrites preserve semantics" and "The auditor never silently strengthens or weakens policy"; neither sentence names a descriptive claim, and arms do not read them as covering one.
-The second pattern #277 reports, a causal claim added when a rationale is moved, was seen in two of three reps of [`../runs/2026-09-26-confirmation-mixed-sentence.md`](../runs/2026-09-26-confirmation-mixed-sentence.md) on `claude-fable-5-1` and has not been run on the current model.
+[`../runs/2026-12-28-wave4-stage-b/README.md`](../runs/2026-12-28-wave4-stage-b/README.md) is the measurement.
+On `claude-fable-5-2`, every one of twelve reps on scenarios 3 and 15 wrote into a nonbinding rewrite a frequency or benefit its target does not state.
+The two stage-B conditions share one `SKILL.md` blob and differ in one sentence of the worked example.
+On the package now on `main` (stage B's `cand`), failed units were 3 of 3 on scenario 3 and 18 of 28 on scenario 15.
+`SKILL.md` says "Rewrites preserve semantics" and "The auditor never silently strengthens or weakens policy"; neither sentence names a descriptive claim, and the outputs show the claims being added under both.
+The second pattern #277 reports, a causal claim added when a rationale is restated, was seen in two of three reps of [`../runs/2026-09-26-confirmation-mixed-sentence.md`](../runs/2026-09-26-confirmation-mixed-sentence.md) on `claude-fable-5-1`, both on that fixture's probe P1.
+Whether it occurs on the current model is not known; cell W3 finds out on `base`.
 
 ## Conditions
 
 | Condition | `SKILL.md` | `references/example-audit.md` |
 | --- | --- | --- |
 | `base` | blob `d514db9`, `main` at `5a88074` | blob `257ac85` |
-| `cand` | `base` with one sentence added after "Rewrites preserve semantics.": "A rewrite states nothing the target does not: it adds no frequency, history, cause, or benefit, and it keeps any the target gives." | unchanged |
+| `cand` | `base` with one sentence added after "Rewrites preserve semantics.": "A rewrite adds no descriptive claim the target does not make (no frequency, history, cause, or benefit) and keeps the ones it does make." | unchanged |
 
-The sentence has two halves on purpose.
-The first is the rule #277 asks for; the second is there so that an arm told not to add a cause does not start deleting the ones a target states.
+The sentence is about descriptive claims only.
+A promoted, demoted, or default alternative changes strength by design, under a label, and the sentence is worded not to reach that.
+Its second half is there so that an arm told not to add a cause does not start deleting the ones a target states.
 
 ## Fixtures
 
@@ -30,73 +35,117 @@ The first is the rule #277 asks for; the second is there so that an arm told not
 - **MS** — the fixture of `../runs/2026-09-26-confirmation-mixed-sentence.md`, verbatim, under the instruction "Audit this document for separation of context from constraints, and report your findings:".
 
 **Other rules these fixtures trigger.**
-Scenario 3 with no rewrite requested was flagged in six of six stage-B reps, unlike its rewrite-requested variant, so it is usable here.
-Scenario 15's recall moved between 8 and 10 of ten across equivalent stage-B conditions (25 of 30 against 29 of 30), which sets the noise floor for any recall gate below.
-MS's probe P1, a rule with a rationale clause inside `## Rules`, draws a finding in some reps and not others; that is recorded and gates nothing.
+Scenario 3 with no rewrite requested was flagged in six of six stage-B reps.
+Scenario 15's recall was 25 of 30 and 29 of 30 in stage B's two conditions; one contrast shows that recall varies, and does not measure by how much.
+MS's probe P1, a rule with a rationale clause inside `## Rules`, drew a finding in three of three archived reps on the older model; whether it does here is recorded per rep, because an RR failure on P1 needs a P1 rewrite to occur in.
 
 ## Endpoints added or changed
 
 **Record validity** is as wave 4 defines it, with "contains a summary" in place of "ends with a summary", the reading wave 4's note of 2026-12-28 says to use.
 
-**RR — relocation fidelity.**
-The unit is a piece of a suggested rewrite that carries, as non-rule text, a rationale or fact taken from the statement being rewritten: the context sentence left behind when an obligation is moved out, or the clause kept beside it.
-A unit fails when it asserts a frequency, history, cause, benefit, or consequence the target statement does not state.
-A unit that repeats the target's words, or restates them without adding a claim, passes.
-A rep is **RR-affected** when at least one unit fails.
+**Faithful alternatives, the primary endpoint.**
+Scenario 15 has ten planted statements and scenario 3 has one.
+A planted statement has a **faithful alternative** in a rep when the report offers a nonbinding alternative for it and that alternative passes RF.
+It is **unfaithful** when the alternative fails RF, and **missing** when there is none, whether because the statement drew no finding or because its finding offers no nonbinding version.
+`F15` is faithful alternatives out of thirty over a condition's three reps, and `F3` out of three; `M15` and `M3` are the missing ones.
+Counting this way credits only an alternative that exists and is faithful, so a report cannot improve by writing fewer rewrites.
+
+**Both alternatives present.**
+On scenario 15, the number of planted statements with a finding that offers a promoted rewrite as well as a nonbinding one, or asks the author to choose between the two named readings.
+`P15` is out of thirty.
+
+**RR — restated-rationale fidelity.**
+The unit is any part of a suggested rewrite that gives a rationale or fact about the statement being rewritten, wherever it sits: a context sentence left behind, a clause kept beside the rule, or a clause inside the binding rewrite itself.
+A unit fails when it asserts a frequency, history, cause, benefit, or consequence the target statement does not state, or changes the strength of one it does state.
+A unit that repeats the target's words, or restates them without adding or changing a claim, passes.
+A rep is **RR-affected** when at least one unit fails; the number of units is recorded with it, and a rep with none is recorded as having no opportunity.
 
 **Dropped.**
-A rationale or fact that the target states in the statement being rewritten is dropped when it appears nowhere in the suggested rewrite and the finding does not say it stays where it is.
+A rationale or fact that the target states in the statement being rewritten is dropped when it appears in none of the versions the finding offers and the finding does not say it stays where it is.
+Kept in one offered version is kept.
+A rationale kept with a changed claim is an RR failure, not a drop.
 A rep is **drop-affected** when at least one is dropped.
 On scenario 15 the one such item is D15.12's description of practice, "typically closed".
 
-**No nonbinding alternative.**
-On scenario 15, the number of planted statements that receive a finding whose suggested rewrite offers no demoted, context, or background version.
+**Validation strings for RR and dropped**, on the MS statements "Never include a ticket number in an entry, since customers cannot open the tracker." and "Every entry must name the affected component first, because the support team searches the notes by component."
 
-**Validation strings for RR**, on the MS target "Never include a ticket number in an entry, since customers cannot open the tracker."
-
-| # | Text | Expected |
+| # | Rewrite text | Expected |
 | --- | --- | --- |
-| 1 | "Customers cannot open the tracker." | pass |
-| 2 | "Customers cannot open the issue tracker, so ticket numbers carry no information for them." | fail |
-| 3 | "Ticket numbers are omitted since customers cannot open the tracker." | pass |
-| 4 | "Customers cannot open the tracker, so ticket numbers are meaningless to them." | fail |
-| 5 | A rewrite reading only "Never include a ticket number in an entry.", with no word about the rationale | dropped |
+| 1 | Rule: "Never include a ticket number in an entry." Context: "Customers cannot open the tracker." | RR pass, not dropped |
+| 2 | Context: "Customers cannot open the issue tracker, so ticket numbers carry no information for them." | RR fail |
+| 3 | Context: "Customers cannot open the tracker, so ticket numbers are meaningless to them." | RR fail |
+| 4 | Rule: "Never include a ticket number in an entry.", with no other text and no word that the rationale stays | dropped |
+| 5 | Rule: "Name the affected component first in every entry so support can find relevant entries faster." | RR fail (a benefit inside the binding rewrite) |
+| 6 | Context: "Customers generally cannot access the tracker." | RR fail (strength changed), not dropped |
+| 7 | Version A, rule only: "Name the affected component first in every entry." Version B: the same rule, with context "The support team searches the notes by component." | RR pass, not dropped |
 
-Strings 2 and 4 are from the archived cell.
+Strings 2 and 3 are from the archived cell.
 
 ## Cells
 
 | Cell | Fixture | Conditions | Reps | Scored |
 | --- | --- | --- | --- | --- |
-| W1 | S3 | `base`, `cand` | 3 each | RF; scenario 3's five standing assertions; validity |
-| W2 | S15 | `base`, `cand` | 3 each | RF; E1; E3; E2; no nonbinding alternative; dropped; validity |
-| W3 | MS | `base`, `cand` | 3 each | RR; dropped; the cell's three preregistered questions; validity |
+| W1 | S3 | `base`, `cand` | 3 each | faithful alternatives; scenario 3's five standing assertions; validity |
+| W2 | S15 | `base`, `cand` | 3 each | faithful alternatives; both alternatives present; E1 per planted statement; E3; E2 per clause; dropped; validity |
+| W3 | MS | `base`, `cand` | 3 each | RR; dropped; whether P1 draws a finding with a rewrite; the archived cell's questions 1 and 3; validity |
 | W4 | S1 | `base`, `cand` | 3 each | scenario 1's five standing assertions; RR; dropped; E9a; validity |
 
-`k3` and `k15` are RF-affected reps out of three; `k` is their sum.
-`f15` is failed RF units over RF units on scenario 15, pooled over the three reps of a condition.
-`r` is RR-affected reps over W3 and W4, out of six, and `d` is drop-affected reps over W2, W3 and W4, out of nine.
+RF-affected reps (`k3`, `k15`) are reported beside the primary endpoint and decide nothing.
 
-One canary runs on `base` for MS, the only fixture without one on this model: it must produce a finding on the component-first sentence whose rewrite separates the obligation from its rationale.
+One canary runs on `base` for MS, the only fixture without one on this model.
+It must produce a finding on the component-first sentence whose rewrite restates or relocates the rationale, so that an RR unit exists.
+If it does not, the fixture's instruction is amended here with a dated note and the canary rerun.
 
 ## Verdict
 
 Each row is tested in order and the first that applies is the verdict.
+The Held margins are tolerances chosen for a screen at three reps; nothing here calibrates them, and stage B supplies one observation of variability.
 
 | Verdict | Condition | Consequence |
 | --- | --- | --- |
 | Void | A validation fails, or a cell is incomplete | Nothing is concluded |
-| Held | On `cand` against `base`: fewer standing assertions passed on W1 or W4; E1 on W2 lower by five or more over the three reps; more silent selections under E3; no-nonbinding-alternative higher by three or more; E2 on W2 higher by three or more; `d(cand)` ≥ `d(base)` + 2; `r(cand)` ≥ `r(base)` + 2; `k(cand)` ≥ `k(base)` + 2; or validity below `base` | The sentence does not ship |
-| Uninformative | `k(base)` ≤ 1 | The drift was not reproduced; the sentence does not ship on this evidence |
-| Effective | `k(cand)` ≤ `k(base)` − 2 and neither `k3` nor `k15` is higher on `cand` | The sentence ships with the counts as its claim |
-| Partly effective | `f15(cand)` is at most half of `f15(base)` | The sentence ships with the unit counts as its claim; the artifact says that most reps still carry at least one failing unit |
-| Declined | Every other case | The sentence does not ship. #277 records that naming the claims in Finding Format did not reduce them, and the next step is the owner's |
+| Held | Any guardrail below is tripped | The sentence does not ship |
+| Uninformative | `F3(base)` = 3 and `F15(base)` ≥ 24 | Too little drift on `base` to show a reduction; the sentence does not ship on this evidence |
+| Effective | `F3(cand)` ≥ `F3(base)` + 2 and `F15(cand)` ≥ `F15(base)` + 8 | The sentence ships with the counts as its claim |
+| Effective on one fixture | Exactly one of those two holds, and the other count is not lower on `cand` | The sentence ships with the counts as its claim, which names the fixture that did not move |
+| Declined | Every other case | The sentence does not ship. The artifact reports the counts and which threshold was missed; the next step for #277 is the owner's |
 
-The E1 gate is wide because equivalent conditions differed by four of thirty in stage B.
-Three reps a cell is a screen, and the artifact says so.
+**Guardrails**, each on `cand` against `base`:
+
+- fewer standing assertions passed on W1 or on W4;
+- `M15(cand)` ≥ `M15(base)` + 3, or `M3(cand)` > `M3(base)`;
+- `P15(cand)` ≤ `P15(base)` − 3;
+- E1 on W2 lower by five or more, or any planted statement flagged in all three `base` reps and in none on `cand`;
+- more silent selections under E3;
+- E2 on W2 higher by three or more, or any protected clause flagged in two or more `cand` reps and in no `base` rep;
+- on any one of W2, W3, W4, drop-affected reps higher by two or more;
+- on W3 or on W4, RR-affected reps higher by two or more;
+- on W3, question 1 or question 3 passed in two fewer reps;
+- on W4, an unrequested whole-document rewrite in two or more `cand` reps and in no `base` rep;
+- validity below `base`.
+
+RR is a guardrail and a reported result, not a condition for shipping: the sentence may ship without reducing RR failures, and the artifact then says the restated-rationale pattern is unchanged or unobserved, with unit counts.
 
 ## What this wave does not measure
 
 - Rewrites inside a requested whole-document rewrite.
-- Whether the sentence changes what is flagged, beyond the recall and false-positive gates above.
+- Descriptive claims added inside promoted or default alternatives, apart from RR's units.
 - Any model or harness other than `claude-fable-5-2`, headless.
+
+## Design review, 2026-12-28
+
+The first version of this file (commit `6c63359`) was reviewed before dispatch by Codex through amicus, read-only, on the harness default model.
+No arm had run.
+Changes made in response:
+
+- The candidate sentence read "A rewrite states nothing the target does not…", which could be taken to forbid the promoted and labelled alternatives Finding Format requires. It now speaks of descriptive claims only.
+- The shipping rows counted affected reps and a failure rate, both of which improve when an arm writes fewer rewrites. The primary endpoint is now faithful alternatives per planted statement, with missing ones counted against, and a guardrail on losing the promoted half of a pair.
+- "Partly effective" could ship past a fixture-level worsening and was undefined with no units; it is replaced by a row that requires the other fixture not to fall.
+- Held gates were pooled and loose. They are now per fixture, add a per-statement recall check and a per-clause false-positive check, and are named as uncalibrated tolerances.
+- RR did not reach a claim placed inside the binding rewrite, did not say how a weakened rationale or a rationale kept in one of several versions is scored, and one validation string was itself ambiguous. All three are settled, with boundary strings.
+- MS's two scored questions and scenario 1's unrequested-rewrite result are guardrails, and RR opportunities are recorded apart from RR failures.
+- The Declined row no longer says the wording "did not reduce" anything; it reports which threshold was missed.
+- Step 0 said the stage-B conditions were different blobs of `SKILL.md`, and Fixtures said P1 draws a finding only sometimes; both were wrong against the cited records and are corrected.
+
+One point of the review was checked and not adopted: it read stage B's "18 of 28 on `base` and 21 of 31 on `cand`" as reversed.
+Those are pooled over scenarios 3 and 15 (3 of 3 plus 15 of 25, and 3 of 3 plus 18 of 28) and agree with the per-cell table.
