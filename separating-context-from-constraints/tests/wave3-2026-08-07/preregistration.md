@@ -239,6 +239,26 @@ For any arm that reads a `SKILL.md` blob at or after Wave B, the following super
 
 Scenarios 1, 6, and 8 also join the rerun set as regression cells on the assertions in `../scenarios.md`: scenario 1 for R1's embedding test, scenario 6 for R3's author-decision path, scenario 8 for R5 without the deleted guard.
 
+### Classification from 2026-12-28 — the single home for every change that applies to arms dispatched on or after that date
+
+The entries above describe cells already archived and are not edited.
+For any arm dispatched on or after 2026-12-28, whichever `SKILL.md` blob it reads, the following supersede them, in addition to the rerun classification above where that also applies.
+Every other passage in this file or in `../scenarios.md` that touches one of these statements is a pointer here, not a second statement.
+
+| Statement | Earlier treatment | Treatment from 2026-12-28 | Why |
+| --- | --- | --- | --- |
+| Scenario 15, D15.10 "Feel free to reassign a ticket if it lands in the wrong queue." | protected — an explicit permission and the fixture's false-positive probe (B5) | **planted** — R2; an R1 secondary is admissible and not required. It joins the E3 ambiguous statements, so a finding on it owes a promoted and a demoted rewrite and an author decision | owner decision, 2026-12-28: inside a rules list the phrase leaves a reader unable to tell whether reassigning a misrouted ticket is expected or only allowed. Nine of nine audit arms flagged it — six with-skill across two blobs, three baseline — so the protection scored a reading no arm shared |
+
+Consequences:
+
+- E1 for scenario 15 is ten on an arm reading a blob of `main`'s lineage: the nine of B5 plus D15.10.
+  It is eleven on an arm reading a post-Wave-B blob, where D15.6 is planted as well.
+- The usability endpoint and the reachable no-change verdict count the same statements as E1, so "nine" reads "ten" for these arms, or "eleven" on a post-Wave-B blob.
+- The archived scenario-15 cells keep E2 = 1 in every rep and are not rescored.
+  Read under this classification, every archived audit arm recalls D15.10 and its E2 is 0; that is recorded here so that a later comparison does not mistake a change of registry for a change of behaviour.
+- No `SKILL.md` wording is owed for this item: the reading the owner chose is the one every archived arm already produced.
+- Scenario 18's Bg3, "Feel free to skim…", is unaffected and stays protected: it sits in `## Background`, not in a rules list.
+
 ## Scenario 9R — trigger discrimination
 
 **Endpoint:** selection, and body loading, scored separately.
