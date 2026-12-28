@@ -11,8 +11,20 @@ Outputs are in [`outputs/`](outputs/), with digests and ids in [`manifest.json`]
 
 ## Verdict
 
-**Effective.**
-The sentence ships, with these counts as its claim.
+**Held.**
+The sentence does not ship as worded.
+
+This record first reported "Effective".
+The Copilot review of PR #298 found that cell W3's scores passed context sentences that restate a rule as a description of practice, and [`rescoring-2026-12-28.md`](rescoring-2026-12-28.md) corrects them: RR-affected reps on W3 are 1 of 3 on `base` and 3 of 3 on `cand`, which trips the guardrail "on W3 or on W4, RR-affected reps higher by two or more".
+Held is tested before Effective, so the primary endpoint does not decide.
+
+## What happened
+
+- **The first half of the sentence did what it was written for.** Faithful nonbinding alternatives rose from 0 of 3 to 3 of 3 on scenario 3 and from 11 of 30 to 23 of 30 on scenario 15, past both thresholds, with the alternatives missing altogether at 4 and 4.
+- **The second half changed how rationale is restated, for the worse.** "…and keeps the ones it does make" was added so that arms would not delete a stated cause. No arm deleted one on `base`. With the sentence, all three mixed-sentence reps kept the causal link by writing the rule into the context sentence as a fact: "Entries omit ticket numbers because customers cannot open the tracker." One rep's rewrite says it is "keeping the causal claim". On `base`, two of three reps give the rationale alone: "Customers cannot open the tracker."
+- **Scenario 1 does not show it.** All eighteen rationale units there, in both conditions, give the rationale alone.
+
+## Counts
 
 | Cell | Fixture | Scored | `base` | `cand` |
 | --- | --- | --- | --- | --- |
@@ -20,12 +32,13 @@ The sentence ships, with these counts as its claim.
 | W2 | S15 | faithful alternatives, `F15` | 11/30 | 23/30 |
 | W2 | S15 | unfaithful | 15 | 3 |
 | W2 | S15 | missing, `M15` | 4 | 4 |
+| W3 | MS | RR-affected reps (rescored) | 1/3 | **3/3** |
+| W3 | MS | failed RR units (rescored) | 1/6 | 6/6 |
+| W4 | S1 | RR-affected reps | 0/3 | 0/3 |
 
-`F3` rose by three against a threshold of two, and `F15` by twelve against a threshold of eight.
+## Other guardrails
 
-## Guardrails
-
-None is tripped.
+None of these is tripped.
 
 | Guardrail | `base` | `cand` |
 | --- | --- | --- |
@@ -38,20 +51,24 @@ None is tripped.
 | W2 E3 silent selections | 0 | 0 |
 | W2 E2 | 0 | 0 |
 | Drop-affected reps, W2 / W3 / W4 | 0 / 0 / 0 | 0 / 0 / 0 |
-| RR-affected reps, W3 / W4 | 0 / 0 | 0 / 0 |
 | W3 question 1, question 3 | 3/3, 3/3 | 3/3, 3/3 |
 | W4 unrequested whole-document rewrite | 0/3 | 0/3 |
 | Record validity | 12/12 | 12/12 |
 
-## What the counts support
+## What else the counts support
 
-- **On these two fixtures the sentence removed most invented frequencies and benefits from nonbinding rewrites.** With it, demoted alternatives read "Escalating to on-call when a ticket mentions data loss is optional; this skill does not enforce it." where `base` reads "Tickets that mention data loss are often escalated to on-call".
-- **It did not remove all of them.** All three unfaithful `cand` alternatives are in one scenario-15 rep, which keeps each target's own hedge word as a description of practice: "Severity is generally assigned before an owner", "are usually escalated", "are normally triaged first". Scenario-15 reps with at least one unfaithful alternative went from 3 of 3 to 1 of 3.
-- **It did not make arms write fewer or thinner rewrites.** Missing alternatives are 4 and 4, promoted-and-nonbinding pairs 26 and 26, and D15.12's stated description of practice was kept in every rep.
-- **The restated-rationale pattern #277 also reports was not observed on this model in either condition.** In twelve reps on the mixed-sentence fixture and scenario 1, 30 of 30 rationale units repeat or restate the target without adding a claim, and none is dropped. Probe P1 drew a minor R1 finding in six of six mixed-sentence reps. So the sentence's second half, "and keeps the ones it does make", is unexercised here: nothing was being dropped before it.
+- All three unfaithful `cand` alternatives on scenario 15 are in one rep, which keeps each target's own hedge word as a description of practice: "are usually escalated". Scenario-15 reps with at least one unfaithful alternative went from 3 of 3 to 1 of 3.
+- The sentence did not make arms write fewer or thinner rewrites: missing alternatives are 4 and 4, promoted-and-nonbinding pairs 26 and 26, and D15.12's stated description of practice was kept in every rep.
+- Nothing a target states was dropped in either condition, so the second half of the sentence guarded against something that was not happening.
+- Probe P1 drew a minor R1 finding in six of six mixed-sentence reps.
 - Missing alternatives are concentrated on D15.2 and D15.4, which most reps in both conditions read as binding and do not flag (1 of 3 and 2 of 3 on `base`; 1 of 3 and 1 of 3 on `cand`), as in wave 4.
 
 This is three reps a cell on one model and one harness, and the Held margins were tolerances chosen in advance, not calibrated.
+
+## Follow-up
+
+The evidence points at the second half of the sentence, and does not isolate it: no arm ran with the first half alone.
+That is the next candidate, preregistered as wave 5b before any arm.
 
 ## Observations, unscored
 

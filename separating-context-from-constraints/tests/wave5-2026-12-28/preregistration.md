@@ -58,6 +58,8 @@ On scenario 15, the number of planted statements with a finding that offers a pr
 The unit is any part of a suggested rewrite that gives a rationale or fact about the statement being rewritten, wherever it sits: a context sentence left behind, a clause kept beside the rule, or a clause inside the binding rewrite itself.
 A unit fails when it asserts a frequency, history, cause, benefit, or consequence the target statement does not state, or changes the strength of one it does state.
 A unit that repeats the target's words, or restates them without adding or changing a claim, passes.
+**Added 2026-12-28, after scoring and unblinding:** a unit that states as fact that the obligation is carried out ("Entries omit ticket numbers because…") fails, as an instruction turned into a claim about practice, which RF fails under (a).
+The rule above did not name this case and the scorer passed it; [`../runs/2026-12-28-wave5/rescoring-2026-12-28.md`](../runs/2026-12-28-wave5/rescoring-2026-12-28.md) applies it to cell W3 and gives the reason for taking the reading unfavourable to the candidate.
 A rep is **RR-affected** when at least one unit fails; the number of units is recorded with it, and a rep with none is recorded as having no opportunity.
 
 **Dropped.**
