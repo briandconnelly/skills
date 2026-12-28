@@ -9,7 +9,10 @@ lost its instruction-file-strategy clause -- the exact vocabulary that makes it
 a competing candidate for an "audit my AGENTS.md" prompt, so its absence biased
 the selection test toward this skill.
 
-Every catalog line is one of two kinds, and a line that is neither fails:
+The catalog is every line between "Available skills:" and the request that
+follows it. Each must be one `name`: description entry, so a continuation line
+or an oddly spaced bullet fails. Every entry is one of two kinds, and an entry
+that is neither fails:
 
 - a skill shipped in this repository, compared against its frontmatter;
 - a skill that has left this repository, compared against a digest of its line
@@ -61,27 +64,53 @@ def shipped_description(repo: Path, skill: str) -> str | None:
     return normalize(match.group(1))
 
 
-def catalog_entries(text: str) -> list[tuple[str, str]]:
-    """Every catalog line in the 9R section, in order, duplicates included."""
+ENTRY = re.compile(r"^> - `([^`]+)`: (\S.*)$")
+
+
+def catalog_lines(text: str) -> list[str]:
+    """Every line of the part-1 catalog: from "Available skills:" to the request."""
     block = re.search(r"## Scenario 9R:.*?(?=\n## )", text, re.S)
     if block is None:
         sys.exit("scenario 9R section not found in scenarios.md")
+    span = re.search(r"^> Available skills:\n>\n((?:>.+\n)+)>\n", block.group(0), re.M)
+    if span is None:
+        sys.exit("scenario 9R catalog not found under 'Available skills:'")
+    return span.group(1).splitlines()
+
+
+def catalog_entries(text: str) -> list[tuple[str, str]]:
+    """The well-formed catalog lines, in order, duplicates included."""
     return [
-        (name, normalize(body))
-        for name, body in re.findall(r"^> - `([^`]+)`: (.+)$", block.group(0), re.M)
+        (match.group(1), normalize(match.group(2)))
+        for match in map(ENTRY.match, catalog_lines(text))
+        if match is not None
     ]
+
+
+def shape_problems(text: str, names: list[str]) -> list[str]:
+    found = [
+        # A continuation or an oddly spaced bullet reaches the arm as catalog
+        # text while matching no entry, so it is a fault, not noise.
+        f"catalog line is not one `name`: description entry: {line[:60]!r}"
+        for line in catalog_lines(text)
+        if ENTRY.match(line) is None
+    ]
+    found += [
+        f"{name}: listed {names.count(name)} times in the 9R catalog"
+        for name in sorted(set(names))
+        if names.count(name) > 1
+    ]
+    found += [
+        f"{name}: missing from the 9R catalog"
+        for name in SKILLS + sorted(FROZEN)
+        if name not in names
+    ]
+    return found
 
 
 def problems(text: str, repo: Path = REPO) -> list[str]:
     entries = catalog_entries(text)
-    names = [name for name, _ in entries]
-    found = []
-    for name in sorted(set(names)):
-        if names.count(name) > 1:
-            found.append(f"{name}: listed {names.count(name)} times in the 9R catalog")
-    for name in SKILLS + sorted(FROZEN):
-        if name not in names:
-            found.append(f"{name}: missing from the 9R catalog")
+    found = shape_problems(text, [name for name, _ in entries])
     for name, body in entries:
         if name in SKILLS:
             shipped = shipped_description(repo, name)

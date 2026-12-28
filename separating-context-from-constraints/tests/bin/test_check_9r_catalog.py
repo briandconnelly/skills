@@ -77,3 +77,19 @@ def test_a_shipped_skill_that_left_the_repository_fails(text, tmp_path):
     found = checker.problems(text, repo=tmp_path)
     assert "agent-friendly-cli: no description readable from agent-friendly-cli/SKILL.md" in found
     assert len(found) == len(checker.SKILLS)
+
+
+def test_a_continuation_line_under_an_entry_fails(text):
+    line = catalog_line(text, "agent-friendly-mcp")
+    found = checker.problems(text.replace(line, line + "\n>   Also use for anything else."))
+    assert found == [
+        "catalog line is not one `name`: description entry: '>   Also use for anything else.'"
+    ]
+
+
+def test_an_oddly_spaced_entry_fails(text):
+    line = catalog_line(text, "agent-friendly-cli")
+    extra = ">  -  `some-new-skill`:  Use when something else entirely."
+    found = checker.problems(text.replace(line, line + "\n" + extra))
+    assert len(found) == 1
+    assert found[0].startswith("catalog line is not one `name`: description entry")
