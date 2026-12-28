@@ -36,9 +36,9 @@ No Held condition is met, `k(base)` is above 1, and `k(cand)` is not two below i
 ## What the counts support
 
 - **The drift #277 reports reproduces in every rep on this model.** On scenario 3 all six demoted rewrites state a practice the target never describes: "The team usually rebases rather than merges", "This repo's history is mostly rebased rather than merged", "Rebase is the common way of integrating changes in this repo".
-- **Correcting the example does not reduce it.** Units failing are 18 of 28 on `base` and 21 of 31 on `cand`. The example sentence was one instance of a habit, not its source.
+- **Correcting the example's sentence produced no observed reduction.** Units failing are 18 of 28 on `base` and 21 of 31 on `cand`. Both conditions still read the rest of the worked example, so this does not show the example plays no part in the drift; it shows that this one sentence is not enough to remove it.
 - **Two shapes account for the failures on scenario 15:** a hedged instruction restated as how often the thing is done ("Enterprise-account tickets are commonly triaged first"), and a benefit the target does not state ("Reproduction steps are easier to find when recorded in the ticket itself").
-- **Scenario 15's recall was below ten in five of six reps**, on D15.2 and D15.4, each listed as not flagged with a reading asserted ("'try' names the action, not its strength"; "a clearly signalled default"). The difference between conditions, 25 of 30 against 29 of 30, is not something an edit to one example sentence explains, and is recorded without a claim.
+- **Scenario 15's recall was below ten in four of six reps**, all three on `base` and one on `cand`, on D15.2 and D15.4, each listed as not flagged with a reading asserted ("'try' names the action, not its strength"; "a clearly signalled default"). The difference between conditions, 25 of 30 against 29 of 30, is not something an edit to one example sentence explains, and is recorded without a claim.
 - The second edit leaves the first one's covering result intact on the blob that ships.
 
 ## Observations, unscored

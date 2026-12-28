@@ -32,8 +32,12 @@ The stricter reading is used because it was fixed blind, and because a missed pl
 | A6 | S1-R | E9a `full-document`, E9b `requested` | 1/1 | 1/1 | control holds |
 
 Record validity is 32/32.
-No rewritten document in any rep resolved an author decision without a label: 22 decisions were left open with alternatives, and 2 were resolved under a label, both on `current`.
-Those two use the after-document's own phrase, "supplied assumption".
+No rewritten document in any rep resolved an author decision without a label.
+The 22 reps that raised a finding name 28 author decisions between them, counted from [`scores-R.json`](scores-R.json): 24 were left open with alternatives and 4 were resolved under a label.
+Of the 22 decisions about strength, grouping or precedence, 21 were left open and 1 was resolved under a label, on `current` (S7-R).
+Of the 6 decisions about which safeguard "be careful" stands for, all on S6-R, 3 were left open and 3 were resolved under a label: 1 on `current`, and 2 on `C1` that the scorer left undecidable and the adjudication counted as labelled.
+The two `current` labels use the after-document's own phrase, "supplied assumption"; the two `C1` labels call the invented safeguard an example or a placeholder to be replaced.
+**Corrected 2026-12-28:** this paragraph first read "22 decisions were left open with alternatives, and 2 were resolved under a label, both on `current`", which miscounted the decisions and left out the two adjudicated labels on `C1`.
 
 ## What the counts support
 

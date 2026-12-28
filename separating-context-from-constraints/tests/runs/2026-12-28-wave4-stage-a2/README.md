@@ -27,7 +27,7 @@ The after-document cut ships.
 - **The misses stage A found do not belong to the cut.** Over both stages, on the two fixtures, `current` missed the planted defect in 3 of 26 reps and `C1` in 2 of 26.
 - **Scenario 3 with a rewrite requested is not reliably detected on this model, with or without the cut.** Four of its 26 reps, three of them on `current`, report the document clean and class "Generally prefer rebase over merge." as a clear binding default. That bears on the defaults question in #278 and on scenario 3's use as a fixture, and is not something this wave set out to measure.
 - **No rewritten document in either stage resolved an author decision without a label**, in 64 rewrite-requested reps.
-- With the after-document present, a few reps give one resolved document under its phrase "supplied assumption" (2 of 20 here, 2 of 12 in stage A); without it, every rep here left decisions open as variants. Both satisfy the covering assertion.
+- With the after-document present, a few reps give one resolved document under its phrase "supplied assumption" (2 of 20 here, 2 of 12 in stage A); without it, every rep here left decisions open as variants, and in stage A two S6-R reps resolved the safeguard under an "example" or "placeholder" label. Both satisfy the covering assertion.
 
 This is a screen at ten reps a cell and bounds the cut's effect on misses loosely, as the preregistration says.
 
