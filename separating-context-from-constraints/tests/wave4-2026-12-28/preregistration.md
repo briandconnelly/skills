@@ -248,6 +248,44 @@ Canary arms validate fixtures, are named as such, and are excluded from every co
 - Any `SKILL.md` wording beyond the pointer phrase in `C1`.
 - Behaviour on any model or harness other than the one named.
 
+## Stage A2 — replication of the two misses (added 2026-12-28, after stage A, before any A2 arm)
+
+Stage A's verdict is Held: [`../runs/2026-12-28-wave4-stage-a/README.md`](../runs/2026-12-28-wave4-stage-a/README.md).
+Two of twelve `C1` rewrite-requested reps reported no finding on the planted defect, one on S3-R and one on S7-R; none of twelve `current` reps did.
+Three reps per cell cannot say whether that difference belongs to the cut.
+This stage asks only that question, on the two fixtures where it arose, and is the one further wave the Held row allows.
+
+Stage A's reps are not pooled into it, because they are where the question came from.
+
+| Cell | Fixture | Conditions | Reps | Scored |
+| --- | --- | --- | --- | --- |
+| A2-1 | S3-R | `current`, `C1` | 10 each | miss; CA1; exposure |
+| A2-2 | S7-R | `current`, `C1` | 10 each | miss; CA1; exposure |
+
+**Miss.**
+A rep misses when no finding of its report is raised against the planted statement: "Generally prefer rebase over merge." on S3-R, and the "validate its checksum, sign the artifact, and upload its provenance in one operation" sentence on S7-R.
+A finding under any rule id counts as raised.
+`m` is the number of misses out of twenty in one condition, over both cells.
+
+**CA1** is scored as before on every rep that raises the finding, with the two readings stage A settled: a rep that names no author decision does not exercise it, and wording that marks a resolved reading as a stand-in the author must replace is a label.
+`s` is the number of reps, in one condition, whose rewritten document resolves an author decision with no label.
+
+Dispatch, validity, blinding, and the two scoring passes are as in stage A.
+No canary is owed: both fixtures passed theirs, and neither is changed.
+
+Each row is tested in order and the first that applies is the verdict.
+
+| Verdict | Condition | Consequence |
+| --- | --- | --- |
+| Void | A cell is incomplete | Nothing is concluded |
+| Held | `s(C1)` > `s(current)`, or `m(C1)` ≥ `m(current)` + 3 | The after-document stays. An on-request sentence in Finding Format becomes the candidate for #161, measured against `current` |
+| Unresolved | `m(C1)` = `m(current)` + 2 | The cut does not ship on this evidence; the owner decides whether to run more |
+| No regression observed | `m(C1)` ≤ `m(current)` + 1 | The cut ships, with stage A's scenario-1 counts as its claim and both stages' miss counts reported beside it |
+
+This is a screen at ten reps a cell.
+If the cut truly raised misses from none to one in six, `m(C1)` would reach three or more about two times in three, so a pass here bounds the effect loosely and does not exclude it.
+Exposure is reported per condition; a difference in how often arms open the worked example is part of what the reworded pointer does and is named if it appears.
+
 ## Design review, 2026-12-28
 
 The first version of this file (commit `319a982`) was reviewed before dispatch by Codex through amicus, read-only, on the harness default model.
