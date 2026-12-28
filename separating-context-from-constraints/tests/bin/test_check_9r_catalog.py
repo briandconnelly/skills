@@ -153,3 +153,10 @@ def test_a_skill_entry_in_another_quote_block_stops_the_check(text):
     extra = "> - `some-new-skill`: Use when something else entirely.\n>\n"
     with pytest.raises(SystemExit, match="skill entry outside its catalog"):
         checker.problems(text.replace(request, extra + request))
+
+
+def test_a_copied_entry_in_another_quote_block_stops_the_check(text):
+    request = "> Our MCP server exposes about sixty tools"
+    copy = catalog_line(text, "agent-friendly-cli")
+    with pytest.raises(SystemExit, match="skill entry outside its catalog"):
+        checker.problems(text.replace(request, copy + "\n>\n" + request))

@@ -106,7 +106,11 @@ def catalog_lines(text: str) -> list[str]:
     catalog = [line for line in quoted[:last_break] if line != ">"]
     # A skill entry in any other quote block of the section -- part 2, or a
     # part-1n request -- is catalog text the lines above would never reach.
-    elsewhere = [line for line in lines if SKILL_ITEM.match(line) and line not in catalog]
+    # Compared by position, not text: a copy of a real entry is still outside.
+    inside = range(start, start + last_break)
+    elsewhere = [
+        line for at, line in enumerate(lines) if SKILL_ITEM.match(line) and at not in inside
+    ]
     if elsewhere:
         sys.exit(f"scenario 9R has a skill entry outside its catalog: {elsewhere[0][:60]!r}")
     return catalog
