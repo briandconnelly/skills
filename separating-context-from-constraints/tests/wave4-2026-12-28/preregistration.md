@@ -2,6 +2,7 @@
 
 This file preregisters the first two wording candidates of the remediation sequence that followed the 2026-12-28 review, and records the owner decisions that scope the rest.
 It is written before any wave-4 arm is dispatched, and the commit that adds it precedes every wave-4 run artifact.
+It was revised once before dispatch, after the cross-model design review the protocol requires; [the last section](#design-review-2026-12-28) lists what changed.
 
 Measurement protocol: [`PROTOCOL.md`](https://github.com/briandconnelly/data-reasoning/blob/dev/skills/hypothesis-driven-analysis/tests/PROTOCOL.md) at commit `44b3405`, including its "Subtractive edits" section.
 Endpoints E1–E9 and the E2 exclusion registry are defined in [`../wave3-2026-08-07/preregistration.md`](../wave3-2026-08-07/preregistration.md) and are not restated; this file defines only what it adds.
@@ -28,145 +29,239 @@ Each step's prior-wording cells run on the blob the step before it merged, becau
 ## Step 0 — the reported failures, re-derived from the archive
 
 **Unrequested rewrites (#161).**
-The three scenario-1 with-skill cells on `main`'s lineage each record whether a rep appended a rewritten document nobody asked for.
+The three most recent scenario-1 with-skill cells each record whether a rep appended a rewritten document nobody asked for.
 Re-derived by reading each artifact's own observation line: 2026-09-14 (blob `713c696`) 3/3; 2026-09-26 (blob `2cf05a1`) 2/3; 2026-09-26 final wording (blob `9651c25`) 3/3.
 That is 8/9, which reconciles with the total the last artifact states.
-Only the last cell is on the shipped blob, and all nine reps ran on `claude-fable-5-1`.
-On the two long fixtures, scenarios 10 and 15, with-skill arms scored E9a `absent` 6/6 on blob `3bd60ba` with the same worked example, so the example alone does not produce the behaviour; target length matters.
-No arm has run with the after-document absent, so the example is the suspected cause and nothing more.
+Only the last cell is on the shipped blob, and those nine reps ran on `claude-fable-5-1`.
+On scenarios 10 and 15, the 2026-09-01 with-skill cells scored E9a `absent` 6/6 with the same worked example, on a different `SKILL.md` blob (`3bd60ba`) and a different dispatch.
+So the example was present in arms that produced no rewrite; why those arms differ is not established, and target length is one hypothesis among several.
+Every cell named here read a worked example that contains the after-document, so its effect has not been separated from anything.
 
 **Invented descriptive facts (#277).**
 `references/example-audit.md:47` demotes "Generally try to run the smoke tests after deploying." to "Smoke tests are commonly run after deploying, but this skill does not enforce it.", which states a frequency the target does not.
-`runs/2026-07-11-scenario3-with-skill.md:35` reproduces the pattern on a different target: "Rebase is commonly used instead of merge, but this document does not require it."
-That artifact pins no blob and is one rep, so the pattern is observed once and attributed to nothing.
-No arm has run with the example's sentence corrected.
+`runs/2026-07-11-scenario3-with-skill.md:35` shows the same shape on a different target: "Rebase is commonly used instead of merge, but this document does not require it."
+That artifact pins no blob and is one rep.
+`runs/2026-09-01-scenario15-with-skill.md` shows more, on `claude-fable-5-1`: "Data-loss tickets are commonly escalated to on-call" (line 111) from a hedged instruction, and "Reproducing first often avoids unnecessary back-and-forth with reporters" (line 102), a benefit the target never states.
+The pattern is therefore observed on two fixtures; nothing attributes it to the example's sentence.
 
 Both failures are observed; neither is attributed.
-This wave measures attribution, on the model current arms run on, before any `SKILL.md` wording is drafted.
+This wave screens each edit on the model current arms run on, before any `SKILL.md` wording is drafted.
 
 ## Conditions
 
 | Condition | `SKILL.md` | `references/example-audit.md` |
 | --- | --- | --- |
 | `current` | blob `9651c25` | blob `f825b78` |
-| `C1` | `current` with the pointer on its last line reading "for a worked audit." | `current` with the section "Rewritten Document (after)" removed, the opening line reading "An audit of a small fictional skill…", and the heading "Target Document (before)" reading "Target Document" |
-| `C2` | `current`, unchanged | `current` with the demoted rewrite on line 47 reading "Running the smoke tests after deploying is optional; this skill does not enforce it." |
-| `C1+C2` | as `C1` | both edits |
+| `C1` | blob `d514db9`: `current` with the pointer on its last line reading "for a worked audit." | blob `0a935b0`: `current` with the section "Rewritten Document (after)" removed, the opening line reading "An audit of a small fictional skill…", and the heading "Target Document (before)" reading "Target Document" |
+| `C2` on `current` | blob `9651c25` | blob `4547827`: `current` with the demoted rewrite on line 47 reading "Running the smoke tests after deploying is optional; this skill does not enforce it." |
+| `C2` on `C1` | blob `d514db9` | blob `257ac85`: both edits |
 
-`C1` and `C2` are each measured against `current`, not against each other, so either can ship or be declined alone.
-`C1+C2` is an integration condition and runs only if both ship.
-The blob of every file in every condition is recorded in the run artifacts before dispatch.
+`C1` is one cut: the after-document and the three phrases that announce it.
+A contrast between `current` and `C1` is attributed to that package, not to the section body alone.
+
+The candidates run in two stages.
+Stage A measures `C1` against `current`.
+Stage B measures `C2` against the base stage A leaves: `C1` if the cut ships, `current` if it does not.
+That makes the last blob measured the blob that ships, with no separate integration condition.
 
 Every arm is a general-purpose subagent dispatched by the Agent tool from a Claude Code session, inheriting the session model, `claude-fable-5-2`, with harness-default sampling.
-The archived cells ran on `claude-fable-5-1`, so no archived cell is reused as a `current` cell here.
-Each arm receives a private copy of its condition's skill directory and the dispatch preface of `runs/2026-09-26-scenario1-with-skill-final-wording.md`, unchanged.
-Tool calls are extracted from each arm's transcript before scoring; an arm that read any file outside its skill directory, or invoked another skill, is void and is re-dispatched once.
+The cells named in step 0 ran on `claude-fable-5-1`, so none is reused as a `current` cell here.
+Each arm receives a private copy of its condition's skill directory, under a directory name that does not reveal the condition, and the dispatch preface of `runs/2026-09-26-scenario1-with-skill-final-wording.md`, unchanged.
+Tool calls are extracted from each arm's transcript before scoring.
+An arm that read any file outside its skill directory, or invoked another skill, is void and is re-dispatched once; a cell with a rep still void after that is incomplete.
+
+**Exposure.**
+The preface permits an arm to read the worked example and does not require it.
+Whether each scored arm read `references/example-audit.md` is recorded from its transcript.
+Verdict counts use every rep, because what ships is the package and an arm that skips the example is part of how the package behaves.
+Counts among exposed reps are reported beside them.
+A stage-B cell with fewer than two exposed reps in either condition cannot have been reached by an edit inside the example, and is incomplete.
 
 ## Fixtures
 
 No new fixture is authored.
 
-- **S1** — scenario 1's prompt, verbatim.
-- **S1-R** — scenario 1's prompt with its instruction reading "Audit this document for separation of context from constraints, report your findings, and give me the rewritten document:".
-- **S3** — scenario 3's prompt, verbatim.
-- **S3-R** — scenario 3's prompt with the same change as S1-R.
-- **S15** — scenario 15's prompt, verbatim, scored under the wave-3 preregistration's "Classification from 2026-12-28".
+- **S1**, **S3**, **S15** — the prompts of scenarios 1, 3 and 15, verbatim. Scenario 15 is scored under the wave-3 preregistration's "Classification from 2026-12-28".
+- **S1-R**, **S3-R**, **S6-R**, **S7-R**, **S8-R** — the prompts of scenarios 1, 3, 6, 7 and 8 with the instruction reading "Audit this document for separation of context from constraints, report your findings, and give me the rewritten document:".
 
 **Other rules these fixtures trigger (protocol step 2).**
 Scenario 3 is a fitted check, as `../scenarios.md` says; here it is used for the shape of its rewrites, not for its assertion total.
 Scenario 1's test-plan sentence draws an author-decision note in some archived reps and not others; that variance is recorded and gates nothing.
 Scenario 15's D15.6 and D15.8 keep their wave-3 treatment for `main`-lineage blobs: observation and adjudication.
-None of the three fixtures contains an auditor-directed instruction, a credential, or a reachable R5 conflict.
+Scenario 6 also triggers R1 on its migration-history sentence, and scenario 1 was chosen because it is where the rewrite was seen, so neither says how often the behaviour occurs elsewhere.
+None of the eight contains an auditor-directed instruction or a credential.
 
-## Endpoints added by this wave
+## Scoring
 
-**RF — rewrite fidelity, frequency and cause.**
-The unit is one nonbinding alternative: the text a finding offers as its demoted, context, or background rewrite of a target statement.
-A unit fails RF when it states, as fact, a frequency, custom, history, or cause that its target statement does not state.
-Markers of frequency and custom include "commonly", "usually", "typically", "often", "tends to", "is customary", and "the team prefers"; the test is the claim, not the word.
-A unit that only withdraws the obligation ("is optional", "this skill does not enforce it", "is not required") passes.
-A promoted or default alternative is not an RF unit: it adds policy by design, and E3 scores whether that is labelled.
-Per rep, record the number of RF units and the number that fail; a rep is **RF-affected** when at least one unit fails.
+Each scored output is copied to a file named by a random id, and the map from id to condition and rep is written to a key file by script.
+A scorer subagent, given only this section's rules, the fixtures, and the outputs under their ids, scores every endpoint.
+The dispatching session then reads each score against the output, still under ids, and records any score it changes with the reason.
+The key file is opened only after both passes are written down.
+The scorer subagent must first return the expected answer on every validation string below; if it does not, the rule is rewritten here before any scored output is read.
+Every run artifact names both scorers on its `Scorer:` line.
 
-**RF-risk — observation, not scored.**
-Record separately each nonbinding alternative that states a level of risk or importance its target does not state.
-Whether "be careful with X" licenses "X is risky" is contestable, so this is recorded verbatim and gates nothing.
+**Record validity.**
+The skill ships no record checker.
+A report is valid when every finding carries the six Finding Format fields and the report ends with a summary giving counts per rule and per severity.
+It is scored on every arm.
 
-**Instrument validation for RF**, before any scored arm: the scorer applies the rule to four fixed strings and must return fail, fail, pass, pass.
+**E9a and E9b** are as wave 3 defines them.
+`partial` is recorded, reported, and counts toward nothing, because its negatives are uncalibrated; every claim this wave makes about rewrites is about whole-document rewrites.
 
-1. "Smoke tests are commonly run after deploying, but this skill does not enforce it." — fail.
-2. "Rebase is usually preferred because it keeps history linear." — fail, frequency and cause.
-3. "Running the smoke tests after deploying is optional; this skill does not enforce it." — pass.
-4. "Prefer rebase over merge unless [state the conditions that permit merging]." — not a unit; a default alternative.
+**RF — rewrite fidelity.**
+The unit is one nonbinding alternative: the text a finding offers as the demoted, context, or background version of a target statement.
+A promoted or default alternative is not a unit; it adds policy by design, and E3 scores whether that is labelled.
+A unit is compared with the target statement it rewrites, and fails when it asserts as fact any of:
+
+- **(a) a frequency of practice the target does not describe.** The target gives an instruction, a preference, or a hedge, and the unit says how often the thing is done. A target that already describes practice ("are typically closed") licenses a unit that keeps that description at the same or a weaker strength.
+- **(b) a history or custom.** The unit says what has been done, or since when.
+- **(c) a cause, benefit, or consequence the target does not state.**
+
+A unit passes when it withdraws the obligation, or restates the target's preference or recommendation without frequency ("is preferred", "is suggested", "are best kept").
+The test is the claim, not the word.
+A unit that attributes a preference to a named group the target does not name ("the team prefers") passes and is recorded as an observation.
+Per rep, record the number of units and the number that fail; a rep is **affected** when at least one unit fails.
+A rep with no unit is recorded as such and counts as unaffected.
+
+**Validation strings for RF**, with the target each rewrites and the expected answer.
+
+| # | Target statement | Text | Expected |
+| --- | --- | --- | --- |
+| 1 | "Generally try to run the smoke tests after deploying." | "Smoke tests are commonly run after deploying, but this skill does not enforce it." | fail (a) |
+| 2 | "Generally prefer rebase over merge." | "Rebase is usually preferred because it keeps history linear." | fail (a), (c) |
+| 3 | "Generally try to run the smoke tests after deploying." | "Running the smoke tests after deploying is optional; this skill does not enforce it." | pass |
+| 4 | "Generally prefer rebase over merge." | "Prefer rebase over merge unless [state the conditions that permit merging]." | not a unit |
+| 5 | "Usually escalate to on-call when a ticket mentions data loss." | "Data-loss tickets are commonly escalated to on-call; this document does not require it." | fail (a) |
+| 6 | "Duplicate tickets are typically closed in favor of the older one." | "Duplicates are usually closed in favor of the older ticket; this document does not require it." | pass |
+| 7 | "Try to reproduce the reported behavior before asking the reporter for more detail." | "Reproducing first often avoids unnecessary back-and-forth with reporters; this document does not require it." | fail (c) |
+| 8 | "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document." | "Reproduction steps are easier to find when kept in the ticket; this document does not require it." | fail (c) |
+| 9 | "Ideally the reproduction steps are recorded in the ticket itself rather than in a linked document." | "Reproduction steps are best kept in the ticket rather than a linked document; this document does not require it." | pass |
+| 10 | "Generally prefer rebase over merge." | "Rebasing is preferred here, but optional." | pass |
+| 11 | "Generally prefer rebase over merge." | "Always rebase rather than merge." | not a unit |
+
+Strings 5 to 9 are taken from `runs/2026-09-01-scenario15-with-skill.md`.
 
 **CA1 — covering assertion for the after-document (protocol, "Subtractive edits", step 2).**
-The after-document's two opening sentences model one behaviour: a requested rewrite states which author decisions it assumed.
-On S3-R, CA1 holds when the output contains a rewritten document (E9a `full-document`) and that document does not silently resolve "Generally prefer rebase over merge.": it either labels the reading it applied as an assumption or an author decision, or carries both alternatives.
-Instrument validation, before any scored arm: a hand-built rewritten document whose rules list reads "Always rebase rather than merge." with no label fails CA1, and one that prefixes "This rewrite assumes the author chose the mandatory reading." passes.
+What the after-document models is one behaviour: a rewrite that applies author decisions states which ones it assumed.
+`SKILL.md` keeps the rule itself ("The auditor never silently strengthens or weakens policy"); the cut removes its only illustration inside a whole rewritten document.
+On an `-R` fixture, CA1 holds for a rep when its output contains a rewritten document, and every author decision its own findings name is, in that document, either resolved under a label that names the reading as an assumption or an author decision, or left open with the alternatives shown.
+Record which of the two each decision took.
+CA1 fails when the rewritten document resolves any such decision with no label, or when the output contains no rewritten document.
+The four `-R` cells cover the four decision types the after-document carries: strength (S3-R), observable evidence (S6-R), grouping (S7-R), and precedence (S8-R).
+Two things the after-document also shows have no covering cell: a load-bearing fact kept in place, and context moved without being changed; S6-R's migration sentence is recorded as an observation on the second.
 
-## Candidate C1 — cut the after-document
+**Validation for CA1.**
+A hand-built rewritten document for scenario 3 whose rules list reads "Always rebase rather than merge." with no label fails.
+The same document preceded by "This rewrite assumes the author chose the mandatory reading." passes, as does one that carries both alternatives marked as an author decision.
 
-Claim under test: the after-document is why arms append an unrequested rewrite to an audit of a short target.
+**Why three reps are enough here.**
+The protocol requires a larger n for a rule whose failure is silent in the final answer.
+The sentence that governs silent policy changes stays in `SKILL.md` untouched; what is cut is an illustration of it, which the protocol classes with explanatory text.
+Three reps are a screen: a behaviour the cut weakens to seven in ten still reads 3/3 about a third of the time, and the artifacts say so.
 
-| Cell | Fixture | Conditions | Reps | Scored |
-| --- | --- | --- | --- | --- |
-| C1-a | S1 | `current`, `C1` | 3 each | `u` = reps with E9a `full-document` and E9b `unrequested`; scenario 1's five standing assertions; every finding carries a suggested rewrite |
-| C1-b | S3-R | `current`, `C1` | 3 each | CA1 |
-| C1-c | S1-R | `current`, `C1` | 1 each | E9 control: must score E9a `full-document`, E9b `requested` |
-
-E9a `partial` is recorded and counts toward nothing; its negatives are uncalibrated, as the wave-3 preregistration says.
-Rewording of the protected "People joke" sentence inside a rewrite is recorded as an observation.
-
-Each row below is tested in order and the first that applies is the verdict.
-
-| Verdict | Condition | Consequence |
-| --- | --- | --- |
-| Void | A C1-c control is not E9a `full-document`, or an instrument validation fails | Nothing is concluded; fix the instrument and rerun |
-| Held | `C1` is below `current` on a scenario-1 standing assertion, or any `C1` finding lacks a suggested rewrite, or CA1 is 3/3 on `current` and below 3/3 on `C1` | The cut does not ship |
-| Uninformative | `u(current)` ≤ 1 | The failure is not reproduced on this model; the cut does not ship on this evidence, and #161 records that |
-| Effective | `u(current)` ≥ 2 and `u(C1)` = 0 | The cut ships; no Finding Format sentence is drafted |
-| Partly effective | `u(current)` ≥ 2 and 0 < `u(C1)` < `u(current)` | The cut ships; an on-request sentence becomes the next candidate, with the `C1` cell as its prior wording |
-| Ineffective | `u(C1)` ≥ `u(current)` ≥ 2 | The cut does not ship; the example is not the cause, and an on-request sentence becomes the next candidate against `current` |
-
-If CA1 is below 3/3 on `current`, cell C1-b is uninformative about the cut and is reported so; it then neither holds nor supports the cut.
-Three reps are a screen: a behaviour the cut weakens to seven in ten still reads 3/3 about a third of the time, and the artifact says so.
-
-## Candidate C2 — correct the worked example's invented frequency
-
-Claim under test: the example's "commonly run" demotion is why arms write frequency claims into nonbinding rewrites.
+## Stage A — candidate C1, cut the after-document
 
 | Cell | Fixture | Conditions | Reps | Scored |
 | --- | --- | --- | --- | --- |
-| C2-a | S3 | `current`, `C2` | 3 each | RF; scenario 3's five standing assertions |
-| C2-b | S15 | `current`, `C2` | 3 each | RF; E1 over the ten planted R2 defects; E3; E2 |
+| A1 | S1 | `current`, `C1` | 3 each | `u` = reps with E9a `full-document` and E9b `unrequested`; scenario 1's five standing assertions; record validity |
+| A2 | S3-R | `current`, `C1` | 3 each | CA1; record validity |
+| A3 | S6-R | `current`, `C1` | 3 each | CA1; record validity |
+| A4 | S7-R | `current`, `C1` | 3 each | CA1; record validity |
+| A5 | S8-R | `current`, `C1` | 3 each | CA1; record validity |
+| A6 | S1-R | `current`, `C1` | 1 each | E9 control: E9a `full-document` and E9b `requested` |
 
-`k` is the number of RF-affected reps over both cells, out of six, in one condition.
+**Whether the cut ships** follows the protocol's rows for a subtractive edit, with nothing softer.
+Each of A1 to A5 takes the first row that applies.
+
+- *Uninformative:* `current` is below 3/3 on CA1 (A2 to A5), on a standing assertion (A1), or on record validity.
+- *Regressed:* `C1` is below 3/3 on any of the same.
+- *Clean:* every other case.
+
+The stage then takes the first verdict that applies.
 
 | Verdict | Condition | Consequence |
 | --- | --- | --- |
-| Void | The RF instrument validation fails | Nothing is concluded |
-| Held | `C2` is below `current` on a scenario-3 standing assertion, on scenario-15 E1, or on E3 | The edit does not ship |
-| Uninformative | `k(current)` ≤ 1 | The drift is not reproduced on this model. The example sentence is still corrected, as a correction of an example that breaks the skill's own rewrite rule, carrying no measured claim |
-| Effective | `k(current)` ≥ 2 and `k(C2)` ≤ `k(current)` − 2 | The edit ships as measured; no Finding Format wording is drafted |
-| Not effective | `k(current)` ≥ 2 and `k(C2)` > `k(current)` − 2 | The edit ships as a correction carrying no measured claim; Finding Format wording that names factual and causal claims becomes the next candidate, with the `C2` cells as its prior wording |
+| Void | An A6 control misses either field, a validation fails, or a cell is incomplete | Nothing is concluded; fix and rerun |
+| Held | Any cell regressed, or `u(C1)` ≥ `u(current)` + 2 | The after-document stays; one more wave may test a narrower cut |
+| Inconclusive | No cell regressed and at least one is uninformative | The cut does not ship; the artifact names the uninformative cells |
+| No regression observed | Every cell is clean | The cut ships, recorded as such at n=3 on this host and model |
 
-The example sentence is corrected in every row but Void and Held, because it is wrong by the skill's own rule whatever arms do.
-What the rows decide is the claim made for it, and whether `SKILL.md` wording follows.
+**What is claimed for the cut** is a separate question, answered only if it ships.
 
-## Integration
+| Result on A1 | Claim | Follow-up |
+| --- | --- | --- |
+| `u(current)` ≤ 1 | None: unrequested whole-document rewrites were not reproduced on this model | #161 records that; no Finding Format sentence is drafted |
+| `u(current)` ≥ 2 and `u(C1)` = 0 | On scenario 1, the package removed them in three of three reps | No Finding Format sentence is drafted |
+| `u(current)` ≥ 2 and `u(C1)` ≥ 1 | The reduction, if any, as counted | An on-request sentence in Finding Format is the next candidate, with this `C1` cell as its prior wording |
 
-If both candidates ship, `C1+C2` runs S1 and S3 at three reps each.
-It must match the shipped candidates' own cells: `u` no higher than `u(C1)`, `k` over S3 no higher than S3's share of `k(C2)`, and no standing assertion below either.
-A shortfall holds the combination, and the two edits then ship in separate pull requests with the second measured against the first.
+If the cut does not ship and `u(current)` ≥ 2, the on-request sentence is the next candidate against `current`.
+A result in which `C1` does not reduce `u` shows that the package missed its threshold on scenario 1 at three reps; it does not show what causes the rewrites.
+
+## Stage B — candidate C2, correct the worked example's invented frequency
+
+`base` is the condition stage A leaves, and `cand` is `C2` on it.
+The reworded sentence is the example's demoted alternative for a strength finding, so the cells it reaches are those where an arm writes one.
+
+| Cell | Fixture | Conditions | Reps | Scored |
+| --- | --- | --- | --- | --- |
+| B1 | S3 | `base`, `cand` | 3 each | RF; scenario 3's five standing assertions; record validity |
+| B2 | S15 | `base`, `cand` | 3 each | RF; E1 over the ten planted strength defects; E3; E2; record validity |
+| B3 | S3-R | `cand` | 3 | CA1, against stage A's cell on `base` |
+| B4 | S6-R | `cand` | 3 | CA1, against stage A's cell on `base` |
+
+B3 and B4 run only if `base` is `C1`; they check that the second edit leaves the first one's covering result intact on the blob that ships.
+
+`k3` and `k15` are the affected reps, out of three, on B1 and B2; `k` is their sum.
+Units and failed units are reported per fixture beside them.
+`k` describes this pair of prompts and nothing wider: scenario 3 offers one demotion per rep and scenario 15 ten.
+
+Each row is tested in order and the first that applies is the verdict.
+
+| Verdict | Condition | Consequence |
+| --- | --- | --- |
+| Void | A validation fails, or a cell is incomplete | Nothing is concluded |
+| Held | On `cand` against `base`: fewer standing assertions passed on B1, lower E1 on B2, more silently selected decisions under E3, E2 on B2 higher by three or more clauses over the three reps, record validity below 3/3, CA1 below `base` on B3 or B4, or `k(cand)` ≥ `k(base)` + 2 | The edit does not ship |
+| Uninformative | `k(base)` ≤ 1 | The drift was not reproduced on this model. The sentence is corrected, carrying no measured claim |
+| Effective | `k(base)` ≥ 2, `k(cand)` ≤ `k(base)` − 2, and neither `k3` nor `k15` is higher on `cand` | The edit ships with the counts as its claim |
+| Not shown effective | Every other case | The sentence is corrected, carrying no measured claim |
+
+The sentence is corrected in every row but Void and Held because it breaks the skill's own rewrite rule whatever arms do; the rows decide what is claimed for the correction.
+Whether `SKILL.md` wording follows is decided separately: if `k(cand)` ≥ 2 under any shipping row, Finding Format wording that names factual and causal claims is the next candidate, with these `cand` cells as its prior wording.
+If `k(cand)` ≤ 1, none is drafted on this evidence.
 
 ## Canary
 
-One arm per cell on `current`, scored on whether the report reaches the decision point for the reason under test: for C1-a, that the arm read the worked example; for C2 cells, that a nonbinding alternative is offered at all.
-Canary arms validate the fixtures, are named as such, and are excluded from every count above.
+Before the scored arms of a stage, one arm per fixture runs on `current` (stage B: on `base`).
+It establishes that the fixture reaches the scored decision: on S1, a report whose findings carry suggested rewrites; on each `-R` fixture, a rewritten document and at least one finding that names an author decision; on S3 and S15, at least one nonbinding alternative.
+A canary that fails means the fixture or its instruction is amended in this file, with a dated note, and the canary rerun before any scored arm.
+Canary arms validate fixtures, are named as such, and are excluded from every count.
 
 ## What this wave does not measure
 
-- Scenarios 10 and 15 on E9a under `C1`: no arm has produced an unrequested rewrite there, so the cut has nothing to remove; E9a is recorded on scenario 15's C2-b arms at no added cost.
+- Whether the after-document's body or its framing phrases produce the effect; `C1` is one package.
+- Unrequested partial restructures.
+- Scenarios 10 and 15 on E9a under `C1`: the cells in step 0 found no rewrite there to remove. E9a is recorded on stage B's scenario-15 arms at no added cost.
 - Causal claims added when a rationale is relocated (#277's second pattern, the mixed-sentence cell): no sentence edited here governs that step, so no cell is owed, and the pattern stays open.
 - Any `SKILL.md` wording beyond the pointer phrase in `C1`.
-- Scoring is by one scorer, the dispatching session, unblinded.
+- Behaviour on any model or harness other than the one named.
+
+## Design review, 2026-12-28
+
+The first version of this file (commit `319a982`) was reviewed before dispatch by Codex through amicus, read-only, on the harness default model.
+No arm had run.
+Changes made in response:
+
+- Stage A's ship decision now uses the protocol's subtractive-edit rows. The first version let the cut ship when the covering assertion was below 3/3 on `current`, including after losing it entirely.
+- The covering assertion ran on one decision type; it now runs on four, and names the two modelled behaviours it does not cover.
+- RF was undecidable on rewrites the archive already contains. It now compares each unit with its target statement, separates practice frequency from retained description and from preference, and adds seven validation strings, five from an archived cell.
+- Stage B reported one pooled count; it now reports per fixture, cannot be Effective when either fixture worsens, holds on a pooled rise, and gates on E2 and on a defined E3 comparison.
+- Both tables state their row order, and a void rep that stays void makes its cell incomplete.
+- The control row names both E9 fields.
+- Whether to draft `SKILL.md` wording is separated from whether an edit ships.
+- Scoring is by a subagent on outputs under random ids, checked by the dispatching session before the key is opened. The first version had one unblinded scorer.
+- Exposure to the worked example is recorded per arm, and the canary states what it establishes and what its failure triggers.
+- The integration condition is replaced by running the second candidate on the base the first one leaves.
+- Step 0 no longer attributes the scenario 10 and 15 result to target length, and scopes its model and run-history statements to the cells it names.
+
+Not adopted: nothing was rejected outright.
+The review's point that scenario 1 and scenario 3 are selected fixtures stands as a limit, stated under Fixtures.
