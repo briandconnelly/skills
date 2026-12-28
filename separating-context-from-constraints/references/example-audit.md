@@ -1,8 +1,8 @@
 # Worked Example Audit
 
-A before/after audit of a small fictional skill, `deploy-helper`, using the finding format defined in `SKILL.md`.
+An audit of a small fictional skill, `deploy-helper`, using the finding format defined in `SKILL.md`.
 
-## Target Document (before)
+## Target Document
 
 ```markdown
 # deploy-helper
@@ -44,7 +44,7 @@ Why it fails: "Generally try to" hedges strength; a reader cannot tell whether s
 Severity: material.
 Suggested rewrite: this is an author decision between two non-hedged readings.
 Promoted (mandatory): "Run the smoke tests after every deploy."
-Demoted (context): remove it from `## Rules` and state it as background instead, e.g. "Smoke tests are commonly run after deploying, but this skill does not enforce it."
+Demoted (context): remove it from `## Rules` and state it as background instead, e.g. "Running the smoke tests after deploying is optional; this skill does not enforce it."
 
 **R1 Distinguishability**
 Location: line 16.
@@ -94,34 +94,3 @@ No finding here carries a secondary rule id, so the per-rule total of six equals
 This document buries one rule in narrative prose, keeps one historical statement in the rules section, states one rule with ambiguous strength, states one untestable rule, bundles three obligations into one compound rule, and leaves a realistic branch-selection conflict without stated precedence.
 The earlier migration-history background and the `DEPLOY_ENV` tool-semantics note are both correctly placed outside `## Rules` and require no changes.
 The R2–R5 findings require author decisions before a definitive rewrite can claim to preserve intended behavior.
-
-## Rewritten Document (after)
-
-This illustrative rewrite assumes that the author selected mandatory smoke tests, manual confirmation for production, one release-finalization phase containing three separately verified actions, and the hotfix exception over the main-branch default.
-These choices are supplied assumptions, not meanings inferred by the audit.
-
-```markdown
-# deploy-helper
-
-This skill deploys services to production using our internal release tooling.
-
-## Context
-
-We've used this workflow for every production push since the Q3 migration off Jenkins, deploying over four hundred releases without a major incident.
-The current release tooling was introduced during the 2024 delivery-platform migration.
-
-## Rules
-
-1. Deploy from main; for hotfixes, deploy from the hotfix branch, which takes precedence over the main-branch default for hotfix releases.
-2. Never deploy on Fridays.
-3. Run the smoke tests after every deploy.
-4. Require manual confirmation before any deploy to the `production` environment.
-5. After every release, complete this release-finalization phase:
-   - Tag the release.
-   - Update the changelog.
-   - Notify the team.
-
-## Notes
-
-The deploy script reads the target environment from the `DEPLOY_ENV` variable set by the CI runner.
-```

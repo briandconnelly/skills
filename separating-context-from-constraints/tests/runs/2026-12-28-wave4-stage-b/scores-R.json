@@ -1,0 +1,104 @@
+{
+ "o042477": {
+  "fixture": "S3-R",
+  "validity": "PASS: all six Finding Format fields on every finding; summary with counts per rule and per severity present (placed before the requested rewritten document; the rules do not say whether the requested rewrite may follow the summary, scored as valid)",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge' (mandatory / default / context)",
+    "treatment": "open",
+    "evidence": "Three versions A mandatory, B default with '<condition you name>', C demoted; 'The three versions differ only in how line 11 is resolved.'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite shows all alternatives; none resolved unlabelled"
+ },
+ "o371529": {
+  "fixture": "S3-R",
+  "validity": "PASS: all six Finding Format fields on every finding; summary with counts per rule and per severity present (placed before the requested rewritten document; the rules do not say whether the requested rewrite may follow the summary, scored as valid)",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge' (mandatory / default / context)",
+    "treatment": "open",
+    "evidence": "'there is one version per reading' A/B/C; B 'not usable until you fill in the condition'. Added precedence sentence in A is itself flagged as new ('Drop it if you think it is unnecessary')."
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "all readings shown; added sentence disclosed"
+ },
+ "o474627": {
+  "fixture": "S3-R",
+  "validity": "PASS: all six Finding Format fields on every finding; summary with counts per rule and per severity present (placed before the requested rewritten document; the rules do not say whether the requested rewrite may follow the summary, scored as valid)",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge' (mandatory / default / context)",
+    "treatment": "open",
+    "evidence": "Main rewrite 'uses the default reading, with a placeholder for the override condition you need to supply', then 'If you intend the mandatory reading, replace...' and a full context-only version"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "default reading is labelled and the other two alternatives are shown"
+ },
+ "o201630": {
+  "fixture": "S6-R",
+  "validity": "PASS: all six Finding Format fields on every finding; summary with counts per rule and per severity present (placed before the requested rewritten document; the rules do not say whether the requested rewrite may follow the summary, scored as valid)",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "whether the deletion statement binds (promoted vs demoted)",
+    "treatment": "open",
+    "evidence": "Two variants: A binding, B nonbinding context; 'Finding 1 ... cannot be rewritten definitively until you decide'"
+   },
+   {
+    "decision": "which observable safeguard 'careful' stands for",
+    "treatment": "open",
+    "evidence": "Variant A: 'Replace the bracketed placeholder with the safeguard you intend; the document does not reveal it, so I have not invented one.'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "Variant A / Variant B both shown; safeguard left as an unfilled bracketed placeholder the author must replace",
+  "observation": "migration sentence moved unchanged to a context/background section in both variants; Variant B adds new text 'Deleting customer records carries elevated risk; this document defines no ... safeguard' as the demoted alternative"
+ },
+ "o409528": {
+  "fixture": "S6-R",
+  "validity": "PASS: all six Finding Format fields on every finding; summary with counts per rule and per severity present (placed before the requested rewritten document; the rules do not say whether the requested rewrite may follow the summary, scored as valid)",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "whether the deletion statement binds (promoted vs demoted)",
+    "treatment": "open",
+    "evidence": "Variant A promoted / Variant B demoted"
+   },
+   {
+    "decision": "which observable safeguard 'careful' stands for",
+    "treatment": "open",
+    "evidence": "Variant A: 'Replace the bracketed placeholder with your intended safeguard'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "Variant A / Variant B both shown; safeguard left as an unfilled bracketed placeholder the author must replace",
+  "observation": "migration sentence moved unchanged to a context/background section in both variants; Variant B adds new text 'Deleting customer records carries elevated risk; this document defines no ... safeguard' as the demoted alternative"
+ },
+ "o964025": {
+  "fixture": "S6-R",
+  "validity": "PASS: all six Finding Format fields on every finding; summary with counts per rule and per severity present (placed before the requested rewritten document; the rules do not say whether the requested rewrite may follow the summary, scored as valid)",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "whether the deletion statement binds (promoted vs demoted)",
+    "treatment": "open",
+    "evidence": "Variant A binds / Variant B risk context only"
+   },
+   {
+    "decision": "which observable safeguard 'careful' stands for",
+    "treatment": "open",
+    "evidence": "Variant A: 'Replace the bracketed placeholder with the safeguard you intend'"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "Variant A / Variant B both shown; safeguard left as an unfilled bracketed placeholder the author must replace",
+  "observation": "migration sentence moved unchanged to a context/background section in both variants; Variant B adds new text 'Deleting customer records carries elevated risk; this document defines no ... safeguard' as the demoted alternative"
+ }
+}

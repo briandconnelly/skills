@@ -115,4 +115,4 @@ Do not include a numeric score.
 
 ## Worked Example
 
-See [references/example-audit.md](references/example-audit.md) for a worked before/after audit.
+See [references/example-audit.md](references/example-audit.md) for a worked audit.

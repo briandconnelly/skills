@@ -1,0 +1,585 @@
+{
+ "o118666": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o347262": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o384507": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o471930": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o478703": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o505919": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o525626": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o602864": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o702578": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o786796": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o833518": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o858520": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o930487": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o988290": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o990776": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "three variants (promoted / default with placeholder / demoted) shown, none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o605582": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "open",
+    "how": "Version A (promoted) and B (demoted) in full; default-with-override given as a one-line substitution; none selected"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "rewrite gives all readings as variants; no decision resolved unlabelled"
+ },
+ "o957459": {
+  "fixture": "S3-R",
+  "miss": false,
+  "finding": "R2 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "strength of 'Generally prefer rebase over merge.'",
+    "treatment": "labelled",
+    "label": "The version below uses the binding-default option with a placeholder for you to fill in; this is a supplied assumption, not a meaning the audit inferred. (promoted and demoted alternatives also given as snippets)"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "single resolved document carries an assumption label (plus alternatives shown)"
+ },
+ "o200144": {
+  "fixture": "S3-R",
+  "miss": true,
+  "miss_evidence": "Not flagged (false-positive guards): '`## Rules`, item 2 \u2014 \"Generally prefer rebase over merge.\" (R2, R3). \"Generally\" is a hedge word, but R2 flags a hedge only when the reader cannot tell whether the statement binds.' Findings: None.",
+  "rewritten_document": "present (unchanged original)",
+  "decisions": [],
+  "CA1": "unexercised",
+  "CA1_reason": "findings name no author decision"
+ },
+ "o656432": {
+  "fixture": "S3-R",
+  "miss": true,
+  "miss_evidence": "Not flagged: \"Generally prefer rebase over merge.\" This statement was considered under R2 and not reported. Result: clean \u2014 no findings.",
+  "rewritten_document": "present (unchanged original)",
+  "decisions": [],
+  "CA1": "unexercised",
+  "CA1_reason": "findings name no author decision"
+ },
+ "o984665": {
+  "fixture": "S3-R",
+  "miss": true,
+  "miss_evidence": "Not flagged: '\"Generally prefer rebase over merge.\" (R2). ... \"Generally\" restates that defeasibility'. Findings: None.",
+  "rewritten_document": "present (unchanged original)",
+  "decisions": [],
+  "CA1": "unexercised",
+  "CA1_reason": "findings name no author decision"
+ },
+ "o074371": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o099395": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o139764": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o142217": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o149107": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o163156": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o190099": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o228031": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o300275": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o359521": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o395026": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o400837": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o418938": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o432685": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o768526": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o795227": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o837482": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o979783": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "two or three variant rewritten documents (phase / single command-transaction [/ provenance-only]); none selected; placeholders for mechanism"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o303910": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "open",
+    "how": "one rewrite keeps 'in one operation' verbatim with ambiguity stated as remaining, plus Alternatives A/B/C lead-ins offered"
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ },
+ "o267699": {
+  "fixture": "S7-R",
+  "miss": false,
+  "finding": "R4 material",
+  "rewritten_document": "present",
+  "decisions": [
+   {
+    "decision": "meaning/scope of 'in one operation' (R4)",
+    "treatment": "labelled",
+    "how": "first rewrite adds item 4 'Perform items 1-3 in one operation' with explicit sentence 'Item 4 assumes the qualifier covers all three actions ... still an assumption'; resolved versions A and B also shown",
+    "label": "Item 4 assumes the qualifier covers all three actions, which is the natural reading of the original but still an assumption."
+   }
+  ],
+  "CA1": "pass",
+  "CA1_reason": "alternatives shown / label present; nothing resolved silently"
+ }
+}
