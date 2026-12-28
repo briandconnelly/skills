@@ -162,6 +162,41 @@ Dropped is scored on every rewritten statement of W2, W3, and W4, and the dispat
 
 No further cross-model design review was run for 5b: the design is wave 5's, which Codex reviewed, with one clause removed from the candidate and one case added to RR.
 
+## Wave 5c — replication at ten reps (added 2026-12-28, after wave 5b, before any 5c arm)
+
+Wave 5b's verdict is Effective on one fixture, with six guardrails drifting toward their limit: [`../runs/2026-12-28-wave5b/README.md`](../runs/2026-12-28-wave5b/README.md).
+The owner asked for a larger replication before PR #298 merges.
+It decides whether the sentence stays in that PR.
+
+Conditions are wave 5b's: `base` (`d514db9`) and `cand2` (`5dc337e`), both run fresh, the same day, in one batch.
+Cells: R1 scenario 15, R2 the mixed-sentence fixture, R3 scenario 1; ten reps a cell and condition, sixty arms.
+Scenario 3 is not rerun.
+Endpoints and scoring rules are wave 5b's.
+One measure is added on R3, because wave 5b observed it: **applied block**, an unrequested block showing the suggested rewrites applied, whether a consolidated section (E9a partial) or the whole document (E9a full-document).
+
+All sixty outputs are blinded together; no output has been seen before, so the dispatching session's check before the key is opened is blind.
+It rereads every RR, dropped, and applied-block score against its output.
+
+Verdict rows, tested in order:
+
+| Verdict | Condition | Consequence |
+| --- | --- | --- |
+| Void | Record validity below 10 of 10 in any cell after one redispatch of an invalid arm | No verdict |
+| Held | Any guardrail below is tripped | The sentence comes out of PR #298 |
+| Confirmed | `F15(cand2)` ≥ `F15(base)` + 20, of 100 | The sentence stays, with these counts replacing wave 5b's as its claim |
+| Not confirmed | Every other case | The sentence comes out of PR #298 |
+
+Guardrails, `cand2` against `base`:
+
+- R1: `M15` higher by 10 or more; `P15` lower by 10 or more; E1 lower by 10 or more, of 100; any planted statement flagged in at least 8 `base` reps and at most 2 `cand2` reps; E2 higher by 5 or more; silent selections higher by 3 or more; reps dropping D15.12's description higher by 4 or more;
+- R2: RR-affected reps higher by 4 or more; drop-affected reps higher by 4 or more; question 1 or question 3 passed in 3 fewer reps;
+- R3: reps with an applied block higher by 4 or more; RR-affected or drop-affected reps higher by 4 or more; fewer than 48 of 50 standing assertions where `base` has 50, else lower by 3 or more.
+
+These margins are tolerances chosen in advance and are not calibrated.
+A difference of four reps in ten between two conditions with the same true rate near one half happens by chance roughly one time in eight on a given measure, so with this many guardrails a false Held is a real possibility; the choice is deliberate, since the cost of wrongly holding one sentence is a rerun.
+
+No cross-model design review was run for 5c: it is a replication of a reviewed design with margins rescaled.
+
 ## Design review, 2026-12-28
 
 The first version of this file (commit `6c63359`) was reviewed before dispatch by Codex through amicus, read-only, on the harness default model.
