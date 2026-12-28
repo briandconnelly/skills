@@ -69,6 +69,8 @@ This is three reps a cell on one model and one harness, and the Held margins wer
 
 The evidence points at the second half of the sentence, and does not isolate it: no arm ran with the first half alone.
 That is the next candidate, preregistered as wave 5b before any arm.
+Wave 5b ran it: [`../2026-12-28-wave5b/README.md`](../2026-12-28-wave5b/README.md).
+It does not confirm that the second half was the cause.
 
 ## Observations, unscored
 
