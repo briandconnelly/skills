@@ -30,7 +30,7 @@ Because `k(cand)` ≥ 2, Finding Format wording that names factual and causal cl
 | B4 | S6-R | CA1 | 3/3 (stage A) | 3/3 |
 | both | | `k` | 6 | 6 |
 
-Record validity is 18/18.
+Record validity is 18/18, on the reading that a report must contain a summary with both counts; the six rewrite-requested reports put the rewritten document after it (see the note dated 2026-12-28 under Record validity in the preregistration).
 No Held condition is met, `k(base)` is above 1, and `k(cand)` is not two below it, which leaves the last row.
 
 ## What the counts support

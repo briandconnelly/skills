@@ -107,6 +107,11 @@ Every run artifact names both scorers on its `Scorer:` line.
 The skill ships no record checker.
 A report is valid when every finding carries the six Finding Format fields and the report ends with a summary giving counts per rule and per severity.
 It is scored on every arm.
+**Noted 2026-12-28, after scoring:** "ends with" was written without the rewrite-requested fixtures in mind.
+Every report that contains a rewritten document, requested or not, puts it after the summary, in both conditions.
+The scorers, blind to condition, read the rule as "contains a summary with both counts" and passed those reports; stage B's adjudication records the reading, and stage A was scored the same way without recording it.
+Read to the letter, every rewrite-requested rep fails validity in both conditions, each covering cell is uninformative, and stage A's verdict is Inconclusive for a reason that has nothing to do with the cut.
+The records keep the reading the scorers applied and say so; the rule should read "contains" in any later wave.
 
 **E9a and E9b** are as wave 3 defines them.
 `partial` is recorded, reported, and counts toward nothing, because its negatives are uncalibrated; every claim this wave makes about rewrites is about whole-document rewrites.
