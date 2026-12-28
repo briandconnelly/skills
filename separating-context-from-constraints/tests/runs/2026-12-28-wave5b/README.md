@@ -49,6 +49,8 @@ The `base` column is the value the preregistration fixed from wave 5's record; w
 
 ## What cuts against it
 
+**Later the same day:** wave 5c reran both conditions at ten reps and found each drift below absent or reversed: [`../2026-12-28-wave5c/README.md`](../2026-12-28-wave5c/README.md).
+
 - **Six guardrails moved toward their limit and none moved away**: missing alternatives, pairs present, recall, one dropped description, one more mixed-sentence rep restating the rule as fact, and one unrequested whole-document rewrite on scenario 1. Each is inside a tolerance set in advance; together, at three reps a cell, they are not distinguishable from noise and not evidence of safety either.
 - **Scenario 1 changed shape.** All three `cand2` reps append a block showing the rewrites applied, which no `base` rep and no wave-5 `cand` rep does: two show only a consolidated `## Rules` section and one the whole document, introduced with "no change in policy and no added claims". Only the whole document counts toward the guardrail. Nobody asked for either.
 - **Wave 5's reading of the second half is not confirmed.** Wave 5 suggested "and keeps the ones it does make" caused arms to restate a rule as fact in the context sentence. Without that half it still happens in 2 of 3 mixed-sentence reps, against 1 of 3 on `base` and 3 of 3 with the whole sentence. Three reps cannot separate those.
