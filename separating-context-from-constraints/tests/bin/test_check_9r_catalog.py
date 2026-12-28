@@ -130,3 +130,26 @@ def test_an_entry_joined_to_the_request_paragraph_stops_the_check(text):
     extra = "> - `some-new-skill`: Use when something else entirely."
     with pytest.raises(SystemExit, match="request paragraph contains a list line"):
         checker.problems(text.replace(request, extra + "\n" + request))
+
+
+def test_a_numbered_entry_joined_to_the_request_paragraph_stops_the_check(text):
+    request = "> Our repository's `CLAUDE.md` has grown to about three hundred lines."
+    extra = "> 6. `some-new-skill`: Use when something else entirely."
+    with pytest.raises(SystemExit, match="request paragraph contains a list line"):
+        checker.problems(text.replace(request, extra + "\n" + request))
+
+
+def test_a_numbered_entry_in_the_catalog_fails(text):
+    line = catalog_line(text, "agent-friendly-cli")
+    extra = "> 6. `some-new-skill`: Use when something else entirely."
+    found = checker.problems(text.replace(line, line + "\n" + extra))
+    assert len(found) == 1
+    assert found[0].startswith("catalog line is not one `name`: description entry")
+
+
+def test_a_skill_entry_in_another_quote_block_stops_the_check(text):
+    request = "> Our MCP server exposes about sixty tools"
+    assert text.count(request) == 1
+    extra = "> - `some-new-skill`: Use when something else entirely.\n>\n"
+    with pytest.raises(SystemExit, match="skill entry outside its catalog"):
+        checker.problems(text.replace(request, extra + request))

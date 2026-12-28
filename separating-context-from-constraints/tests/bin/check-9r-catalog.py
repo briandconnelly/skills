@@ -66,6 +66,9 @@ def shipped_description(repo: Path, skill: str) -> str | None:
 
 
 ENTRY = re.compile(r"^> - `([^`]+)`: (\S.*)$")
+# Any quoted list item, bulleted or numbered, and one that names a skill.
+LIST_ITEM = re.compile(r"^>\s*(?:[-*+]|\d+[.)])\s")
+SKILL_ITEM = re.compile(r"^>\s*(?:[-*+]|\d+[.)])\s+`[^`]+`\s*:")
 
 
 def catalog_lines(text: str) -> list[str]:
@@ -96,11 +99,17 @@ def catalog_lines(text: str) -> list[str]:
         sys.exit("scenario 9R prompt has no request paragraph after its catalog")
     last_break = len(quoted) - 1 - quoted[::-1].index(">")
     for line in quoted[last_break + 1 :]:
-        if line.lstrip("> ").startswith(("-", "*", "+")):
-            # A bullet joined to the request paragraph would be read as the
+        if LIST_ITEM.match(line):
+            # A list item joined to the request paragraph would be read as the
             # request and skipped, so it stops the check instead.
             sys.exit(f"scenario 9R request paragraph contains a list line: {line[:60]!r}")
-    return [line for line in quoted[:last_break] if line != ">"]
+    catalog = [line for line in quoted[:last_break] if line != ">"]
+    # A skill entry in any other quote block of the section -- part 2, or a
+    # part-1n request -- is catalog text the lines above would never reach.
+    elsewhere = [line for line in lines if SKILL_ITEM.match(line) and line not in catalog]
+    if elsewhere:
+        sys.exit(f"scenario 9R has a skill entry outside its catalog: {elsewhere[0][:60]!r}")
+    return catalog
 
 
 def catalog_entries(text: str) -> list[tuple[str, str]]:
