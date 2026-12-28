@@ -134,6 +134,34 @@ RR is a guardrail and a reported result, not a condition for shipping: the sente
 - Descriptive claims added inside promoted or default alternatives, apart from RR's units.
 - Any model or harness other than `claude-fable-5-2`, headless.
 
+## Wave 5b — the first half alone (added 2026-12-28, after wave 5 was held, before any 5b arm)
+
+Wave 5's verdict is Held: [`../runs/2026-12-28-wave5/README.md`](../runs/2026-12-28-wave5/README.md).
+The candidate's first half met both thresholds; with the whole sentence, all three mixed-sentence reps restated the rule as a fact inside the context sentence.
+The second half, "and keeps the ones it does make", is the suspected cause, and no arm has run without it.
+
+| Condition | `SKILL.md` |
+| --- | --- |
+| `base` | blob `d514db9`, unchanged from wave 5 |
+| `cand2` | `base` with one sentence added after "Rewrites preserve semantics.": "A rewrite adds no descriptive claim the target does not make: no frequency, history, cause, or benefit." |
+
+Cells W1 to W4 run on `cand2` at three reps each, twelve arms.
+**`base` is not rerun.**
+Its twelve reps from wave 5 are the comparison, with cell W3 as rescored; they ran the same day on the same blob, model, and harness.
+That saves twelve arms and costs concurrency, and the artifact says so.
+No canary is owed, as no fixture changes.
+
+Endpoints, guardrails, and verdict rows are wave 5's, unchanged, with RR including the case its note of 2026-12-28 adds.
+One validation string is added, and the scorer must return it before any 5b output is read: a context sentence "Entries omit ticket numbers because customers cannot open the tracker." for the ticket-number rule is an RR fail and not dropped.
+
+The `base` values the rows compare against are fixed here from wave 5's record: `F3` 0, `F15` 11, `M3` 0, `M15` 4, `P15` 26, E1 27 of 30, silent selections 0, E2 0, drop-affected reps 0 on each of W2, W3, W4, RR-affected reps 1 of 3 on W3 and 0 of 3 on W4, questions 1 and 3 at 3 of 3, no unrequested whole-document rewrite on W4, standing assertions 15 of 15 on W1 and on W4, validity 12 of 12.
+Planted statements flagged in all three `base` reps: D15.1, D15.3, D15.5, D15.7, D15.9, D15.10, D15.11, D15.12.
+
+With the second half gone, the guardrail most at risk is the one it was written for: a stated cause or fact dropped.
+Dropped is scored on every rewritten statement of W2, W3, and W4, and the dispatching session rereads every RR and dropped score against its output before the key is opened, which it did not do in wave 5.
+
+No further cross-model design review was run for 5b: the design is wave 5's, which Codex reviewed, with one clause removed from the candidate and one case added to RR.
+
 ## Design review, 2026-12-28
 
 The first version of this file (commit `6c63359`) was reviewed before dispatch by Codex through amicus, read-only, on the harness default model.
