@@ -78,7 +78,8 @@ Agents typically build shell command lines, so the contract must survive hostile
 ## Agent-Safe Invocation
 
 - Keep isolation controls such as `--isolated` or `--no-config` distinct from the canonical machine profile unless the CLI can still complete normal authenticated reads without ambient state.
-- Machine mode is non-interactive, emits structured output only, and suppresses the human rendering the non-TTY suppression rule in this section lists, on every stream regardless of terminal status; progress records the schema declares (§ Output) are not human rendering.
+- Machine mode is non-interactive and emits structured output only.
+  On every stream, whatever its terminal status, it suppresses the human rendering that the non-TTY suppression rule in this section lists; progress records the schema declares (§ Output) are not human rendering.
 - Non-TTY mode is evaluated per stream: stdout controls human rendering and pagers, stderr controls diagnostic color and progress, and stdin controls prompts.
 - Non-TTY mode conservatively suppresses color, progress, spinners, pagers, browser launch, and prompts.
 - Machine mode must not hide deprecations, truncation, partial failure, retries exhausted, version mismatch, or unsafe ambient-state warnings unless those facts appear in structured output.

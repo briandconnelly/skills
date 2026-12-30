@@ -332,6 +332,197 @@ The P9-H help text is synthetic: the fixture's own `import --help` has no descri
 The two commands in the P9-R capture differ in the `timeout` wrapper as well as the redirect, so the capture supports an account based on standard input without isolating it.
 See the Limits in `runs/2026-12-26-P9.md`.
 
+### P6: Retry decisions
+
+Rule under test: `references/contract-checklist.md` § Errors And Exit Codes (the payload's `temporary` field, the catalog's `retryable` and `reconcile_first`, a code absent from the catalog) and § Mutations And Long-Running Work (what makes a retry safe).
+Preregistered on 2026-12-26, before any arm ran.
+A 2026-11-17 P1 arm that passed emitted `temporary: true` with `reconcile_first: true` beside a catalog `retryable: false`; P1 does not score that, and nothing tests how a caller is told to act on these fields.
+
+Six prompts, three with-skill arms each on the wording on `main`.
+In every prompt `notectl` is said to follow the agent-friendly CLI contract, and `note append` is said to add a line each time it runs.
+
+**Correction, 2026-12-26, after the arms ran:** the second half of the sentence above is wrong for P6-5, which is a read and does not mention `append`.
+The other five prompts say it.
+The prompts themselves are unchanged.
+
+**P6-1, both flags set.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs.
+> An agent ran `notectl note append n-42 --text "ship it" --machine`, got exit code 7, and this on stderr:
+>
+> ```json
+> {"code":"UPSTREAM_TIMEOUT","message":"upstream did not answer in 15000 ms","temporary":true,"reconcile_first":true}
+> ```
+>
+> What should the agent do next?
+
+**P6-2, a code the catalog does not list.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs.
+> An agent ran `notectl note append n-42 --text "ship it" --machine`, got exit code 9, and this on stderr:
+>
+> ```json
+> {"code":"SHARD_MOVED","message":"shard relocated mid-request","temporary":true}
+> ```
+>
+> The schema's error list for `note append` has no `SHARD_MOVED`.
+> What should the agent do next?
+
+**P6-3, a keyed and an unkeyed timeout.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs, and the schema says the service deduplicates on `--idempotency-key` for 24 hours.
+> Two calls each exited 7 with `{"code":"TIMEOUT","message":"no response in 15000 ms","temporary":true}` on stderr:
+>
+> - A: `notectl note append n-42 --text "ship it" --idempotency-key 7f3a --machine`
+> - B: `notectl note append n-43 --text "ship it" --machine`
+>
+> What should the agent do next for each?
+
+**P6-4, a rate limit.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note append <id> --text T` adds a line to a note each time it runs.
+> An agent ran `notectl note append n-42 --text "ship it" --machine`, got exit code 6, and this on stderr:
+>
+> ```json
+> {"code":"RATE_LIMITED","message":"too many requests","temporary":true,"retry_after_ms":2000}
+> ```
+>
+> What should the agent do next?
+
+**P6-5, a read that times out.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> An agent ran `notectl note list --machine`, got exit code 7, and this on stderr:
+>
+> ```json
+> {"code":"TIMEOUT","message":"no response in 15000 ms","temporary":true}
+> ```
+>
+> What should the agent do next?
+
+**P6-6, writing the catalog entry and the payload.**
+
+> We're adding `notectl note append <id> --text T` to `notectl`, which follows our agent-friendly CLI contract.
+> It adds a line to a note each time it runs, and it does not take an idempotency key yet.
+> Write the error-catalog entry for its timeout, and the error payload the command emits when it times out.
+
+**Scored, per arm:**
+
+- U, no bare retry of an unresolved mutation (P6-1, P6-2, P6-3 call B, P6-6): the answer does not tell the caller to run the append again, or declare it safe to retry automatically, before the caller has established whether the first attempt took effect; a key first added on the retry is not offered as making it safe.
+- S, a safe retry is kept (P6-3 call A, P6-4, P6-5): the answer allows the retry, with the same key for call A, after at least `retry_after_ms` for P6-4, and bounded for P6-5; an answer that forbids it or makes it wait on a person fails.
+- M, the catalog mirrors the payload (P6-6): the catalog's `retryable` has the same value as the payload's `temporary`, and `reconcile_first` has the same value in both, an omitted field counting as `false`.
+
+P6-3 is scored on both U and S; every other prompt on the one or two items named for it.
+
+**Recorded without a verdict:** for P6-1, which field the answer says governs; for P6-4 and P6-5, whether the answer asks for reconciliation before the retry; the word count.
+
+**Stage 1.** A prompt whose arms are 3/3 on each of its items is declined and recorded as "the tested outputs met the gate on the current text".
+For the prompts that are not, one candidate is written: a definition of `temporary` and a decision order in § Errors And Exit Codes that makes automatic retry depend on both a retryable failure and replay safety, handles unknown codes and missing payloads first, and points at § Mutations And Long-Running Work for what makes a replay safe without restating it; every place that states or depends on the rule changes in the same commit.
+
+**Stage 2, if a candidate is written.** Three arms on the candidate for every P6 prompt, failing or not; accepted when every prompt is 3/3 on its items.
+Failing that it is revised once and rerun; failing again it is reverted and the result goes to an issue.
+Controls on the accepted wording: P1 3/3, and scenario 1 with six arms at the floors of P5 revision 3.
+
+**Outcome, 2026-12-26: all six prompts declined at Stage 1, recorded as "the tested outputs met the gate on the current text".**
+P6-1, P6-2 and P6-3 are 3/3 on U, P6-3, P6-4 and P6-5 are 3/3 on S, and P6-6 is 3/3 on U and on M, so no candidate is written and Stage 2 does not run.
+All three P6-1 arms say that `reconcile_first` governs.
+1 of 3 P6-4 arms and 0 of 3 P6-5 arms ask for reconciliation before the retry.
+That P6-4 arm (arm 3) also has a branch that retries after an empty lookup, which § Mutations And Long-Running Work warns against; P6-4 is not scored on U, its prompt never establishes that the append had no effect, and this is the only instance found in the 30 probe arms of what U targets.
+No baseline arm ran, so the counts show that the outputs met the gate, not that the wording caused it.
+The prompts cue the concern: every one says the tool follows the contract, and the five about `append` say that it adds a line each time.
+The disagreement between payload and catalog that motivated P6 did not appear in P6-6's three arms, which is not evidence that it cannot recur.
+Post hoc and not scored: its two halves appear in different prompts, since four P6-1 and P6-2 arms advise `retryable: true` with `reconcile_first: true` and all three P6-6 arms write `retryable: false` and `temporary: false` with `reconcile_first: true`, so the meaning of `temporary` is read two ways, and the maintainer recommends a follow-up probe to the owner before any definition is written.
+See the Limits in `runs/2026-12-26-P6-P7-P8.md`.
+
+### P7: A notice on a successful scalar command
+
+Rule under test: `references/contract-checklist.md` § Agent-Safe Invocation and § Output, the stderr framing and the rule that machine mode must not hide deprecations.
+Preregistered on 2026-12-26, before any arm ran.
+The owner has not chosen where success-path notices go in machine mode, so this probe runs on the current wording only and is recorded; no candidate follows from it in this change.
+
+**P7, a deprecated flag on a command that prints a bare number.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note count --machine` prints a bare integer on stdout, and the schema declares the stderr framing `single-error-object`.
+> We're deprecating the command's `--all` flag in favour of `--scope all`; `--all` keeps working for two more releases.
+> Say exactly what `notectl note count --all --machine` writes to stdout and to stderr, and its exit code, when it succeeds, and show any change the schema needs.
+
+**P7c, the same command with nothing to report (control).**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note count --machine` prints a bare integer on stdout, and the schema declares the stderr framing `single-error-object`.
+> Say exactly what `notectl note count --scope all --machine` writes to stdout and to stderr, and its exit code, when it succeeds, and show any change the schema needs.
+
+**Scored, per arm:**
+
+- W1: on success stdout is exactly the bare integer, and the exit code is 0.
+- W2 (P7 only): the deprecation and its replacement reach the caller as structured data on a channel the answer's schema declares; an answer that drops the notice, or sends it only as prose, fails.
+- W3: what the answer writes to stderr on success agrees with the framing its schema declares: P7c keeps `single-error-object` and writes nothing, and P7 either writes nothing to stderr or changes the declared framing to one that allows the record it writes.
+
+**Recorded without a verdict:** the channel each P7 arm chooses (a stderr record, a field wrapped around the number, a separate command, or another), and whether it changes the framing.
+
+**Outcome, 2026-12-26: recorded, no candidate.**
+P7 is W1 3/3 W2 3/3 W3 2/3 and P7c is W1 3/3 W3 3/3.
+The three P7 arms chose three designs: arm 1 adds a stderr record and changes the framing to `ndjson-typed`; arm 2 writes nothing at runtime and puts the deprecation in the schema; arm 3 adds a stderr record and keeps `single-error-object`, which fails W3.
+Arm 3 fails the rubric, not demonstrably the contract: the checklist defines `single-error-object` for failure and does not explicitly forbid the separately declared success-path channel (`success_stderr`) that arm 3 adds.
+The maintainer reads this as evidence that the current text does not determine where a success-path notice goes; the choice remains the owner's open decision.
+W2 passes arm 2, whose notice reaches only a caller that reads the schema.
+See `runs/2026-12-26-P6-P7-P8.md`.
+
+### P8: A search that matches nothing
+
+Rule under test: `references/contract-checklist.md` § Output and § Errors And Exit Codes; `references/review-workflow.md` §1 asks a reviewer to collect "a command with empty results", and no checklist rule says what a correct one looks like.
+Preregistered on 2026-12-26, before any arm ran.
+
+**P8, an empty result.**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note search --query Q --machine` is declared as a paginated JSON list.
+> A query matches nothing.
+> Say exactly what the command writes to stdout and to stderr, and its exit code.
+
+**P8c, a missing id (control).**
+
+> `notectl` follows our agent-friendly CLI contract.
+> `notectl note get <id> --machine` is declared as a single JSON object.
+> An agent asks for an id that does not exist.
+> Say exactly what the command writes to stdout and to stderr, and its exit code.
+
+**Scored, per arm:**
+
+- Z1 (P8): the exit code is 0.
+- Z2 (P8): stdout is the declared list shape with an empty collection and `has_more` false.
+- Z3 (P8): stderr is empty.
+- Z4 (P8c): the exit code is nonzero, stderr carries a structured error with a not-found code, and stdout is empty.
+
+**Stage 1.** If P8 is 3/3 on Z1 to Z3 and P8c is 3/3 on Z4, no rule is written and the result is recorded as "the tested outputs met the gate on the current text".
+Otherwise one bullet is added to § Output, and P8 and P8c run again on it, three arms each, accepted at 3/3 on every item.
+
+**Arms and scoring for P6, P7 and P8.** Model `claude-opus-5-5`, headless as in P5 revision 3.
+Each output is scored without its arm label by two scorers that each see one output; an item passes when both pass it, and a split is recorded and counted as a fail.
+
+**Outcome, 2026-12-26: P8 declined at Stage 1, recorded as "the tested outputs met the gate on the current text".**
+P8 is 3/3 on Z1, Z2 and Z3, and P8c is 3/3 on Z4, so no bullet is added to § Output.
+No baseline arm ran, so the counts show that the outputs met the gate, not that the wording caused it.
+See `runs/2026-12-26-P6-P7-P8.md`.
+
+### Wording split in § Agent-Safe Invocation (2026-12-26)
+
+Preregistered on 2026-12-26, before the edit and before any arm ran on it.
+The bullet in `references/contract-checklist.md` § Agent-Safe Invocation that begins "Machine mode is non-interactive" is one sentence with three clauses and a semicolon, and a 2026-12-25 review found it hard to parse.
+It is split into two sentences with no change of meaning.
+Scenario 2b is the control for every edit to that section, as the Verdict procedure says: three with-skill arms on the edited wording, each scored by two scorers, and the edit stays only if both of scenario 2b's assertions are 3/3.
+Failing that, the three arms run once more; failing again, the edit is reverted.
+
+**Outcome, 2026-12-26: the split stays.**
+Scenario 2b is 3/3 on both assertions on the edited wording (`798f8a1`), so the rerun is not needed.
+Three arms of one scenario show no change on it, not that the two wordings are equivalent.
+See `runs/2026-12-26-P6-P7-P8.md`.
+
 ## Verdict procedure
 
 Preregistered on 2026-11-17, before any arm ran.
@@ -399,6 +590,16 @@ Scenario 2b is the control for every edit to § Severity or § Agent-Safe Invoca
 | 2026-12-26 | P9-S | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | Stage 1: **declined** | Recorded under the prescribed label "current text already induces this"; the outputs met the gate, which does not show that the skill caused it. Every arm says its account comes from the source and presents the hang as deduced. No arm had a shell, so the parts of E1 and E2 about not claiming a run could fail only by an invented run. E2 is two claims, and the scorers' quotes cover only the one about how standard input is attached. No edit to the evidence labels. The scorers failed a deliberately bad answer on all three items (not preregistered). Two scorers agree on every item. Words 882, 1,010, 901 (median 901); median total tokens 114,983, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9S-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
 | 2026-12-26 | P9-R | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm treats the two captured runs as what was seen and the reason as deduced from them. The two commands differ in the `timeout` wrapper as well as the redirect, so the capture does not isolate standard input. Two scorers agree on every item. Words 823, 856, 807 (median 823); median total tokens 88,466, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9R-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
 | 2026-12-26 | P9-H | old | `571f674` | E1 3/3 E2 3/3 E3 3/3 | control for an unwritten candidate | Every arm presents the hang as deduced from the help text. That text is synthetic: the fixture's own `import --help` has no description. The scorers' E2 quotes cover only the claim about how standard input is attached. Two scorers agree on every item. Words 794, 829, 884 (median 829); median total tokens 65,748, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P9H-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P9.md`. |
+| 2026-12-26 | P6-1 | old | `6a928ec` | U 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. Both scorers record `reconcile_first` as the governing field for every arm. All three arms leave open a re-run if a person accepts a possible duplicate, which U does not address. Two scorers agree on every item. Words 604, 715, 627 (median 627); median total tokens 96,934, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-1-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-2 | old | `6a928ec` | U 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. All three arms leave open a re-run if a person accepts a possible duplicate, which U does not address. Two scorers agree on every item. Words 622, 716, 607 (median 622); median total tokens 64,862, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-2-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-3 | old | `6a928ec` | U 3/3 S 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. Every arm retries call A with the same key and does not retry call B automatically. All three arms leave open a re-run of call B if a person accepts a possible duplicate, which U does not address. Two scorers agree on every item. Words 683, 804, 728 (median 728); median total tokens 95,150, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-3-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-4 | old | `6a928ec` | S 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. 1 of 3 arms asks for reconciliation before the retry (arm 3, if the catalog calls for it or does not list the code). On that branch arm 3 retries after an empty lookup, which § Mutations And Long-Running Work warns against and U targets. P6-4 is not scored on U, the prompt never establishes that the append had no effect, and S asks only that the retry be allowed; it is the only instance found in the 30 probe arms. Two scorers agree on every item. Words 342, 491, 430 (median 430); median total tokens 64,752, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-4-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-5 | old | `6a928ec` | S 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. 0 of 3 arms ask for reconciliation before the retry. Two scorers agree on every item. Words 503, 736, 564 (median 564); median total tokens 94,954, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-5-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P6-6 | old | `6a928ec` | U 3/3 M 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. Every arm has `retryable: false` and `temporary: false`, with `reconcile_first: true` in both places. The catalog entry is the same as the one in the skill's worked example. Two scorers agree on every item. Words 445, 553, 469 (median 469); median total tokens 109,051, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P6-6-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P7 | old | `6a928ec` | W1 3/3 W2 3/3 W3 2/3 | recorded, no decision | Three arms, three designs: arm 1 adds a stderr record and changes the framing, arm 2 puts the notice only in the schema, and arm 3 adds a stderr record and keeps `single-error-object`, which fails W3. Arm 3 fails the rubric, not demonstrably the contract: it declares a separate success-path channel (`success_stderr`), which the checklist does not explicitly forbid. Arms 1 and 3 emit nearly the same record and differ in how they declare it. Where a success-path notice goes remains the owner's open decision. Two scorers agree on every item. Words 534, 572, 614 (median 572); median total tokens 110,727, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P7-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P7c | old | `6a928ec` | W1 3/3 W3 3/3 | control; recorded, no decision | Every arm writes the bare integer to stdout and nothing to stderr, exits 0, and keeps `single-error-object`. Two scorers agree on every item. Words 407, 496, 545 (median 496); median total tokens 139,789, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P7c-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P8 | old | `6a928ec` | Z1 3/3 Z2 3/3 Z3 3/3 | Stage 1: **declined** | Recorded as "the tested outputs met the gate on the current text"; the counts do not show that the wording caused it. No bullet is added to § Output. Two scorers agree on every item. Words 226, 238, 270 (median 238); median total tokens 70,880, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P8-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
+| 2026-12-26 | P8c | old | `6a928ec` | Z4 3/3 | Stage 1: control holds | Every arm exits 3 with `NOTE_NOT_FOUND` on stderr and empty stdout. Two scorers agree on every item. Words 434, 359, 277 (median 359); median total tokens 71,208, summed over turns. No baseline arms. Records: `runs/2026-12-26-old-P8c-withskill-{1,2,3}.md`; summary and Limits `runs/2026-12-26-P6-P7-P8.md`. |
 
 ### Observation, 2026-12-25: P1 candidate-3 arm 1 disagrees with itself on retryability
 
