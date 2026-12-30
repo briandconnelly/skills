@@ -343,7 +343,8 @@ Deleting a subscription does **not** close already-open listener streams; stop a
 | `listen_rc == 8` | Timeout; see operating rules 4 and 5. Re-arm within the remaining deadline or report the timeout. |
 | `gh pr checks` exits `8` | Checks still pending, not a timeout; see operating rule 5. |
 | `403` / preview not enabled | Account not enrolled in Event Streams or unsupported token type. Do not retry; use the fallbacks above. |
-| `404` on `--resource` | PR missing, no read access, or malformed URL (strip `/files`, query params, `#fragments`). |
+| `404` on `--resource` | PR missing or no read access. |
+| `422` `resource_url is invalid` | Malformed URL; strip `/files`, query params, and `#fragments`. |
 | `422` subscription limit reached | Account hit the active-subscription cap. List and delete as shown above. |
 | `422` unknown event type | Verify exact `com.github.pull_request.*.v1` spelling; `comment.created.v1` requires `gh >= 2.108.0`. |
 | Reconnect / new subscription on stderr | Events may have been missed; see operating rule 2. |
