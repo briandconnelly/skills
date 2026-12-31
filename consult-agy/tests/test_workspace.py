@@ -31,10 +31,14 @@ def test_copy_skips_escaping_symlinks(repo, dest):
     (repo.parent / "outside").write_text("private\n")
     (repo / "absolute").symlink_to(repo / "app.py")
     (repo / "escape").symlink_to("../outside")
+    (repo / "a" / "b").mkdir(parents=True)
+    (repo / "a" / "b" / "up").symlink_to("../..")
+    (repo / "a" / "b" / "multihop").symlink_to("up/../../outside")
     (repo / "inside").symlink_to("app.py")
     ca.copy_project(repo, dest)
     assert not (dest / "absolute").is_symlink()
     assert not (dest / "escape").is_symlink()
+    assert not (dest / "a" / "b" / "multihop").is_symlink()
     assert (dest / "inside").is_symlink()
     assert (dest / "inside").read_text() == "value = 1\n"
 

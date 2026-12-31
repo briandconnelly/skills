@@ -97,7 +97,11 @@ def copy_project(root: Path, dest: Path) -> None:
             link = source.readlink()
             landing = Path(os.path.normpath(source.parent / link))
             # A link out of the copy could carry an edit back to real files.
-            if link.is_absolute() or not landing.is_relative_to(root):
+            if (
+                link.is_absolute()
+                or not landing.is_relative_to(root)
+                or not source.resolve().is_relative_to(root)
+            ):
                 continue
         elif not source.is_file():
             continue  # deleted from disk, or a submodule
@@ -107,8 +111,10 @@ def copy_project(root: Path, dest: Path) -> None:
 
 def _diff_start(root: Path, base: str | None) -> str:
     if base is not None:
+        if base.startswith("-"):
+            raise RequestError(f"unknown base: {base}")
         found = _git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}")
-        if base.startswith("-") or found.returncode != 0:
+        if found.returncode != 0:
             raise RequestError(f"unknown base: {base}")
         merge_base = _git(root, "merge-base", found.stdout.strip(), "HEAD")
         if merge_base.returncode != 0:
@@ -194,6 +200,7 @@ def _kill_group(process: subprocess.Popen[bytes]) -> None:
 
 
 def run_agy(prompt: str, cwd: Path, model: str, timeout: int = TIMEOUT) -> Result:
+    # Piped stdin enters print mode; --print expects the prompt as its argument.
     command = ["agy", "--sandbox", "--disable-slash-commands"]
     command += ["--output-format", "json"]
     command += ["--print-timeout", f"{timeout}s", "--model", model]

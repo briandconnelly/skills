@@ -79,7 +79,7 @@ uv run --no-project "<skill-dir>/scripts/consult_agy.py" rate RUN_ID useful --no
 uv run --no-project "<skill-dir>/scripts/consult_agy.py" summary
 ```
 
-Use the default model unless the user names another with `--model` (`agy models` lists them).
+Use the default model unless the user names another; pass `--model` to `consult` or `review` (`agy models` lists them).
 Never pick one of its Claude models yourself, because the point is a different opinion.
 
 `agy` works in a disposable copy, so ordinary edits do not reach the project.
